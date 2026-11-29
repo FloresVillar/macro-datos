@@ -4,3 +4,11 @@ historial_agente/
 
 *.iso
 .~lock.*
+
+# --- binarios grandes / derivados (no versionar) ---
+.pylibs/
+.instaladores/
+.tmp_pip/
+.ivy2/
+PC4/IGP_Magnetometro_2023-2026_dataset.csv
+PC4_Entrega.zip

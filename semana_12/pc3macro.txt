@@ -1,0 +1,4 @@
+1. Describir con un ejemplo de un codigo basico el proceso de linaje y como participan los RDDs
+
+2. Describir con un ejemplo la diferencia de uso de memoria entre Hadoop y spark
+

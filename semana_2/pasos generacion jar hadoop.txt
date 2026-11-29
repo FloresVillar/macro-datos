@@ -1,0 +1,20 @@
+* Descargar https://netbeans.org/downloads/8.0.1/
+
+* Aperturar un nuevo proyecto de java y copiar los códigos de las clases mapper, reducer y driver descargadas.
+
+* En propiedades > run definir la main clase con el nombre de la clase del driver ejem: countword.CountwordDriver.java
+
+* En propiedadees>librerías importar los siguientes jar (Add JAR/Folder) desde hadoop
+
+    - carpeta:"C:/<carpeta de instalacion hadoop>/share/hadoop/common" 
+    - Seleccionar hadoop-common-3.3.0.jar
+
+    - carpeta:"C:/<carpeta de instalacion hadoop>/share/hadoop/mapreduce"
+    - seleccionar:"hadoop-mapreduce-client-core-3.3.0.jar"
+      seleccionar:"hadoop-mapreduce-client-common-3.3.0.jar"
+      seleccionar:"hadoop-mapreduce-client-jobclient-3.3.0.jar" 
+
+
+* clic derecho sobre el paquete y seleccionar build  (para generar el jar)
+
+* Luego puede ubicar el jar generado en la carpeta dist del proyecto.

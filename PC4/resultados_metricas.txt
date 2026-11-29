@@ -1,0 +1,26 @@
+==============================================================================
+PC4 â€” MagnetÃ³metro de Jicamarca (IGP)
+==============================================================================
+Filas totales: 1655530  Â·  filas muestreadas: 82611
+
+==============================================================================
+CLASIFICACIÃ“N  (label = periodo: madrugada/manana/tarde/noche)
+==============================================================================
+modelo                           acc      prec     rec      f1      
+DecisionTree                     acc=0,5412 prec=0,5620 rec=0,5412 f1=0,5385
+RandomForest (Grid Search)       acc=0,6064 prec=0,6147 rec=0,6064 f1=0,6051
+   Grid Search RF: numTrees {10,20}, maxDepth {5,8} -> numTrees=20
+LogisticRegression (multiclase)  acc=0,4095 prec=0,3983 rec=0,4095 f1=0,3990
+NaiveBayes (MinMaxScaler)        acc=0,3141 prec=0,1597 rec=0,3141 f1=0,2117
+
+==============================================================================
+REGRESIÃ“N  (target Z en nT)
+==============================================================================
+modelo                         rmse      mse        mae      r2      
+LinearRegression (Grid Search) rmse=28,326 mse=802,375 mae=23,122 r2=0,9168
+   Grid Search LR: regParam {0,0.01,0.1}, elasticNetParam {0,0.5}
+   Curva de pÃ©rdida (objectiveHistory): 0.0
+MLP (Multilayer Perceptron, manual) rmse=59,822 mse=3578,707 mae=54,008 r2=0,6289
+SVR (Huber + epsilon)          rmse=28,324 mse=802,274 mae=23,107 r2=0,9168
+XGBoost                        rmse=12,341 mse=152,288 mae=8,121 r2=0,9842
+   Curva de pÃ©rdida XGBoost: 30 rondas; Ãºltimas 3 = 12.056919, 12.041509, 12.001592
