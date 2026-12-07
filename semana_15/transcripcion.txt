@@ -1,0 +1,508 @@
+Capítulo 1: Introduction to new Genie
+0:000 segundos[music]
+0:1111 segundos[music]
+0:2121 segundosWelcome to data and AI live. I'm here with Ali today and we are going to demo a ton of new stuff for you. We're going to talk context. We're going to talk how
+0:2828 segundosto help AI understand the enterprise at whole, but most importantly, we're going to introduce you to an awesome new autonomous assistant to help you with life at work. We're also going to be
+0:3737 segundosjoined by special guest Greg Brockman from OpenAI. So, stick around for that.
+0:4040 segundosToday, we're broadcasting on a whole bunch of platforms and different time zones globally, so hit us up live with questions. Our team is standing by and we'd love to engage. Let's dive in. So,
+0:4949 segundosI think one of the really fun things this summer has been seeing all these new personal agents hit the scene. And I've had a lot of fun in my home life with my wife and kids. Uh figuring out
+0:5757 segundoshow this changes, how we can kind of automate our family life and be more attentive. Have you been playing with these as well?
+1:021 minuto y 2 segundosYeah. Uh I use these personal agents we're using in the family. We're connecting it to things. I'm a little bit worried. I haven't connected to anything, you know, workrelated and I
+1:101 minuto y 10 segundosactually created separate Gmail accounts just to make sure cuz I'm a little bit worried about this. But uh but they're pretty cool. Uh you know, they're proactive. They tell us things to do and, you know, remind us of stuff that
+1:181 minuto y 18 segundoswe've forgotten and so on. And it's actually a way for me to you know, keep track of things with my wife. So Ali, we were talking about this last week and you said something that kind of stuck with me. You said Genie has made you
+1:261 minuto y 26 segundoslike a 10x better CEO. Um that's a pretty high bar. So like what do you mean there?
+1:301 minuto y 30 segundosYeah, I mean I feel like I become like super CEO Superman. Uh not because of me but because of what Genie can do.
+1:361 minuto y 36 segundosHe actually kind of went in through two phases. Phase number one I would say started at the beginning of this year.
+1:411 minuto y 41 segundosUh before this year what I would do is I would wake up two three hours before in the morning you know when everybody's sleeping and I can get like my work done. Uh, and what I would do is I would
+1:501 minuto y 50 segundossort of go through a lot of emails, uh, try to look at my schedule, what's going on, and I would like deep dive on things, and then when the day started, I
+1:581 minuto y 58 segundoswould make calls to lots of people and figure out what's going on, and I would push people, things that need nudging.
+2:022 minutos y 2 segundosIf there's something I need to unblock, I would do that.
+2:052 minutos y 5 segundosWhat happened earlier this year is that Genie kind of became magical. I would be able to get a lot of that information directly from it. So, I would just wake up early in the morning and I would
+2:132 minutos y 13 segundosstart, you know, deep diving and I would ask it like, "What's how's this project going?" and he had access to all the source code, all the Jira, everything. He had access to his ontology.
+2:212 minutos y 21 segundosNo need to call for human context anymore. It's just right there.
+2:242 minutos y 24 segundosI sometimes would, but you know, 99% of it I could just do there. And I felt that it just made me so much more proactive. But I would say the way it
+2:312 minutos y 31 segundosworked still was I ask it a question and it, you know, goes and looks through all of the ontology and everything that we have and then gets me that information
+2:392 minutos y 39 segundosback. So, it's very, very powerful that the AI had all the knowledge that I needed. Uh, but that's mainly how I used it.
+2:452 minutos y 45 segundosAll right. So, we're excited to introduce you today to the next generation of Genie where Genie becomes truly autonomous and so Ollie doesn't have to ask it questions anymore. It can
+Capítulo 2: Genie features and workflows
+2:532 minutos y 53 segundoscome to him proactively and help him automate work. Let's check it out. So, Genie now, you know, it has access to its own computer. It has a sandbox and
+3:013 minutos y 1 segundowhat it does is there's this inbox. So, I often actually spend a lot of my time looking at what's in its inbox. Of course, I can configure this inbox to go to my email or Slack, which is how I use
+3:093 minutos y 9 segundosit initially, but now actually I've gotten used to just using it this way.
+3:123 minutos y 12 segundosSo typically every morning it has something in my inbox like this your day that is prepared.
+3:183 minutos y 18 segundosI've trained it over time. Initially you know it wouldn't present things exactly the way I wanted to. Uh but over time I've given it feedback. So the way I
+3:253 minutos y 25 segundosreally like to look at it these days um is we can see the schedule here for today. Uh but it's kind of marked now colorcoded the things that are external meetings. I care a lot about those.
+3:353 minutos y 35 segundosThose kind of need a little bit of prep.
+3:363 minutos y 36 segundosInternal meetings you know those are a little bit more lightweight. Whenever I have an external meeting with external people, I want actually prep. So, it actually goes ahead. It's prepped all
+3:443 minutos y 44 segundosthe prep notes for me. And you can see here, so we have another thread here. If I click on this customer here, we can see that this very customer, it's tells me everything that I want to know about it.
+3:543 minutos y 54 segundosI've also prepped this in threads. So, I've like kind of over time trained on the kind of stuff I want to see versus if I'm talking to a customer, uh, it
+4:014 minutos y 1 segundoknows that I'm looking for, you know, is it, you know, a prospect or is an existing customer? What's their spend?
+4:074 minutos y 7 segundosSo, I get the graphs in this dashboard like fashion. Um, and here we're seeing exactly everything the genie is connected to, right?
+4:134 minutos y 13 segundosBecause it's not just guessing this information from a some prep doc that like the salesperson put together. It's actually writing SQL and looking up that information in our authoritative systems
+4:214 minutos y 21 segundoslike Salesforce or like our service uh ticket.
+4:244 minutos y 24 segundosYeah. But more importantly, it has actually access to the ontology where I have actually trained it. So, it has the metadata on what I want to see and it has access to all of those things. But
+4:324 minutos y 32 segundosthen, of course, it goes to the sources as you said that it's connected to. it can go to MCP and so on. So this is like my prep note for this particular meeting. I try to look through it before
+4:414 minutos y 41 segundosthe meeting if I can, but I've also instructed it to put it on my calendar.
+4:444 minutos y 44 segundosSo there's always one of these on my calendar that shows up so that you know if I'm in the meeting and I was back to back, I can kind of pull it up on my calendar on my phone.
+4:524 minutos y 52 segundosYeah. Well, and look, I mean, obviously things don't just happen overnight. So this is what you see in the morning, but throughout the day it's going to keep alerting you, keep interacting you with you, right?
+4:594 minutos y 59 segundosYeah. These are some of the topics that I actually have talked to it about before, but I can see that in my inbox now. It's kind of marked as new items here. So, there's new stuff going on here.
+5:085 minutos y 8 segundosAll right. Q4 pipeline. That looks interesting. We're like what 11 days now into Q4. It's probably top of mind for you.
+5:135 minutos y 13 segundosYeah, maybe the easiest way is click on this. We go up to the very top to see like where this started. This actually started September 30th. Q4 pipeline dropped 9%. I was actually in a meeting.
+5:225 minutos y 22 segundosWe were overviewing things and someone said that, you know, uh these are the graphs and I saw a 9% drop. So I asked what happened and it actually did a deep
+5:315 minutos y 31 segundosdive. It runs a machine learning algorithm top driver analysis and it actually told us that most of the drop isn't real. There was duplicate deals
+5:395 minutos y 39 segundosactually and there was a territory cleanup you can see here. So it seems as like false alarm. That's awesome. Like it was able to do that. oftentimes when
+5:475 minutos y 47 segundosyou probe it for things it will figure out is this something that has happened before multiple times and it'll nudge you do you want me to actually keep track of this so it can in the
+5:555 minutos y 55 segundosbackground regularly now uh update you on this so it asked me do you want me to watch uh the deals for this year as
+6:026 minutos y 2 segundosthey're closing for this quarter and you know give me a few options and I said yeah watch this for me so I clicked here and you can see that there's a watch now on this
+6:106 minutos y 10 segundosvery cool well and I mean that use case alone shows a lot of the value of the ontology because it's not just understanding pipeline and whatnot It has to kind of understand how we run our
+6:186 minutos y 18 segundosbusiness, right? This is Q4. It's different from other quarters. We need a certain amount of pipeline coverage.
+6:226 minutos y 22 segundosMaybe you can show us just a little bit of the ontology snippets and and how it's learning that.
+6:256 minutos y 25 segundosYeah. Actually, one of the interesting things here, you can see that it actually said for this particular quarter, should I ask Samuel or Simon?
+6:316 minutos y 31 segundosSo, it actually knows that Samuel runs Europe. Simon runs APAC. How does it know that? Because it knows the orchart.
+6:376 minutos y 37 segundosThat's part of the ontology. So, we can see it actually here. So, if we click on the ontology here, we can see that it actually has access to all this information. He has access to a whole or chart. All of this is part
+6:456 minutos y 45 segundosof the metadata that already exists and it's keeps building that and expanding that for databicks but also for me personally. So that's why it had asked me you know you want me to actually
+6:546 minutos y 54 segundosemail those uh I thought that was too much so I just said just watch uh you know I don't need to go actually email those folks but I was just mostly keeping an eye on the Q4
+7:027 minutos y 2 segundosuh pipeline. But what's really interesting here also that we see is that there's an alert saying that basically AMIA North is $7 million
+7:107 minutos y 10 segundosbehind Q4 plan. And I saw this this morning and you can see that here actually it has like this dashboard where it shows me you can see US east west all of these are ahead of plan so
+7:197 minutos y 19 segundosit looks great but we have this like one region that's significantly behind so at databicks we actually have a finance sheet and it knows that in the ontology
+7:267 minutos y 26 segundosthis is a thing that we actually put out every quarter finance puts it out you know they have an excel sheet and uh what it's given here is that it's actually linked to that and it's
+7:367 minutos y 36 segundosactually cross reference that and it's saying that basically there are six deals here uh that are slipping to the next quarter. So if I click here, it
+7:437 minutos y 43 segundosactually opens those up. So you can see this sheet here. This is actually row zero, which is a company that we acquired um that's actually integrated here. And the nice thing about this integration is that it's actually
+7:517 minutos y 51 segundoshighlights now. So we can see that the these six rows here are the ones that are highlighted. So I can exactly see which deals, how much the amounts are,
+7:597 minutos y 59 segundosand what it looks like. And it's in the finance sheet. So the beauty of that is that I can now immediately uh get this
+8:078 minutos y 7 segundosto the finance team and ask what's going on. I as actually asked it here uh you can see uh what's going on with these six deals. Are they slipping? And it
+8:168 minutos y 16 segundosactually made the draft for me here that it's proposing that we send to finance.
+8:208 minutos y 20 segundosI made some actual edits here to it. But I you know I sent this this earlier this morning and now we can see the alert that they've actually responded to it.
+8:298 minutos y 29 segundosSo we can see their finance response here uh to my message. So this is just you know one of the things just keep an eye on Q4. What's going on? Are things
+8:378 minutos y 37 segundosout of whack or not? Before this, I would have to do these like, okay, end of quarter, we'll have to do, you know, let's have once a week a thing and see
+8:468 minutos y 46 segundoswhat's going. Yeah. And make sure and then towards the end of week, I would feel bad if I'm not meeting regularly with the sales folks. But now, I mean, a lot of this lets me keep track of it,
+8:538 minutos y 53 segundosbut I'm also being proactive because it's doing the work behind the scenes for me autonomously.
+Capítulo 3: Managing AI spend and productivity
+8:578 minutos y 57 segundosYeah. Got you right to the region that mattered, you know, focus on where you met. Exactly. And I'm still pushing the company. It's, you know, drafting the emails, figuring out what's going on.
+9:049 minutos y 4 segundosUh, so I feel like I can like actually control the company. This is a 10x spending very little time on this. It's actually doing it for me. So that's a game changer.
+9:129 minutos y 12 segundosAwesome. Awesome. And yeah, I'm sure Q4 revenue is always top of mind for you.
+9:169 minutos y 16 segundosUm, so here's another one that's interesting. AI spend. Uh, talk about something that kind of blew up over the summer. How have you been working with that?
+9:229 minutos y 22 segundosYeah, so this is an ongoing topic. I care a lot about the engineering factory. I used to run actually engineering at data bricks. So for me, I really want him to modernize the
+9:309 minutos y 30 segundosfactory, move faster, use tokens. on the other hand our spend is up. So this sort of are we are people using the tokens
+9:389 minutos y 38 segundosbut are we using it the right way? Token cost versus actually token count uh is super important for me. So you know you can see here uh if I scroll up
+9:459 minutos y 45 segundoshere this is right after we did our NGC camp last week. I asked how's token spend trending.
+9:509 minutos y 50 segundosSo it's even amazing that you can have this level of access and that really even just starts with the data from Unity Gateway right? So we pipeline all of our token consumption through Unity
+9:589 minutos y 58 segundosGateway. It's tracking all the spend down to the person down to the tool that's being used.
+10:0210 minutos y 2 segundosYeah. So Unity catalog is what governs everything in data bricks and as part of that we have unity gateway and we get
+10:0910 minutos y 9 segundosour you know OpenAI entropic rock all those tokens always go through unity gateway and then there's budgets in each of the groups and I have you know
+10:1710 minutos y 17 segundostelemetry on all of that and then there's a smart routing that can actually route it to cheaper models automatically especially if people are getting close to their budget. Uh so
+10:2510 minutos y 25 segundosthat's where it's fetching all this information. You can actually see that if you click here on the ontology, you can see that this ontology graph is actually getting that information from there and actually knows about this proactively.
+10:3510 minutos y 35 segundosThat's pretty cool. I mean a lot of people think about the ontology is only business metrics like revenue and pipeline we saw earlier, but it's also token consumption. It's also engineering metrics. Every department can model their ontology.
+10:4510 minutos y 45 segundosIt's really anything uh you know it's any metadata that's of interest in enterprise that you could feed to the agent and speed it up and make it
+10:5310 minutos y 53 segundossmarter. But it's also access control aware. I have access to all of the spend data. Not everybody in the organization has. So you can see that in my ontology here. So if we look through this here.
+11:0211 minutos y 2 segundosOkay. So this is a table that shows us you know token spend and cost and so on.
+11:0611 minutos y 6 segundosUm you can see that coding tools are about 72% of our token spend dominated by engineering. Y yeah. So you can see actually here that
+11:1311 minutos y 13 segundoscoding tools are 72% of the bill. Um a lot of it is I is which is our internal coding tool tool but there's a bunch of
+11:2111 minutos y 21 segundosother things in here as well and it's like kind of breaking it down for me.
+11:2411 minutos y 24 segundosSo, I actually asked it here straight up. I just said, "Is it worth it?" How does an productivity compare to co to token use?
+11:3011 minutos y 30 segundosHuh, that's a super tough question, right? Because it's not just looking up the tables of token use. Now, it has to figure out what does that mean in terms of productivity?
+11:3711 minutos y 37 segundosYeah, I actually think that one of the things, one of the adjustments one has to do as a leader and I had to do as a CEO is to can you ask bigger, broader questions. It used to be that I would
+11:4411 minutos y 44 segundosthink, okay, I need this data to make a decision. So, I'm asking this like very smart question and it's giving me that and then I can think it through. Now
+11:5211 minutos y 52 segundosI've kind of just more and more realized I should just ask it the high level question. Is this efficient? Should we do things differently? How would you reorg? What would you do? And it
+12:0012 minutosactually goes off and does asynchronously in the background all that work and prepares all the material and comes back instead of just like hey can you give me this nugget of data and then I'm going to stitch them together
+12:0812 minutos y 8 segundosmyself cuz you know I'm really smart cuz this thing is pretty smart to be honest.
+12:1212 minutos y 12 segundosSo you can see here it's actually breaking down uh the productivity out of it. You can see here pull requests per week. He has actually access to all this. So it knows how many pull requests
+12:2112 minutos y 21 segundosper week engineers are submitting, how many were actually merged and what the cost looks like over time. It looks at median cost. It looks at max. Um, it
+12:3012 minutos y 30 segundosactually has access here to the full curve. Uh, so you can actually see the shape of it, which is actually kind of interesting because you can see that it actually falls off here on a cliff. So
+12:3912 minutos y 39 segundosthere seems to be a few people, you know, I don't know what maybe 10% here of engineering that's extremely uh productive and using a lot of tokens
+12:4812 minutos y 48 segundoshere. the rest is not as much. Um, so my suspicion is that they're doing some automated factory thing here. Uh, that's
+12:5512 minutos y 55 segundoswhat this looks the way it does. So, we get this and it actually tells me, do you want to break down every week on this? And I actually don't want that
+13:0313 minutos y 3 segundosbecause I already have so many things coming in my inbox. So, I just said I clicked here only big changes.
+13:0813 minutos y 8 segundosAll right. I think we have time for one more. So, I see there's some analysis on a culture survey. We just completed that. Um, what have you been diving into there? Yeah, I care a lot about culture survey.
+Capítulo 4: Culture survey analysis
+13:1613 minutos y 16 segundosThis is something we do at databics every year. A few years ago, we use a SAS tool and we look at the insights there. Then we started pulling the data
+13:2413 minutos y 24 segundosout and put it in our lakehouse and I would have the data team which have a bunch of PhDs and data scientists analyze it. Last year I actually had GI
+13:3113 minutos y 31 segundoscode build and do machine learning model and analyze it for me. This year for the first time I actually just said make a nice dashboard and explain to me what's
+13:4013 minutos y 40 segundosgoing on here. And you can see here that not only did it make a dashboard on the latest results that had come in here, but it actually compared it with the
+13:4813 minutos y 48 segundosprevious years. So if you click here on the ontology again, we can see that he actually knows that we have this survey result every year. So he's able to
+13:5713 minutos y 57 segundosactually figure that out and therefore get the previous years. So that's why we get this kind of nice histogram here.
+14:0214 minutos y 2 segundosNice. It looks like I made a full document here, the full summary.
+14:0514 minutos y 5 segundosYeah. Yeah. It's you can click here and you can see the dashboard that I actually created custom for this use case. But one of the things you know
+14:1314 minutos y 13 segundosthat we don't do so well on as you can see here from this results uh is it says work life balance and action. Those are
+14:2014 minutos y 20 segundostwo things that we typically you can see actually historically we've never really scored super well on it. So I actually asked why is uh action on feedback so
+14:2814 minutos y 28 segundoslow go through all the comments because there's detailed comment people left.
+14:3114 minutos y 31 segundosGood example of structured and unstructured data coming together. So you've already put all the data in the lakehouse, but there's tons of write in comments that we can correlate. And of course, there's a lot more information
+14:3814 minutos y 38 segundosaround data bricks and slack and email things people have been saying. So a lot to learn.
+14:4214 minutos y 42 segundosIt goes and fetches all of those. You can see here that it went and actually looked through all of these comments here. You can see that it looked at action and it's basically listing a
+14:5014 minutos y 50 segundosbunch of things that it thinks um are the reasons decision making approval so on. To me it feels like all of them you can see have like the same percentage.
+14:5914 minutos y 59 segundosSo I was in the meeting and actually our CFO Dave said uh he thought maybe work life balance that's what causes action
+15:0815 minutos y 8 segundosto be low and I didn't think that actually made sense but actually I just asked it live in the meeting and you can see here that it came back immediately
+15:1615 minutos y 16 segundosand said they correlate but uh balance doesn't look like the cause which I think is kind of interesting you can see here the
+15:2315 minutos y 23 segundoscorrelation here is 64 but it actually says that engagement expl explains most of it. So if you
+15:3015 minutos y 30 segundosactually control for engagement here, it drops from 64 to 31.
+15:3515 minutos y 35 segundosUh so it's actually a better explanatory variable. Um so I thought that's pretty cool. So here I actually nudged it. Slice by department.
+15:4115 minutos y 41 segundosYeah, can still add some value here. But I said slice it by department and it actually went and now looked at these low scores per department. And actually I thought this was super awesome.
+15:5115 minutos y 51 segundosEngineering, they want faster decisions and approvals, you know, in the factory.
+15:5615 minutos y 56 segundosuh for finance it seems to be more about vendors and which vendors we use and you know maybe there's unhappiness there.
+16:0216 minutos y 2 segundosIt actually suggests three fixes here for each of these. Closing the loop on the survey. It says that you know you can actually reach out ask each manager
+16:1016 minutos y 10 segundosto uh suggest a change in these departments by December 1st.
+16:1416 minutos y 14 segundosUm and it will draft up the email and do that if you wanted to do that. It can speed up decisions. Um you know name one
+16:2116 minutos y 21 segundosdecider for each of the cross team calls here and follow up. So, it has three follow-ups that it's like, you know, and they're pretty smart. Yeah. Super actionoriented.
+16:2916 minutos y 29 segundosYeah. So, it's actionoriented and it will do those in the background for you and, you know, it'll continue working away at this uh for you if you want.
+16:3616 minutos y 36 segundosAll right. Awesome. Well, look, we only have so much time here, but it looks like your inbox is full of other stuff Genie's been doing for you in the background. I see some hiring approvals.
+16:4216 minutos y 42 segundosI see design discussions. You can get involved in a lot more of that stuff.
+16:4616 minutos y 46 segundosUh, the list just appears to go on and on.
+16:4816 minutos y 48 segundosHonestly, that's the thing. I used to always be a CEO that's like a lot in the business of what's going on in the company and I have like my fingers in the pie. I feel like I just have like
+16:5616 minutos y 56 segundosnow thousands of tentacles like everywhere and they're like working all the time. So it just like you know I feel like I can just be so much more effective in the company and that's the cool thing.
+17:0517 minutos y 5 segundosYeah. Awesome. And I mean the more you use it the smarter it gets about exactly what you want and becomes more personalized to your experience. So it's truly for everyone.
+Capítulo 5: The role of enterprise ontology
+17:1117 minutos y 11 segundosAll right let's zoom out a bit. So via Ali, you just got a a sneak peek at the brand new generation of Genie, an autonomous AI co-worker that's always on and it's capable of doing longunning
+17:2017 minutos y 20 segundoswork for you on your behalf for weeks or months at work. Tackle some of the most interesting and tough problems and it can help us all redefine how we do our
+17:2717 minutos y 27 segundoswork. But for that to be true, it's kind of got to understand the work itself, the data of work, the context of work.
+17:3317 minutos y 33 segundosAnd so that term context, I feel like is just super hot right now in AI. Uh when I drive like 101 in the Bay Area, every other billboard it seems is context,
+17:4117 minutos y 41 segundoscontext, context. So why is context such a huge problem?
+17:4517 minutos y 45 segundosYeah, because you know the AI models are getting smarter and smarter. They're solving all these math quizzes, you know, pushing the boundaries of math, physics, and whatnot. Uh but inside the
+17:5317 minutos y 53 segundosenterprise, we're not seeing the same uh level of progress. So why is that? Why is there such a gap? Well, it's because if we could take all the information
+18:0118 minutos y 1 segundothat's inside the enterprise and there's a lot. It's tucked away. It's siloed and we could solve the security issue because you know not everybody should have access to all of that data and we
+18:0918 minutos y 9 segundoscould capture all of that and we could feed it to the AI then magic would happen but that doesn't exist. But hold on, I thought this was solved.
+18:1518 minutos y 15 segundosWe have MCP MCP secure. Doesn't that just let AI touch all the data?
+18:1918 minutos y 19 segundosWell, so going and searching all the MCP servers every time uh you want to do something is a really costly. So your
+18:2618 minutos y 26 segundostoken spend will just go up. It's very very slow and actually it's also going to have low quality because you know it's not
+18:3418 minutos y 34 segundosactually searching everything. You searching everything in the enterprise would take way too long.
+18:3818 minutos y 38 segundosUh so what we do is we basically build an ontology which is a metadata graph based on all the data that you have in the lakehouse and all the connectivity
+18:4618 minutos y 46 segundosthat you have to all systems whether it's Salesforce or workday. Uh there is this ontology graph that we build automatically in the background and it has metadata about everything.
+18:5618 minutos y 56 segundosIt's similar to how Google built page rank back in the day.
+19:0019 minutosOkay, page rank was their ranking algorithm of the whole web. It's similar to that, but it's a little bit different. So, we call it on rank at data bricks. And the reason it's
+19:0819 minutos y 8 segundosdifferent is because inside of the enterprise, two things are different.
+19:1119 minutos y 11 segundosThe first thing is that there's actually an org chart. So, there's actually people and we know who they are and where they are in the or what they're responsible for. On the web, we didn't
+19:1919 minutos y 19 segundosknow that. So, we can actually now mesh these two together. So we can know that okay this information is from that organization the boss is this person
+19:2819 minutos y 28 segundoshere's how we could reach out to them so that you can actually do the search much more effectively. Second thing is inside the enterprise there's access control
+19:3519 minutos y 35 segundosnot everyone can access everything some things are above some people's pay grade. So as a result ontograph takes that the access control and also the
+19:4319 minutos y 43 segundosfact that it understands the work chart and it continuously keeps building and expanding this personalized uh you know
+19:5019 minutos y 50 segundosontology. I mean it's basically a massive map of all the data and meta of the organization. So if AI wants to find information, it knows where to look. Exactly.
+19:5719 minutos y 57 segundosUm I feel like when I hear this term ontology, it kind of leads me to consulting project. Like a lot of people think I want to build an ontology, I need to go like write down what happens
+20:0520 minutos y 5 segundoson the processes in my department and build this massive map manually. Like that's never going to scale, right?
+20:1020 minutos y 10 segundosYeah. I mean the ontology is too big. I mean it's billions of entries for data bricks. So it's automatically being updated all the time at data bricks. So it's an evolving constantly improved.
+20:2120 minutos y 21 segundosBut what you can do and actually helps is you can bring in people that help. I mean many organizations are bringing fees for deployed engineers. We do too.
+20:2820 minutos y 28 segundosAnd you might have a glossery, business glossery or you might have a business semantic somewhere. You can actually feed those and it'll make things smarter. You can also just connect it to
+20:3720 minutos y 37 segundosMCPs. You can connect it to any of the systems you have and it'll just keep updating the ontology in the background.
+20:4220 minutos y 42 segundosWe found that this ontology can significantly uh improve quality. It can reduce the time it takes to get a response and it also significantly
+20:4920 minutos y 49 segundosreduces token spend. But I think the quality one is this one that's really important.
+20:5320 minutos y 53 segundosYeah. And look, I mean the awesome thing is the more you use it, the smarter it gets, right? So every query brings in new information. It builds snippets. It gets smarter and smarter. Exactly.
+21:0121 minutos y 1 segundoUh so I think the other thing when people think about these ontology projects, they tend to think department by department. I have like different processes in every department. I just need to go area by area. But part of our
+21:1021 minutos y 10 segundosbelief is that this is truly a horizontal thing, right? You want a single set of facts for the entire organization's AI. Yeah. Why is that so important?
+21:1721 minutos y 17 segundosWell, I mean, if you think about it, or charts are like tree structures and information and decisions flow up and down the ORC chart, department by
+21:2421 minutos y 24 segundosdepartment. And you know, sometimes in larger organizations, these walls build up between the departments. But if you think about how work happens inside of
+21:3221 minutos y 32 segundosan organization, it actually cuts across, right? It's like customer asks for a feedback for a feature and you know that goes to product management, which then tells
+21:4021 minutos y 40 segundosengineering. Engineering builds it. it thus becomes QA maybe marketing positions it sales sells it so you know most of the things we do actually cut
+21:4821 minutos y 48 segundosacross so if you have an ontology that understands who's who in the work chart and actually can start doing this work
+21:5521 minutos y 55 segundosfor you uh then you can actually make things go much much much faster rather than operating at the level of like okay
+22:0322 minutos y 3 segundoswell we have a smart co-worker but you know it has to go up in the work chart and go down again then we haven't actually sped things up so if you want to really speed up how organizations
+22:1122 minutos y 11 segundoswork we have to enable the agents to actually go across the departments which this does but it does it in a way that satisfies access control because it's
+22:2022 minutos y 20 segundosaware of that and and it also just helps create this one agentic system of record so all the agents have the same view of data yes I mean we've all been in that bad meeting where everybody shows up with different
+22:2822 minutos y 28 segundosdata and the actual meeting is just arguing about whose data is right you know think about that at agent scale so can we give all agents one view of data so they don't argue and can actually
+22:3622 minutos y 36 segundosmake progress yeah here unity catalog is really important because all access gets uh you goes through Unity catalog and as a
+22:4322 minutos y 43 segundosresult it sees everything. So it knows what's popular. It knows what are the in theor chart of finance, what's the finance dashboard that our CFO uses. So
+22:5122 minutos y 51 segundosit can actually determine you know what data is authoritative and what's not. Uh so you know we stop bickering about you know why is my data different from
+22:5922 minutos y 59 segundosyours. We're going to have the same data. Let's have it actually uh you know propose what the alternatives are and maybe we can actually try to understand what the different options are that we have to make this decision.
+23:0823 minutos y 8 segundosVery cool. And in the next segment we'll show a demo of the ontology. you'll get a sense for what it actually feels like.
+Capítulo 6: Wrap up of the first half
+23:1323 minutos y 13 segundosSo, we've been through a lot today already. Uh we introduced you to the next generation of Genie where Genie becomes autonomous and becomes your true co-worker at work that can be proactive
+23:2123 minutos y 21 segundosand take action on your behalf. Um that new Genie is now in private preview with some of our early adopter customers and we'll be rolling out to everybody through the end of the year. Um we've
+23:3023 minutos y 30 segundosalso talked about the new Geneontology that's now GA and why it's so important to build that horizontal ontology across your company. Geneontology is here. It's
+23:3823 minutos y 38 segundosnow and it's got a ton of new features that you'll see right now in the next segment. So with that, let me introduce you to Lisa and David who are going to dive deeper.
+Capítulo 7: Ontology deep dive demo
+23:4623 minutos y 46 segundosAll right, thanks Ollie. Oh, thank you. That was awesome.
+23:5523 minutos y 55 segundos[music]
+24:0124 minutos y 1 segundoHi, I'm David and I'm super excited to be here with Elise talking about Genie.
+24:0724 minutos y 7 segundosWe both use Genie every day and it's this incredible AI co-worker, but underneath it there's kind of this
+24:1424 minutos y 14 segundossubstrate of this ontology like the the knowledge of the business and it's it hasn't really been front and center
+24:2024 minutos y 20 segundosuntil now. So, I'm excited to hear you take us through that.
+24:2424 minutos y 24 segundosYeah, I'm excited to talk about it. I personally use Genie for a lot of my day-to-day work. I like to use it, for example, to triage all of our customer
+24:3224 minutos y 32 segundosfeedback. So, it grabs data from Slack and and Jira and documents and then uh it's really good at navigating our triage systems, at escalating what's what's starting to become more popular.
+24:4324 minutos y 43 segundosUh but for Genie to do that well, it really needs more than just simple access to Slack and and Jira. It needs
+24:5024 minutos y 50 segundosto know, you know, which sources are authoritative, uh who does what, how we work. It really needs to understand that
+24:5824 minutos y 58 segundosinstitutional knowledge. So geneontology provides that shared context. It's a living map of of your organization that
+25:0625 minutos y 6 segundosis built automatically as both humans and and agents interact with data through AI tools.
+25:1225 minutos y 12 segundosRight? So unlike other ontologies and semantics which all have to be kind of encoded by people, every query of every
+25:2125 minutos y 21 segundosdashboard, every turn of every agent in data bricks automatically generates this map.
+25:2625 minutos y 26 segundosYeah, exactly. But I think a lot of people are wondering, you know, what does an ontology actually look like? How do I know that Genie is organizing all
+25:3425 minutos y 34 segundosof that context? How do I make sense of it? How do I go in and and maybe fix things or or improve things myself? So, that's what we're going to dive into and and explore today.
+25:4425 minutos y 44 segundosSo, I'm starting here in the new ontology home. What I'm looking at is that map, that map of the business that Genie has created automatically. On this
+25:5325 minutos y 53 segundostop level, I can see a bunch of the domains across my organization. I can see the assets that are inside of them and then I can see the knowledge that
+26:0026 minutosties it all together. So, we're going to walk through this map and as we do so, we're going to talk about two kinds of context. The first is going to be the
+26:0926 minutos y 9 segundosknowledge that Genie has learned automatically as people do their work in in and outside of data bricks. And then, you know, that learned knowledge should
+26:1826 minutos y 18 segundosget you most of the way there. But we also understand that a lot of organizations want to curate and to modify. Um so what you are seeing on
+26:2626 minutos y 26 segundosthis top level is that more authoritative curated side. So we're seeing here those domains. Domains are
+26:3326 minutos y 33 segundosjust tagbased logical collections of assets. So for example you might have a supply chain domain or a sales domain
+26:4126 minutos y 41 segundosfinance maybe a particular region. And it's really useful for navigating the UI but also for reducing Genie's search
+26:4926 minutos y 49 segundosspace. So when I ask a question about finance, Genie can go straight to the finance domain instead of trying to parse the entire catalog.
+26:5626 minutos y 56 segundosSo instead of your your chat agent getting all the documents and distilling everything from the raw content, it's
+27:0327 minutos y 3 segundoskind of going to curated, saved, cached intelligence built up over time.
+27:0927 minutos y 9 segundosExactly. And if I click into a domain, I'm going to be able to see some other aspects of the more modeled side of the ontology. So clicking in here, the first thing that I'm seeing is metric views.
+27:2027 minutos y 20 segundosMetric views are certified reusable KPIs for the most important metrics across the entire organization like revenue.
+27:2927 minutos y 29 segundosExactly. How do we slice and dice revenue as a group? And to your point, you know, no matter whether it's an executive or it's an analyst or it's an
+27:3727 minutos y 37 segundosagent that's using that concept, they're all using it in in the exact same way.
+27:4227 minutos y 42 segundosAnd just as importantly, it's contextual. So for example, a conversions metric inside the the marketing domain is going to be a little
+27:5127 minutos y 51 segundosbit different than a conversions metric inside maybe like the product domain. So beyond metric views, we can click in and
+27:5827 minutos y 58 segundoswe can see pages. This is another important part of our curated ontology.
+28:0328 minutos y 3 segundosSo I think of a page as kind of the qualitative equivalent of a metric view.
+28:0728 minutos y 7 segundosSo if a metric view is defining how we slice and dice revenue, maybe a page is defining the difference between incremental and attributed revenue.
+28:1528 minutos y 15 segundosAnd it has an owner.
+28:1728 minutos y 17 segundosExactly. Which allows us to understand the authoritiveness of the page who who originally created it. We can go talk to them if we want to make improvements.
+28:2528 minutos y 25 segundosAnd it would be really difficult, I think, if not impossible to try to codify this for the entire organization.
+28:3128 minutos y 31 segundosSo, it's a good thing that we also have these things called ontology snippets.
+28:3728 minutos y 37 segundosThese are facts about the business that Genie has learned and evaluated automatically as people have done their work. So, for example, the fact that
+28:4628 minutos y 46 segundossomeone joins like table A with table B is valuable semantic information. And then if you add a comment explaining what you're doing, now it's even better.
+28:5528 minutos y 55 segundosAnd then if you share that with other people, now we know it's potentially relevant for more people. And if it becomes really popular, we may have
+29:0329 minutos y 3 segundoslearned something not only about that snippet but also about the author themselves, right? About the authoritiveness of that author in that particular domain. And if we multiply
+29:1229 minutos y 12 segundosthat across all the queries people are doing, all the dashboards, the notebooks, the different work that people are doing inside and outside of data bricks, we have a very rich map of semantic information.
+29:2229 minutos y 22 segundosSo every use of your data brick system makes this ontology better, stronger, and higher quality.
+29:2729 minutos y 27 segundosAbsolutely. It gets better the more you use it. And I do really want to emphasize that one point about work outside of data bricks because Genie can
+29:3629 minutos y 36 segundoslearn from your BI tools like PowerBI or like Tableau. It can learn from your documents like SharePoint and Google
+29:4429 minutos y 44 segundosDrive. It can learn from your workforce information like Workday. We'll get to that in just a second. So you're getting this really holistic map of the business.
+29:5329 minutos y 53 segundosNot only can it learn from those things, but it can create documents, update your Salesforce, update your Atlassian. Absolutely. from within the tool.
+30:0030 minutosAbsolutely. The goal is endtoend workflows. Okay.
+30:0330 minutos y 3 segundosSo, for example, um what you're seeing here is actually a snippet from PowerBI.
+30:0830 minutos y 8 segundosSo, in here I can see the full definition that Genie has learned. I can see the source behind it. I can see its authority score and that is the onto
+30:1630 minutos y 16 segundosrank algorithm. And this does have a a really high authority score which is a function of things like uh the author,
+30:2430 minutos y 24 segundosthe popularity um in general the the usage and and the freshness of this snippet. And it's not surprising that this one has that high authority score
+30:3330 minutos y 33 segundosbecause it was authored by our colleague Chung who is the tech lead for Genie. So onto rank understands his authority on this topic.
+30:4030 minutos y 40 segundosGot it. So now that we've explored, you know, what the ontology is and and how Genie learns it, I do want to talk about administration. Oh yeah.
+30:4930 minutos y 49 segundosSo we are super excited about this new review queue. In this queue, Genie is proactively surfacing knowledge that,
+30:5630 minutos y 56 segundosyou know, I might want to promote. It learns from the snippets that have become super heavily used and that have really good user feedback as well as the
+31:0431 minutos y 4 segundosgaps in its knowledge. For example, hotspots of negative feedback. And then it uses that information to suggest, for example, pages and other assets that you
+31:1331 minutos y 13 segundosmight want to review and certify. So when I select one of these suggestions, Genie often gives me a a draft page all
+31:2131 minutos y 21 segundosready to go. Though I can of course adjust, you know, the domain, the author, the the details, and then I can certify it.
+31:2831 minutos y 28 segundosSo like when I certify it, Genie is going to know, well, this came from an authoritative source. It's been curated by a domain expert. So everything you do
+31:3631 minutos y 36 segundosin data bricks is building this ontology but also everything you're doing in Genie is feeding back and improving Genie as well.
+31:4531 minutos y 45 segundosYeah, absolutely. So in parallel to all of this, Genie is going to continue kind of discovering and and maintaining our knowledge, but that doesn't mean that
+31:5231 minutos y 52 segundosyou don't have complete administrative control.
+31:5531 minutos y 55 segundosSo of course, Genie can can learn from the data that it can only reach, right?
+32:0032 minutosAnd so we need to talk also about how you get your data into this ontology.
+32:0432 minutos y 4 segundosAnd there's three things that we're going to talk about. Okay.
+32:0632 minutos y 6 segundosSo the first is for structured data that's governed in Unity catalog. We have over a hundred managed connectors that make it super easy to get your data
+32:1532 minutos y 15 segundosfrom all sorts of applications and and databases. And Genie queries that with text to SQL and we don't want to underestimate how much text to SQL
+32:2432 minutos y 24 segundosmatters because a lot of agents are just reciting the information that already lives in a document. But when you're asking about this week's metrics, there's not a document.
+32:3132 minutos y 31 segundosYeah. It has to be precise.
+32:3232 minutos y 32 segundosExactly. And the metrics layer ensures that that's precise.
+32:3632 minutos y 36 segundosExactly. And so Genie is doing this querying live based on your operational data rather than just reciting the information that lives in the dock. But
+32:4432 minutos y 44 segundosof course, we do also have documents. We have unstructured data. We have docs and and chats and emails and tickets and calls.
+32:5132 minutos y 51 segundosLike this was in my calendar today. So on the drive over, Jeanie was telling me that I'd be meeting you.
+32:5632 minutos y 56 segundosYeah, exactly. And we want Jeanie to know all that information. So you know for this we are super excited to announce that the Genie search is now
+33:0533 minutos y 5 segundosGA. It proactively retrieves the data that lives in all these applications in SharePoint, Confluence, Jira, Google
+33:1233 minutos y 12 segundosDrive and it creates one holistic search index across all of them. So rather than you know having to lean on each
+33:2033 minutos y 20 segundosprovider's siloed MCP search, you're getting that single search index.
+33:2633 minutos y 26 segundosOkay. So that basically is the search index extension of the ontology. That's extended knowledge and that too makes the whole system so much more efficient.
+33:3533 minutos y 35 segundosAbsolutely. So you know in general because of the search index itself the results are going to come in lightning fast but also because it fuels the
+33:4433 minutos y 44 segundosontology the tickets and the documents become part of Genie's context. So it is a particularly strong it's not only fast but it doesn't have
+33:5233 minutos y 52 segundosto recomputee with billions of tokens this stuff with every query.
+33:5633 minutos y 56 segundosAbsolutely. It's got significant improvements on accuracy and latency and token efficiency. And just as
+34:0434 minutos y 4 segundosimportantly uh we do enforce the sourc's permissions in this index. So it's not like you're suddenly getting emails that that aren't in your inbox. But that is
+34:1234 minutos y 12 segundoslike a very hard problem. It is a big deal to to recreate and to maintain them as the permissions change.
+34:1834 minutos y 18 segundosSo you pull the access control list and you reapply that in the index.
+34:2134 minutos y 21 segundosAbsolutely. We map it to to Unity catalog. And best of all, uh enabling Genie search is super simple. There's no
+34:2934 minutos y 29 segundosseparate search index that you have to procure and manage yourself. It's just another managed service that we provide in the data bricks platform that people
+34:3734 minutos y 37 segundosare already using to to store their really trusted business data.
+34:4034 minutos y 40 segundosThat's awesome. Um, so let me actually show you that setup in practice. So I'm here in the admin console and I'm just going to select the source to connect
+34:4934 minutos y 49 segundosand in this case it's Google Drive. So I'm going to authenticate with domainwide delegation. I'm going to list any assets that I want to exclude from
+34:5734 minutos y 57 segundosthe index. And then Genie is just going to take it from there. It's going to automatically parse and and chunk and vectorize the data for me. It's going to
+35:0535 minutos y 5 segundosmake it available to the relevant end users and then it's going to keep it fresh as everything changes. So, Genie Search is going to be really great for
+35:1335 minutos y 13 segundosfor the data that you want to make continuously available to your end users, but you probably do also have sources that you want to query live or that you want to write to.
+35:2235 minutos y 22 segundosYeah, you want to grab a Jira ticket or maybe create a new one.
+35:2535 minutos y 25 segundosAnd so for that, Genie Search works handinhand with more than a hundred MCP connectors. We have a bunch of native
+35:3235 minutos y 32 segundosbuilt connectors. We have custom connectors and we're building more as we speak. So everybody watching can basically connect to their own productivity systems and have access to
+35:4135 minutos y 41 segundosall of that within G even creating new documents in those systems. Plus these centralized search indexes can get kind of the corpus of core company content.
+35:5235 minutos y 52 segundosYep. Exactly. And just as importantly all of this is managed through Unity gateway. So again theme of today admins can continue to retain control as people
+36:0036 minutosuse these connectors. I can say you know these users get access to these tools but those users don't. or I can even set policies like it's okay to push to this GitHub branch but not to that one.
+36:1136 minutos y 11 segundosSo I do want to highlight one additional data source that's very very special. Um we are starting to incorporate workforce
+36:1736 minutos y 17 segundosdata into the ontology. We are excited to have a connector now for for workday and we are adding more and more directory sources soon
+36:2636 minutos y 26 segundosand so you can actually see kind of the enduser experience of this data. You get a nice org chart. uh you can click around, you can you can navigate your
+36:3436 minutos y 34 segundosorganization right where you do your other work in Genie. But just as importantly, this is fueling our our ontology.
+36:4036 minutos y 40 segundosYeah. I mean, it's going to be key for like an employee on their first day.
+36:4536 minutos y 45 segundosGenie will know what's relevant to them by the nearness of the org chart and what the people are working on.
+36:5036 minutos y 50 segundosAbsolutely. Okay. Last up, we've seen, you know, how the ontology is governed, but it is also very important that
+36:5836 minutos y 58 segundosadmins have operational visibility into Genie itself. So, I'm going to cover, you know, what it's doing and then what it's costing and how as an administrator, you get visited that.
+37:0737 minutos y 7 segundosSo, Unity gateway, you know, doesn't just give you centralized control over your MCPS and your agents and your skills. It also gives you full
+37:1537 minutos y 15 segundostraceability into Genie's actions. So here I'm able to actually open up a single Genie request and I can see
+37:2437 minutos y 24 segundosexactly which assets it looked at, which agents it used, what tools it called, and generally like how it's moving through the system. So just like with AI
+37:3237 minutos y 32 segundoscoding, you're saying that every question or every turn of the agent, in this case, the questions and answers in Genie is being captured in this unified
+37:4137 minutos y 41 segundoshotel tracing for any deep analysis you want to do, but also to discover exactly how an answer was arrived at that happened yesterday that you heard about.
+37:5037 minutos y 50 segundosYeah, super important if you want to maybe curate some more for your ontology or you want to add some instructions.
+37:5637 minutos y 56 segundosAnd it's not just, you know, genie one, which I'm showing you now. I can actually filter for any sort of agent that I'd like and there's a bunch of different parameters that we can add for really deep analysis.
+38:0538 minutos y 5 segundosThat's gonna be really fun to spend some time on.
+38:0838 minutos y 8 segundosYeah. Yeah. I already spend a lot of it internally. Um and as that monitoring, you know, kind of extends to Genie 1, we're not stopping there. Genie 1, Genie
+38:1638 minutos y 16 segundosCode, we are also adding that extensive cost monitoring because you also want to know what this is costing you. So, as an administrator, I can track Genie costs
+38:2438 minutos y 24 segundosdown to the per user and the per agent level.
+38:2838 minutos y 28 segundosThat's awesome. And for those people that don't know in the audience like the it's different than other tools and that we basically give every user $10 free a
+38:3538 minutos y 35 segundosmonth to use as many as tokens as they can and above that you can set whatever controls you want.
+38:4138 minutos y 41 segundosYeah, exactly. And a lot of people are using this usage information to set smart budgets per user and then all of the search indices the
+38:4938 minutos y 49 segundosmakes it significantly less expensive TCO than other solutions.
+38:5338 minutos y 53 segundosYeah, for sure. So as you roll it out to all your employees, you stay in complete control.
+38:5838 minutos y 58 segundosThat was so awesome. I mean, we talked about Genie. Now the ontology is GA.
+39:0439 minutos y 4 segundosIt's front and center. It builds itself automatically. It emerges the more you use it. And now everyone can use it today in their own data brick systems.
+39:1339 minutos y 13 segundosThank you so much for spending time with us.
+39:1739 minutos y 17 segundosAll right. Thanks, Elise and David. That was an awesome deep dive in ontology.
+39:2039 minutos y 20 segundosYou know, it really just comes alive when you see it in that Ontology editor.
+Capítulo 8: Frontier intelligence conversation
+39:2339 minutos y 23 segundosSo, now we're going to transition to a special segment. We're joined by Greg Brockman from OpenAI in conversation with Ali. They're going to deep dive into ontology, talk a little bit about
+39:3139 minutos y 31 segundosfrontier intelligence in the enterprise, and hit on security a bit. Take it away, guys.
+39:3739 minutos y 37 segundos[music]
+39:4239 minutos y 42 segundos[music]
+39:4439 minutos y 44 segundosWelcome, Greg. Thanks for coming. Super excited about this.
+39:4739 minutos y 47 segundosThank you for having me. Excited to be here. Yeah, it's exciting times. I'd love to talk about, you know, you guys, you know, you have amazing new models like Astra. Um, we're seeing this
+39:5639 minutos y 56 segundostransition from chat bots to completely autonomous agents that are changing everything around us. So, I'm curious, what are you excited about these days?
+40:0440 minutos y 4 segundosWell, first of all, it's all happening.
+40:0640 minutos y 6 segundosYeah. Right. It's I think that when we started OpenAI, we really pictured what could be possible, right? that you could have AI that would help people produce
+40:1440 minutos y 14 segundoscode that would help people in their business life, in their work life, in their home life as well. And to really see that in reality has been incredibly
+40:2340 minutos y 23 segundosboth rewarding and exciting. And I think there's also a real sense of responsibility to help ensure that it's all beneficial and that that people are really being empowered and lifted up.
+40:3140 minutos y 31 segundosAnd so to me, I think we're at a point really over the course of the past 18 months and in some ways starting to
+40:3840 minutos y 38 segundosculminate over the past few where we're shifting to AI that can help deliver new knowledge. You think about what's
+40:4740 minutos y 47 segundoshappening in mathematics, right? Where we're able to prove these mathematical theorems, but it's not localized to there, right? We're starting to see this in physics, starting to understand more
+40:5540 minutos y 55 segundosabout the structure of the universe, computer science, and I think very clearly the same capability is going to have massive impact in biology, right?
+41:0241 minutos y 2 segundosDrug discovery. And so these areas that can really be these massive increases in human quality of life. I think that
+41:1041 minutos y 10 segundoswe're starting to have the technology that can help with that. And that same brain, that same brain power, it's available to you as a software engineer.
+41:1641 minutos y 16 segundosIt's available to you as a small business owner. And I'm just so excited to see what people will do with it.
+41:2241 minutos y 22 segundosYeah. No, it's it's amazing to see and the math results, you know, it's unbelievable. I I really like the ETH result actually that, you know, it's
+41:3041 minutos y 30 segundosit's the problems that we thought would take exponential time. You can solve them in subexponential time. You know, for for me that one was like a big deal.
+41:3741 minutos y 37 segundosIt was it was a very surprising result and I I think it's always interesting.
+41:4141 minutos y 41 segundosWe have a lot of people who were, you know, either had been professional mathematicians or had been on a mathematics track. And so kind of seeing
+41:4941 minutos y 49 segundosboth the surprise and delight that many of these people experience when there's something that they thought was a
+41:5741 minutos y 57 segundosfoundation and then actually turns out there's a different perspective on it.
+42:0042 minutosYou realize that just has so many ripple effects to how you know what kinds of results are possible or how we should even think about the field. And I think
+42:0842 minutos y 8 segundosthat the thing that's very interesting is then thinking about well how does that change the field? What new opportunities that does that open up?
+42:1342 minutos y 13 segundosAnd it reminds me a little bit of if you rewind to Alph Go uh in 2016, right? The move 37 that just changed humanity's understanding of the game. And more
+42:2242 minutos y 22 segundospeople play Go than ever, right? It really revitalized the game in serious ways. And so I think there's an opportunity to really change how people think about every field in a way that
+42:3042 minutos y 30 segundosactually makes it richer and deeper and more exciting.
+42:3242 minutos y 32 segundosYeah, totally agree. Yeah. So the super intelligence stuff is it's amazing but you can also now it has dual use so you can use this also you know people are
+42:3942 minutos y 39 segundosusing it for cyber so curious what you think about that yeah I think the same capability of AI and really AI at very
+42:4742 minutos y 47 segundoslarge scale as some of it right that we kind of produce AI that that is able to sort of make connections across different fields right that's able to
+42:5642 minutos y 56 segundosmake connections across different parts of a codebase and I think that one thing we're learning and I think we've always kind of known this that our code bases
+43:0443 minutos y 4 segundosare built on tech debt, right? That we've built up this debt over the years.
+43:0743 minutos y 7 segundosAnd debt is a thing where it's something you have to pay down at some point. It gets you further. But I think we're now at the point where there's almost this margin call on tech debt that's
+43:1643 minutos y 16 segundoshappening. And that we've never been in a world where we've really resourced CESOs. Like when was the last time has any CISO ever said that they feel over
+43:2543 minutos y 25 segundosresourced and over prioritized? No. It just never happened. And so I think that we as a collective technology industry, as a society, that we have sort of been
+43:3343 minutos y 33 segundosbuilding to this moment and AI can be the solution, right? That AI can help every defender. And I think it's absolutely critical that every company
+43:4143 minutos y 41 segundosdeploys AI to help defend themselves, to pay down that tech debt to secure themselves. I think we can end up with a much more secure world than we've ever
+43:4843 minutos y 48 segundoshad. And I think that now is the moment just there's there's it really has to be a collective action from everyone.
+43:5443 minutos y 54 segundosYeah. Yeah. 100% agree. We actually have a security product lakewatch which uses Astra under the hood which you know automates a lot of the stock. I'm curious you've talked about the defender window. What is that?
+44:0444 minutos y 4 segundosSo the idea with the defender window is that you have this gap between the frontier capabilities which are available to defenders and the broadly
+44:1244 minutos y 12 segundosdiffused capabilities that are in everyone's hands and really in the hands of attackers. And that means there's some gap right the people security is going
+44:1944 minutos y 19 segundosto be. How capable is the model you're using to secure yourself? How well are you deploying it internally? That will be your security and you want to be latched up to that frontier. Yeah.
+44:3044 minutos y 30 segundosBecause that way when the attackers are coming with other models, then you are ahead, you've already closed the door. You've already closed the gaps. And so that's the
+44:3844 minutos y 38 segundoswindow is that there's a gap between what defenders can do and what attackers can do. And you need to take full advantage of that. If you if you don't,
+44:4544 minutos y 45 segundosthen you're going to have this intercept where the attacker capability will exceed what was possible. I think that we at a moment where every security team
+44:5244 minutos y 52 segundosis realizing they need to retool. Every company needs to prioritize security in a way that I think that it has not been a traditional priority, right? It's always been kind of like, yeah, we
+45:0145 minutos y 1 segundoshould probably do it. There's some trade-off, but I think that we're now at a point where you really need to resource this right below keeping the lights on, right? It's like this is
+45:0845 minutos y 8 segundosgoing to be something where there's a fundamental shift. It's fortunately aligned with good software engineering practice as well, right? You really want agents that are helping you produce
+45:1645 minutos y 16 segundossoftware. want them to produce secure software and to ensure the way you're deploying things keeps your customers and your your your business in in in
+45:2445 minutos y 24 segundosgood shape. And so I I think it's all it's all pretty aligned.
+45:2745 minutos y 27 segundosYeah, that makes sense. So they're close to that frontier and get that early access. How much of a time do you have?
+45:3345 minutos y 33 segundosSo our estimate is something that maybe the broadly diffused capability is like 6 months behind. Maybe at various points
+45:4145 minutos y 41 segundosit's been a little less, maybe a little bit more, but there is a time gap where the defenders have and defenders also have some other natural advantages,
+45:4845 minutos y 48 segundosright? That you actually kind of get to set the scene, right? You build the system in the first place that you have access to all the source code and all the internal accesses. And so there are
+45:5645 minutos y 56 segundossome natural advantages, but it's also worth keeping in mind that there are some natural advantages to attackers.
+46:0146 minutos y 1 segundoLike there's this common adage in security that offense is a technology problem, defense is a political problem.
+46:0946 minutos y 9 segundosYeah. right? The defenders, they all have to like bring along their boards and their stakeholders and those things.
+46:1346 minutos y 13 segundosAttackers, they can just use attack. And so there is something to realize that the attackers will use these these technologies. And we're seeing it in
+46:2146 minutos y 21 segundospractice right now. And so it's really again both on us as a community to really say here's the best practices.
+46:2746 minutos y 27 segundosHere's how we operate. You know, for Open AI, one thing we try to do is we've been working to find bugs in open source projects and work on responsible
+46:3546 minutos y 35 segundosdisclosure for them. For example, for the PHP bug, we led a whole coalition to try to get that to be disclosed and to coordinated, and there was two months
+46:4346 minutos y 43 segundosworth of patching that PHP had to do there. And I think that that was a very effective response. But one thing to realize is that there's a second bug
+46:5146 minutos y 51 segundosthat we also had helped started coordinate that we didn't even have full time to do the same level of disclosure for and that we actually see hundreds or thousands more significant bugs coming.
+47:0147 minutos y 1 segundoAnd so, it's not something any one company can do alone. It's a shift that we as an industry need to undergo.
+47:0647 minutos y 6 segundosYeah, that's super cool. Uh yeah, I mean it's amazing this frontier uh is moving so fast. I'm curious if we look at the diffusion inside the enterprise if like
+Capítulo 9: Diffusion in the enterprise
+47:1347 minutos y 13 segundosswitch gears like Yeah. So it's solving you know the uh you know ETH and all these like math theorems and physics and so on. But then in the enterprise how do
+47:2247 minutos y 22 segundoswe bridge that gap? How do we get enterprises to get value out of the AI?
+47:2547 minutos y 25 segundosIt seems they're not you know as far along as being able to use the technologies.
+47:2947 minutos y 29 segundosThere's there's a spectrum, right? And I think that one of the really interesting shifts this year has been to bring agents to knowledge workers.
+47:3847 minutos y 38 segundosLike I think this year really started with the software engineers realizing, wow, this has gone from being like 20% of my work to 80% of my work. And so you
+47:4647 minutos y 46 segundosreally start to then retool around not just editors but around agents and that managing the agent really becomes the
+47:5447 minutos y 54 segundosjob of the software engineer. And I think again people have been able to do much richer work and that there's a lot of things that you think would get get thrown out become even more important.
+48:0348 minutos y 3 segundosFor example, good software design practices, understanding the architecture, some of the big technology choices, all of those really become so
+48:1048 minutos y 10 segundosintegral to how you will move in the long term. And I see so many software engineers of our best software engineers spending all their time in those things rather than figuring out okay like
+48:1948 minutos y 19 segundosexactly what's the syntax for this library. And we're seeing that same kind of effect right now moving to all knowledge workers. Like our finance team
+48:2748 minutos y 27 segundoshas been one of our most avid adopters of tokens of agents.
+48:3148 minutos y 31 segundosYeah. That we're moving to close the books uh to be uh just like you know within I forget if it's like a 24-hour close now versus like a multi-week close. That kind of thing is happening.
+48:4148 minutos y 41 segundosSo people are changing what's possible and then really being able to move away from your you know sort of messing with formulas in a spreadsheet to really
+48:4948 minutos y 49 segundosdoing this much more high leverage work or having a lot more time that's about kind of this right human interaction and really thinking about what is the
+48:5748 minutos y 57 segundosstrategy of the business and so to some extent there's an education problem of people understanding what is even possible the way that we tend to see
+49:0549 minutos y 5 segundosagentic work spread the most within enterprises is through word of mouth right someone says hey I was able to do this thing people are like wait there's
+49:1249 minutos y 12 segundosno way wait show me and uh I think that has been a really interesting challenge is to realize that just these models are
+49:1949 minutos y 19 segundosso capable they can help everyone but people don't always know yeah it's fascinating coding has been like amazing and now it's spreading you said to finance and others it seems
+49:2749 minutos y 27 segundosthere's this kind of you know there's a lot of information in the enterprise that's spread out you know this is where we launched Genie and ontology where we have the metadata and now we can
+49:3549 minutos y 35 segundosintegrate it with chatbt and you can use Astra and you can sort of now do search on a lot of this ontology that exists exists in the enterprise. How important
+49:4249 minutos y 42 segundosis you know that metadata that exists in the enterprise to help things like codeex get more accurate answers, faster responses? Absolutely critical.
+49:5149 minutos y 51 segundosI mean, imagine hiring a PhD, someone who actually has 20 PhDs in all these fields, right?
+49:5849 minutos y 58 segundosAbsolute brilliance. And you don't invite them to any meetings.
+50:0150 minutos y 1 segundoYou don't give them access to any of your docs. You don't Exactly. You don't give them access to your data bricks.
+50:0550 minutos y 5 segundosLike any of these things, there's nothing that they can help you with. And so I think that that is kind of the world that we've been in. Yeah.
+50:1150 minutos y 11 segundosAnd I think we're at a world where I think every enterprise understanding its own data, its own
+50:1850 minutos y 18 segundoscontext, its own internal flows and having that in a in a form, it doesn't even need to be structured, right? But it just needs to be accessible. You need
+50:2650 minutos y 26 segundossome sort of connections. And I think one thing that's also changed recently and is changing very quickly is that you used to have to really build domain specific connectors. Yeah. Right. To
+50:3450 minutos y 34 segundosconnect to every service, all those things. But now computer use with Astra has gotten really good and it's about to get even much much better. Yeah. And so that means that you really have a
+50:4250 minutos y 42 segundosuniversal connector of just like a human clicking around is able to access basically anything within the enterprise. Everything is designed for that as long as you have appropriate
+50:5050 minutos y 50 segundospermissions and oversight and guardrails. Now we're able to provide that to models too. Yeah.
+50:5450 minutos y 54 segundosSo I think that it doesn't change the fundamentals of you want to have your data accessible, your context accessible
+51:0251 minutos y 2 segundosto agents in a way that you can manage and govern. And I think that's going to be the most important bottleneck for enterprises over over the next you know six or 12 months.
+51:1051 minutos y 10 segundosYeah. And combining it with the cyber stuff we talked about the governance as you say is important too because if you we don't have it governed you know we have to lock down who's getting access
+51:1951 minutos y 19 segundoson behalf of what you know so we can also you know have the auditability and make sure that we uh are giving you know the right agents access to the right stuff.
+51:2651 minutos y 26 segundosYes. And I would argue this is also not a new problem. This is a problem that always applied to humans as well.
+51:3351 minutos y 33 segundosAnd I think that there's something about what deploying AI the enterprise is is almost putting more pressure on best
+51:4051 minutos y 40 segundospractices, right? Really thinking about so I have some actor and it's almost like we're moving to a world where rather than having a company of a 100
+51:4851 minutos y 48 segundosemployees or thousand employees or even 100,000 employees to a world of 100 million agents. Yeah. Right. Even if those were all human level and you know
+51:5651 minutos y 56 segundostrusted to the same level as humans, you still would want really good guard rails. You'd still want very good ways of overseeing it. And so I think that what we're seeing is just for cyber
+52:0352 minutos y 3 segundossecurity has never been overresourced. I think we're just seeing that these best practices that we kind of accepted some tech debt. We didn't think as hard about
+52:1052 minutos y 10 segundosall these questions. Now is the time to really put those into practice and that is what will unleash the power of AI to
+52:1852 minutos y 18 segundoshelp every enterprise perform better and you know make more revenue achieve its goals.
+52:2252 minutos y 22 segundosYeah, I mean 100% you're right. We should have had those practices but you know every time you scale something 10x right now we have 10x more agent then 100x more agent thousand it's it really
+52:3052 minutos y 30 segundoswill expose those flaws in the processes you know so we just have to tighten those up we focus a lot on it you know we have this unity product that just is
+52:3852 minutos y 38 segundosfor like governance and securing the enterprise uh but now with agents we're just seeing you know it's the the load on it is like orders of magnitude more
+52:4652 minutos y 46 segundosit makes sense it makes sense and the other thing I think is very interesting is not just the can we make kind of our existing work more productive and again
+52:5452 minutos y 54 segundosthere's fundamental things you can do in terms of that you can never imagine a you know twominute close of of your books but now you just can
+53:0253 minutos y 2 segundosbut really solving fundamentally new problems right and that to me is going to be the really interesting intersection between the kind of math and the enterprise and so we're seeing
+53:1153 minutos y 11 segundosthis for example in very hard problems that make a big difference um for example chip design writing very fast GPU kernels but also
+53:2053 minutos y 20 segundosthink about companies that have traveling salesman problems where they need to figure out some route optimization. Companies that have wireless spectrum to be able to optimize
+53:2753 minutos y 27 segundostheir usage of it. These are problems that small improvements in them are like billions of dollars of of value. And I think we now have AI that has the
+53:3553 minutos y 35 segundoscapacity to solve them at superhuman levels. Yeah.
+53:3853 minutos y 38 segundosAnd so to me that what will be interesting is opening up new horizons of just problems that you thought is as good as it gets will never go beyond it.
+53:4653 minutos y 46 segundosLike we're seeing this already with you know with uh with with theoretical computer science that we can go much further than people thought would be allowed by even the the laws of physics
+53:5453 minutos y 54 segundosby the the fundamental structure of reality. So bring that to the enterprise it's not normally how we think. Exactly. But that that horizon's opening.
+54:0254 minutos y 2 segundosYeah. I'm excited about that once you can start getting those kind of breakthroughs in business models and in you know uh things that enterprises could do that they think that they
+54:0954 minutos y 9 segundoscouldn't like this would be impossible but now you know you can actually solve those problems within the enterprise. So that's going to be super super exciting.
+54:1554 minutos y 15 segundosYeah, we're excited to bring together our Genieontology together with Chachi PT, you know, with Astra and helping these enterprises take it to the next
+54:2354 minutos y 23 segundoslevel. Thanks so much, Greg. Really appreciate you uh coming here.
+54:2654 minutos y 26 segundosThank you. Thank you for having me and excited about everything we're doing together.
+Capítulo 10: Employee experiences with Genie
+54:3154 minutos y 31 segundosAt Data Bricks, we don't just make Genie, we use Genie, of course. Let's see how some employees from across the company are putting Genie to use today.
+54:4054 minutos y 40 segundosI'm Rea. I'm a product manager at Data Bricks. Today we are boots on the ground at headquarters in San Francisco. We're going to talk to designers, engineers,
+54:4854 minutos y 48 segundosmarketing managers, all different types of employees to figure out how they genie. [music] How do you genie? How do you genie? Hey, how do you genie?
+54:5554 minutos y 55 segundosI use Genie for all kinds of things.
+54:5754 minutos y 57 segundosYeah, I use it uh pretty pretty much every day. I would say I genie on my phone or on the computer.
+55:0255 minutos y 2 segundosI see you're actually working on Genie desktop right here. Yeah, I love the G desktop.
+55:0555 minutos y 5 segundosI can just say, "Hey, pull this Google doc. I can't remember the name of it.
+55:0955 minutos y 9 segundosGet the context in and answer a question. Hey. Hey. Hey, Genie. What do you think sets Genie apart?
+55:1655 minutos y 16 segundosI think what sets Genie apart is that it has the most context about what I'm working [music] on in my day-to-day.
+55:2155 minutos y 21 segundosIt links the sources internally that it pulled the data from and so it's like very easy for me to trust it.
+55:2755 minutos y 27 segundosI can see that one's certified by our log food team [music] or that one is like popular.
+55:3155 minutos y 31 segundosIt's leveraging Genieontology, which is this knowledge graph of information that's been [music] gleaned from all the metadata in your Unity catalog. What's your favorite thing you've built in Genie or are building?
+55:4155 minutos y 41 segundosI think the integration with [music] thirdparty assets so that when I search in Genie I can easily find my documents, my PowerPoints, my slides. Makes it
+55:4955 minutos y 49 segundossuper easy to like pull in context into my Genie chats.
+55:5255 minutos y 52 segundosI think for me it would have to be ontology home. It's a really easy way to see everything that's going on in your org and it'll actually sort of give you insights of things you might want to do.
+56:0056 minutosWe're really excited about the new Gen1 homepage because it brings business insights directly to the user. It [music] helps them start their day. It helps them throughout their day.
+56:0856 minutos y 8 segundosWe talk to a lot of customers and they have a lot of awesome requests. I have Genie in all of that context [music] and basically tell me what are the most
+56:1656 minutos y 16 segundosimportant points to look at. What are customers raising and where should I put my energy?
+56:2156 minutos y 21 segundosI use it for all of my MBR planning. You know, pulls down all of the metrics I need. Last question. Mhm.
+56:2656 minutos y 26 segundosFinish my sentence for me. Jason Genie not only gives me answers, it gives me insights. Love it. Insights.
+56:3356 minutos y 33 segundosOoh. It gives me ability to be everywhere. Time. A lot of spend.
+56:3856 minutos y 38 segundosYeah, I'd say time. Time back in my day. Time to be creative.
+56:4156 minutos y 41 segundosIt gives me superpowers. I love that. Yeah.
+56:4556 minutos y 45 segundosHold on a second. I just got a push notification. Oh, it's from the Gen1 mobile app. My weekly summary is ready.
+56:4956 minutos y 49 segundosI got to hop and take a look at this, but let's chat later.
+Capítulo 11: Key takeaways and conclusion
+56:5556 minutos y 55 segundosAll right, that is a wrap on data and AI live. Let's bring it right back to where we started. So, there are three things I hope you take away. Number one, its
+57:0457 minutos y 4 segundoscontext is how you make AI yours and you teach it to understand your business.
+57:0857 minutos y 8 segundosNumber two, building the enterprisewide ontology is the most important AI project that you can take on today. If you choose the right platform, you can
+57:1657 minutos y 16 segundoscreate your ontology in a completely automated way and make it horizontal across the entire company. And tools like Unity Catalog and Genie Search can
+57:2457 minutos y 24 segundosmake sure that ontology covers both structured and unstructured data. And finally, third, most exciting, I think, always on AI assistants are coming to
+57:3257 minutos y 32 segundosthe enterprise, but they only work when you connect them securely to the data and all that context of work. So give the new genie a try. As always said, it
+57:4157 minutos y 41 segundosis going to reset your expectations on what AI is going to do for you. You can learn more about everything you saw today online. Scan the code on your
+57:4857 minutos y 48 segundosscreen to dive deeper. And thank you all so much for engaging with us in the chat today. Until next time, that's data and AI live.
+58:0258 minutos y 2 segundos[music]
+
+Sincronizar con el tiempo del vídeo

@@ -1,0 +1,145 @@
+% =====================================================================
+% Survey paper - PC5 CC531 A Análisis en Macrodatos 2026-2
+% Plantilla base (IEEEtran). Compilar con: pdflatex paper.tex (dos veces)
+% Los textos entre [[corchetes]] son guías: reemplázalos con tu redacción.
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Genie Ontology como capa de contexto para agentes de IA empresariales: un survey basado en Databricks}
+
+\author{
+  \IEEEauthorblockN{[[Tu nombre completo]]}
+  \IEEEauthorblockA{Escuela de Ciencia de la Computación\\
+  CC531 A -- Análisis en Macrodatos, 2026-2\\
+  {[}Tu código{]} \quad {[}Tu correo institucional{]}}
+}
+
+\maketitle
+
+\begin{abstract}
+\relax[[150--200 palabras: problema (el contexto en agentes empresariales), qué
+analizas (Genie Ontology, fuente principal: DATA + AI LIVE), qué haces
+(survey con al menos 3 fuentes adicionales) y qué concluyes.]]
+\end{abstract}
+
+\begin{IEEEkeywords}
+ontología empresarial, agentes de IA, grafos de conocimiento, Databricks, Unity Catalog, macrodatos
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------
+\section{Introducción}
+[[Por qué los agentes de IA rinden menos dentro de la empresa que en tareas
+generales. Datos aislados, permisos, costo de buscar en cada consulta.
+Objetivo del survey y organización del documento.]]
+
+% ---------------------------------------------------------------------
+\section{Marco teórico}
+\subsection{Ontologías y grafos de conocimiento}
+[[Definiciones y alcance. Cita la fuente de grafos de conocimiento.]]
+
+\subsection{Capas semánticas y métricas certificadas}
+[[Qué es una capa semántica y para qué sirve en analítica.]]
+
+\subsection{Recuperación de información para modelos de lenguaje}
+[[RAG frente a acceso por herramientas (MCP). Cita la fuente de RAG.]]
+
+\subsection{Ranking por autoridad}
+[[PageRank como antecedente de la analogía \emph{OntoRank} que usa el
+video. Cita a Brin y Page.]]
+
+% ---------------------------------------------------------------------
+\section{Caso de estudio: Genie Ontology}
+\subsection{Problema que busca resolver}
+[[Resume lo que se plantea en el tramo 17:11--23:08 del video.]]
+
+\subsection{Arquitectura y componentes}
+[[Domains, metric views, pages, snippets, authority score, cola de revisión.
+Tramo 23:46--39:20. Un diagrama propio ayuda mucho.]]
+
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=\columnwidth]{figura_ontologia.png}
+%   \caption{[[Descripción de tu diagrama.]]}
+%   \label{fig:ontologia}
+% \end{figure}
+
+\subsection{Ingesta de datos y gobernanza}
+[[Datos estructurados (text-to-SQL), no estructurados (búsqueda unificada),
+conectores MCP, control de acceso mediante Unity Catalog, trazabilidad
+y costos mediante Unity Gateway.]]
+
+% ---------------------------------------------------------------------
+\section{Análisis crítico}
+[[Compara: ontología manual vs.\ automática; consulta por MCP vs.\ ontología
+precomputada. Señala qué afirma el video (calidad, latencia, tokens) y que
+no presenta cifras. Menciona la dependencia de la plataforma y que la fuente
+principal es del propio proveedor.]]
+
+\begin{table}[t]
+\centering
+\caption{[[Título de tu tabla comparativa.]]}
+\label{tab:comparacion}
+\begin{tabular}{lll}
+\toprule
+Criterio & [[Enfoque A]] & [[Enfoque B]] \\
+\midrule
+{[[Criterio 1]]} & [[...]] & [[...]] \\
+{[[Criterio 2]]} & [[...]] & [[...]] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Conclusiones}
+[[Tus conclusiones: qué aporta el enfoque, límites, trabajo futuro.
+Debe responder al objetivo planteado en la introducción.]]
+
+% ---------------------------------------------------------------------
+% Verifica cada dato de las referencias antes de entregar.
+\begin{thebibliography}{99}
+
+\bibitem{video}
+Databricks, ``DATA + AI LIVE: Context Is Just the Beginning,'' transmisión
+en vivo, canal oficial de Databricks en YouTube, 11 nov. 2026.
+[En línea]. Disponible: \url{https://www.youtube.com/watch?v=BsVfRCNI8IY}.
+Accedido: dic.~2026.
+
+\bibitem{pagerank}
+S.~Brin and L.~Page, ``The anatomy of a large-scale hypertextual Web search
+engine,'' \emph{Computer Networks and ISDN Systems}, vol.~30, no.~1--7,
+pp.~107--117, 1998.
+
+\bibitem{kg}
+A.~Hogan \emph{et al.}, ``Knowledge graphs,'' \emph{ACM Computing Surveys},
+vol.~54, no.~4, art.~71, jun.~2021, doi: 10.1145/3447772.
+
+\bibitem{rag}
+P.~Lewis \emph{et al.}, ``Retrieval-augmented generation for
+knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information
+Processing Systems (NeurIPS)}, vol.~33, 2020.
+
+\bibitem{docs}
+Databricks, ``Genie Ontology,'' \emph{Databricks Documentation}.
+[En línea]. Disponible: \url{https://docs.databricks.com/aws/en/genie/genie-ontology}.
+Accedido: dic.~2026.
+
+% Opcional (quinta fuente):
+% \bibitem{metric}
+% Databricks, ``Unity Catalog metric views,'' \emph{Databricks Documentation}.
+% [En línea]. Disponible: \url{https://docs.databricks.com/aws/en/metric-views/}.
+% Accedido: dic.~2026.
+
+\end{thebibliography}
+
+\end{document}

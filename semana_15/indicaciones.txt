@@ -1,0 +1,15 @@
+Apertura: viernes, 4 de diciembre de 2026, 00:00
+Cierre: miércoles, 9 de diciembre de 2026, 18:00
+Rellenar sus temas y url del video en:
+
+https://docs.google.com/spreadsheets/d/1snTFnUFZoNydBHG7kCvz9b3Onh3qFRzKqhESbVy7bMo/edit?gid=671797808#gid=671797808
+
+a más tardar el Lunes a las 23:59.
+
+Indicaciones:
+
+Como dice en el enunciado esta prohibido seleccionar los temas que aparecen en los recuadros desde "From uncertainly to certainty: Strategy for desterministic LLM" hasta "Databricks SQL Analytics Deep Dive for the Data Analyst" , debido a que ya fueron usados en ciclos pasados.
+El trabajo es individual
+Como mínimo debe presentar el paper survey y exponerlo, adicional y de forma alternativa puede hacer una presentación para su exposición. 
+El tiempo de exposición será de 10 minutos.
+PC5-cc531_262.pdf PC5-cc531_262.pdf4 de diciembre de 2026, 20:38
