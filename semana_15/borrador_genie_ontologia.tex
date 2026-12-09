@@ -195,7 +195,10 @@ $d\in(0,1)$ es el factor de amortiguación (típicamente $0.85$):
 PageRank es el autovector principal de la matriz de enlaces normalizada y corresponde a
 un \emph{surfista aleatorio} que sigue enlaces y, de vez en cuando, salta a una página al
 azar\footnote{Brin y Page describen $d$ como la probabilidad de aburrirse y saltar, pero
-en la Ec.~\eqref{eq:pagerank} el salto tiene probabilidad $1-d$; seguimos la ecuación.}.
+en la Ec.~\eqref{eq:pagerank} el salto tiene probabilidad $1-d$; seguimos la ecuación.
+Con esta escritura las puntuaciones suman $N$, el número de páginas; otros autores, como
+Haveliwala~\cite{haveliwala2002}, dividen $1-d$ entre $N$ para que sumen 1, sin cambiar
+el orden.}.
 Los autores proponen \textbf{personalizar} el salto concentrándolo en una página o grupo
 de páginas, lo que además ``puede hacer casi imposible engañar deliberadamente al
 sistema''. También describen el \textbf{texto de anclaje}: describir una página con lo
