@@ -479,6 +479,22 @@ Non-Parametric significa que ese conocimiento está fuera del modelo, en un índ
 
 *Frase para la diapositiva.* "RAG busca pasajes en una memoria externa y responde con ellos. Genie usa la misma idea, pero ordena por autoridad y no solo por parecido."
 
+**Repregunta.** "Acerca del grafo de conocimiento, ¿qué aporta a OntoRank?"
+
+*El objeto que se ordena.* OntoRank no ordena una lista suelta. Ordena nodos de un grafo. Hogan define ese grafo, con entidades como nodos y relaciones como flechas. En Genie, los nodos son personas, tablas, paneles y fragmentos, y las flechas son "usa", "escribió" o "menciona". Sin grafo no hay nada por donde pase la autoridad.
+
+*Un antecedente para usar PageRank fuera de la Web.* Hogan incluye PageRank entre las medidas que encuentran los nodos más importantes de un grafo de conocimiento (Fig. 25). Pero advierte que estos algoritmos se pensaron para grafos sin etiquetas. Hay que elegir qué relaciones cuentan y cuánto pesan.
+
+*Por qué hace falta una puntuación.* Hogan distingue el conocimiento deductivo, que sale de reglas y es seguro, del inductivo, que sale de patrones y puede fallar. Su ejemplo es que casi todas las capitales tienen aeropuerto internacional, 187 de 195, lo que da una confianza de 0.959. Pero Vaduz no lo tiene. Los fragmentos que Genie aprende observando el uso son conocimiento inductivo. Por eso necesitan un nivel de confianza, y la puntuación de autoridad cumple ese papel.
+
+*Por qué prevalece lo certificado.* Hogan separa la ingeniería de ontologías, hecha y revisada por personas, del aprendizaje de ontologías, que es automático. En DILIGENT, un proceso de revisión decide qué cambios locales pasan a la parte común. En Genie, lo modelado y certificado es la ingeniería, los fragmentos son el aprendizaje y la cola de revisión es DILIGENT. Por eso OntoRank da prioridad a lo certificado, y la cola propone certificar lo que se usa mucho y está bien valorado.
+
+*Qué señales tienen sentido.* Hogan define la calidad como adecuación al uso, con precisión, actualidad, cobertura y coherencia. La actualidad de OntoRank es esa misma dimensión. La certificación apunta a la precisión. La popularidad no está en la lista de Hogan, porque que algo se use mucho no lo hace correcto.
+
+*Por qué importan los permisos.* Hogan incluye el control de uso, con permisos sobre partes del grafo. En la sesión, el control de acceso es una de las dos diferencias entre OntoRank y la Web. El ranking tiene que respetar lo que cada usuario puede ver.
+
+*Frase para la diapositiva.* "El grafo de conocimiento da a OntoRank la estructura que ordena. Además explica por qué lo aprendido necesita una puntuación, ya que es conocimiento inductivo y puede fallar."
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
