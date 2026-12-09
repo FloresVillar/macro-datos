@@ -287,3 +287,15 @@ Todo eso está organizado como un mapa de quién usa qué. No es un sistema de r
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 5. Qué es "un prior de certificación"
+
+**Pregunta.** "¿'Con un prior'?"
+
+**Respuesta.** "Prior" (*a priori*) es una preferencia que se da **antes** de mirar los datos de uso. Un prior de certificación es una ventaja de partida para los fragmentos certificados: reciben puntuación extra por estar certificados, aunque se usen poco. En la fórmula del paper, parte del salto aleatorio va siempre a los fragmentos certificados, así que el surfista "cae" en ellos más a menudo.
+
+**Reemplazo propuesto para el resumen**, sin jerga: "Dando ventaja de partida a lo certificado, restando peso a los usos antiguos y descontando los usos con retroalimentación negativa, la definición errónea no supera a la certificada ni con 40 de las 45 personas."
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
