@@ -446,6 +446,12 @@ Ejemplos. En alcoholism la amarilla llega a 0.12 y la azul a 0.70, es decir, de 
 
 *Frase para la diapositiva.* "Ordenar por tema casi duplica los resultados útiles, de 0.28 a 0.51 (10 búsquedas, 5 voluntarios)."
 
+**Repregunta.** "¿Qué voluntarios?"
+
+Son las 5 personas que Haveliwala reclutó para evaluar su método. El paper no dice quiénes eran ni cómo se eligieron. Solo dice que encontró 5 voluntarios.
+
+Para cada una de las 10 búsquedas, cada voluntario vio dos listas de 10 resultados. Una estaba ordenada con el PageRank normal y la otra con el PageRank por temas. No sabía cuál era cuál. Marcó los resultados que le parecían relevantes y dijo qué lista le parecía mejor. Con esas marcas se calcularon las barras de la figura.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
