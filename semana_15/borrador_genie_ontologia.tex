@@ -85,18 +85,18 @@ En la sesión \emph{Data and AI Live} de Databricks~\cite{video}, el CEO de la e
 (Ali) plantea por qué la IA avanza menos dentro de las empresas que en otros ámbitos.
 Los modelos están ``resolviendo todos estos problemas de matemáticas, empujando los
 límites de las matemáticas, la física'', pero ``dentro de la empresa no estamos viendo el
-mismo nivel de progreso''~\cite[min.~17:45]{video}. La causa, según él, es que la
+mismo nivel de progreso''~\cite{video}. La causa, según él, es que la
 información ``está guardada, está en silos'' y no todos deben tener acceso a todo
-\cite[min.~18:01]{video}.
+\cite{video}.
 
 La respuesta habitual, conectar el modelo a cada sistema mediante el \emph{Model Context
 Protocol} (MCP), tiene un coste: buscar en todos los servidores MCP cada vez ``es
-realmente costoso'', ``muy, muy lento'' y de ``baja calidad''~\cite[min.~18:19]{video}.
+realmente costoso'', ``muy, muy lento'' y de ``baja calidad''~\cite{video}.
 La alternativa de Databricks es precalcular el contexto en una \textbf{ontología}, ``un
 grafo de metadatos'' construido automáticamente a partir del \emph{lakehouse} y de las
-conexiones a sistemas como Salesforce o Workday~\cite[min.~18:38]{video}. Para
+conexiones a sistemas como Salesforce o Workday~\cite{video}. Para
 ordenarlo usan OntoRank: ``es similar a cómo Google construyó PageRank [\ldots] pero es
-un poco distinto''~\cite[min.~18:56--19:00]{video}.
+un poco distinto''~\cite{video}.
 
 Esa comparación con PageRank es el punto de partida de este trabajo. El objetivo es
 contrastar la propuesta con literatura académica revisada por pares, separar lo nuevo de
@@ -127,8 +127,7 @@ El trabajo es un \emph{survey} que combina tres tipos de fuente y una simulació
   \item \textbf{Fuente principal:} la sesión \emph{Data and AI Live} de
         Databricks~\cite{video}, de 58 minutos. Se trabajó sobre la transcripción
         original en inglés con marcas de tiempo; una traducción al español resumida se
-        usó solo como apoyo de lectura. Las citas del video son \emph{traducción propia}
-        e indican el minuto.
+        usó solo como apoyo de lectura. Las citas del video son \emph{traducción propia}.
   \item \textbf{Papers:} Brin y Page~\cite{brin1998} (PageRank), Lewis
         et~al.~\cite{lewis2020} (RAG) y Hogan et~al.~\cite{hogan2021} (\emph{survey}
         de grafos de conocimiento) son las fuentes base. Se añaden Haveliwala
@@ -295,9 +294,9 @@ misma capa de contexto:
 
 La novedad de la sesión es el \textbf{Genie autónomo}\sv: un agente con ``su propia
 computadora'', un \emph{sandbox} y una bandeja de entrada donde deja resultados sin que
-se le pregunte~\cite[min.~2:53]{video}. Según el anuncio, está en vista previa privada y
+se le pregunte~\cite{video}. Según el anuncio, está en vista previa privada y
 llegará ``a todos hasta fin de año'', mientras que la ontología ya está disponible de
-forma general~\cite[min.~23:21]{video}. Ninguna de las páginas de documentación
+forma general~\cite{video}. Ninguna de las páginas de documentación
 revisadas describe este agente ni su modelo de permisos.
 
 \subsection{Genie Ontology: conocimiento modelado y aprendido}
@@ -339,23 +338,22 @@ sobre lo aprendido, y si no puede decidir, Genie pide una aclaración.
 
 El nombre \textbf{OntoRank}\sv{} solo aparece en la sesión. Allí se dice que la
 puntuación es función de ``el autor, la popularidad, el uso y la actualidad''
-\cite[min.~30:16]{video}, y se añaden dos detalles que la documentación no recoge:
+\cite{video}, y se añaden dos detalles que la documentación no recoge:
 (i)~cuando un fragmento se vuelve popular se aprende también sobre su autor, sobre ``la
-autoridad de ese autor en ese dominio en particular''~\cite[min.~29:03]{video}; y
+autoridad de ese autor en ese dominio en particular''~\cite{video}; y
 (ii)~una \textbf{cola de revisión}\sv{} propone a los administradores certificar lo que
 se usa mucho y tiene ``muy buena retroalimentación'', y detecta lagunas como ``focos de
-retroalimentación negativa''~\cite[min.~30:49--31:04]{video}. Los \emph{dominios} son
+retroalimentación negativa''~\cite{video}. Los \emph{dominios} son
 ``colecciones lógicas de activos basadas en etiquetas'' que reducen el espacio de
-búsqueda de Genie~\cite[min.~26:33]{video}.
+búsqueda de Genie~\cite{video}.
 
 La ontología se amplía con fuentes externas~\cite{doc_ontology}. \textbf{Genie Search}
 indexa Google Drive, Jira o Confluence para Genie One (Genie Code no lo usa); en la
 sesión se afirma que el índice aplica los permisos de cada fuente\sv{}
-\cite[min.~34:04]{video}. Las \textbf{fuentes de conocimiento externas} incorporan
+\cite{video}. Las \textbf{fuentes de conocimiento externas} incorporan
 definiciones de herramientas de BI como Power BI, y \textbf{Workday} aporta el
 organigrama. La sesión menciona ``más de cien conectores gestionados''\sv{} y una
-ontología interna de ``miles de millones de entradas''\sv{}~\cite[min.~32:06,
-20:10]{video}.
+ontología interna de ``miles de millones de entradas''\sv{}~\cite{video}.
 
 \subsection{Base de gobernanza: Unity Catalog}
 
@@ -368,7 +366,7 @@ las que se agrupa: la métrica se define una vez y se consulta desde SQL, panele
 Genie o herramientas como Power BI. Admiten \emph{metadatos para agentes} (sinónimos,
 formatos) y, en beta, relaciones declaradas entre vistas para que la IA elija la unión
 correcta. En la sesión, el tráfico hacia los modelos pasa por un \emph{Unity
-Gateway}\sv{} que registra el gasto por persona y herramienta~\cite[min.~9:50]{video};
+Gateway}\sv{} que registra el gasto por persona y herramienta~\cite{video};
 la documentación habla de \emph{AI Gateway}~\cite{doc_uc}.
 
 \begin{figure}[t]
@@ -404,18 +402,18 @@ documentada: los fragmentos de fuentes externas son visibles para toda la cuenta
 
 La sesión muestra cuatro escenarios sobre datos internos de Databricks~\cite{video}:
 \begin{enumerate}
-  \item \textbf{Preparación de reuniones} (min.~3:12): cada mañana Genie redacta notas
+  \item \textbf{Preparación de reuniones}: cada mañana Genie redacta notas
         para las reuniones externas escribiendo SQL contra Salesforce y el sistema de
         tickets, y las adjunta al calendario.
-  \item \textbf{\emph{Pipeline} del cuarto trimestre} (min.~5:13): ante una caída del
+  \item \textbf{\emph{Pipeline} del cuarto trimestre}: ante una caída del
         9\,\%, Genie concluye que se debe a tratos duplicados y a una limpieza de
         territorios; después vigila la métrica y avisa de que EMEA Norte va 7 millones
         de dólares por debajo del plan, con seis tratos que se desplazan al siguiente
         trimestre.
-  \item \textbf{Gasto en tokens} (min.~9:16): las herramientas de programación son el
+  \item \textbf{Gasto en tokens}: las herramientas de programación son el
         72\,\% de la factura; Genie cruza el gasto con los \emph{pull requests}
         fusionados por semana.
-  \item \textbf{Encuesta de cultura} (min.~13:16): ante la hipótesis de que el
+  \item \textbf{Encuesta de cultura}: ante la hipótesis de que el
         equilibrio vida--trabajo explica la baja capacidad de acción, Genie informa una
         correlación de 0.64 que baja a 0.31 al controlar por compromiso
         (\emph{engagement}).
@@ -499,12 +497,12 @@ de DILIGENT.
 \textbf{Lo que se sabe.} Databricks no ha publicado el algoritmo. La documentación habla
 de una puntuación según ``origen, frecuencia de uso y actualidad''. La sesión añade el
 autor y la popularidad, y declara \emph{dos} diferencias con la Web: que en la empresa
-hay un organigrama y que hay control de acceso~\cite[min.~19:08--19:35]{video}. Hay una
+hay un organigrama y que hay control de acceso~\cite{video}. Hay una
 única pieza recursiva descrita: la autoridad del autor se aprende de la popularidad de
 sus fragmentos, por dominio. Eso se parece más a HITS o al PageRank sensible al tema de
 Haveliwala que al PageRank global. También se dice que, como todo acceso pasa por Unity
 Catalog, el sistema sabe ``cuál es el panel de finanzas que usa nuestro
-CFO''~\cite[min.~22:43]{video}: un activo es importante si lo usan personas importantes,
+CFO''~\cite{video}: un activo es importante si lo usan personas importantes,
 que es la intuición de PageRank. Con todo, una suma ponderada de atributos explicaría
 igual de bien lo documentado.
 
@@ -566,10 +564,10 @@ pasajes. Por lo documentado, es un agente con herramientas, más cerca de los ``
 mejorados con grafos en la inferencia'' de Pan et~al.~\cite{pan2024}. La sesión insiste
 en que, para datos estructurados, la vía principal es texto a SQL sobre datos en vivo:
 ``muchos agentes solo recitan la información que ya vive en un documento'', pero para
-las métricas de esta semana ``no hay un documento''~\cite[min.~32:15--32:24]{video}.
+las métricas de esta semana ``no hay un documento''~\cite{video}.
 
 Conviene separar dos índices. Genie Search es el índice de \emph{contenido}, ``la
-extensión de índice de búsqueda de la ontología''~\cite[min.~33:26]{video}, y es lo más
+extensión de índice de búsqueda de la ontología''~\cite{video}, y es lo más
 parecido al índice FAISS de RAG. La ontología es un índice de \emph{metadatos}: dice
 dónde buscar y qué fuente es autorizada, de forma parecida a la selección de fuentes en
 búsqueda federada. El argumento contra usar solo MCP equivale a decir que no tener
@@ -596,13 +594,13 @@ por el cliente (CMK)~\cite{doc_ontology}, a diferencia de paneles, agentes Genie
 historial de consultas~\cite{doc_cmk}. (c)~Genie One puede actuar en Jira y Slack, y en
 la sesión se describen agentes que actualizan Salesforce o Atlassian y políticas del
 tipo ``está bien hacer \emph{push} a esta rama de GitHub pero no a esa''\sv{}
-\cite[min.~29:53, 36:00]{video}; del Genie autónomo no hay documentación pública sobre
+\cite{video}; del Genie autónomo no hay documentación pública sobre
 permisos ni aprobación de acciones.
 
 En la conversación con Greg Brockman (OpenAI), este señala que el cuello de botella de
 los próximos meses será tener el contexto accesible a los agentes ``de una forma que
 puedas gestionar y gobernar'', y que no es un problema nuevo: ``siempre se aplicó también
-a los humanos''~\cite[min.~51:02, 51:26]{video}.
+a los humanos''~\cite{video}.
 
 % ==========================================================================
 \section{Simulación de la formulación interpretativa}
@@ -849,19 +847,19 @@ incorrecta copiada de buena fe puede ganar autoridad. Esto no es el \emph{spam}
 deliberado que temían Brin y Page, sino una cascada de error. Las mitigaciones
 anunciadas o documentadas son la certificación, la desactivación de activos obsoletos,
 la restricción de acceso a recursos experimentales~\cite{doc_ontology} y la
-retroalimentación negativa\sv{}~\cite[min.~31:04]{video}. Ninguna está cuantificada. La
+retroalimentación negativa\sv{}~\cite{video}. Ninguna está cuantificada. La
 simulación sugiere que la certificación y el decaimiento son las que más pesan y que la
 retroalimentación negativa sola no basta. Pero que la certificación proteja depende de
 cuánto peso le dé el sistema, y eso no es público.
 
 \textbf{Evidencia limitada.} Todas las cifras de los casos (9\,\%, 7 millones de
 dólares, 72\,\%, 0.64 y 0.31) provienen de una demostración del fabricante sobre datos
-propios. Afirmaciones como ``un CEO 10 veces mejor''~\cite[min.~1:26]{video} son
+propios. Afirmaciones como ``un CEO 10 veces mejor''~\cite{video} son
 testimoniales. Incluso el análisis de la encuesta merece cautela: que la correlación
 baje de 0.64 a 0.31 al controlar por compromiso no prueba que el equilibrio vida--trabajo
 no sea causa. Si el compromiso es un mediador (equilibrio $\to$ compromiso $\to$
 acción), controlarlo oculta un efecto real. Un agente consultado en vivo durante una
-reunión ejecutiva~\cite[min.~15:08]{video} puede cerrar en falso una pregunta causal.
+reunión ejecutiva~\cite{video} puede cerrar en falso una pregunta causal.
 
 \textbf{Autonomía y riesgo.} Un agente que trabaja en segundo plano, redacta correos y
 actúa en herramientas externas acumula capacidad de acción. Genie Code delega la
@@ -875,7 +873,7 @@ Databricks ``puede actualizar los precios de esta función en cualquier
 momento''~\cite{doc_ontology}. Genie Code se
 factura por uso desde el 8 de julio de 2026, con una asignación mensual gratuita por
 usuario~\cite{doc_code}; la sesión menciona 10 dólares mensuales\sv{}
-\cite[min.~38:28]{video}.
+\cite{video}.
 
 \todo{Añadir opinión propia: aplicabilidad en el contexto peruano o universitario, p.~ej.
 una capa semántica para los datos académicos de la UNI y qué mitigaciones exigiría.}
