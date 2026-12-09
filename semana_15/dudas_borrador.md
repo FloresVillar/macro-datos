@@ -378,3 +378,34 @@ Para Diego, S2 queda primero: su salto vuelve a Ventas, es decir, a él mismo, y
 **Cambios en el `.tex`:** a raíz de la repregunta, la nota al pie de la Ec. 1 dice ahora que con esa escritura las puntuaciones suman $N$ y que otros autores, como Haveliwala, dividen $1-d$ entre $N$ para que sumen 1, sin cambiar el orden (commit `7b7347e`).
 
 ---
+
+## 2. Qué es una ontología y qué es una capa semántica
+
+**Pregunta.** Sobre la frase "Se argumenta que la ontología es una capa semántica con una base de fragmentos aprendidos, más cercana a un grafo de conocimiento empresarial ligero que a una ontología formal": ¿qué es una ontología?, ¿qué sería una capa semántica?
+
+**Respuesta.**
+
+- **Ontología formal.** Es una descripción formal de los conceptos de un dominio y de sus relaciones:
+  - qué clases existen (Cliente, Pedido, Empleado);
+  - qué propiedades tienen;
+  - qué reglas se cumplen, por ejemplo "todo Gerente es Empleado" o "todo Pedido tiene exactamente un Cliente".
+
+  Se escribe en un lenguaje lógico (OWL, RDFS), así que una máquina puede **deducir** hechos nuevos y detectar contradicciones. Si sabe que "Ana es Gerente", deduce que "Ana es Empleada".
+- **Capa semántica.** Es una capa entre las tablas y quienes consultan los datos. Dice qué significan los datos en términos de negocio:
+  - cómo se calcula cada métrica, por ejemplo "ingresos = ventas − devoluciones";
+  - qué tabla es la oficial;
+  - cómo se unen las tablas.
+
+  No deduce nada: traduce términos de negocio a consultas correctas. En Databricks es el **conocimiento modelado**: vistas de métricas, dominios, páginas y certificación.
+- **Grafo de conocimiento empresarial ligero.** Es un grafo de entidades de la empresa (tablas, paneles, personas, fragmentos) unidas por relaciones como "usa", "escribió" o "consulta". Es "ligero" porque casi no tiene reglas lógicas ni razonamiento deductivo.
+
+**Qué dice la frase.** Databricks lo llama "ontología", pero lo que describe es otra cosa:
+
+- una **capa semántica**: lo que la empresa define y certifica;
+- más una **base de fragmentos** que Genie aprende solo del uso.
+
+No tiene clases, axiomas ni deducción lógica. Cuando dos fragmentos se contradicen, no lo resuelve razonando sino con una puntuación de autoridad (popularidad, autor, certificación). Por eso se parece más a un grafo de conocimiento ligero que a una ontología formal.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
