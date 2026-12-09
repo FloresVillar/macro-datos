@@ -16,7 +16,7 @@ Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma 
 
 - **Ec. 1:** PageRank de Brin y Page, Sec. III-B, pág. 2.
 - **Ec. 2:** la adaptación ingenua.
-- **Ec. 3:** OntoRank, nuestra formulación. Las Ec. 2 y 3 están en la Sec. V-B, "OntoRank: lo documentado y una formulación interpretativa", pág. 4.
+- **Ec. 3:** OntoRank, nuestra formulación (no es de Databricks). Las Ec. 2 y 3 están en la Sec. V-B, pág. 4.
 
 ---
 
@@ -28,7 +28,7 @@ Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma 
 
 **Repregunta (sobre $d$).** "No detallas mucho el trabajo de $d$: es un amortiguador, pero ¿por qué?, ¿qué hace, qué evita o qué favorece?" Respondida en 1.4.
 
-**Repregunta (sobre la Parte 2).** "En la parte de OntoRank, ¿OntoRank entonces también es una fórmula?" Respondida en la Parte 2. La Parte 3 es la interpretación de nuestro paper.
+**Repregunta (sobre la Parte 2).** "En la parte de OntoRank, ¿OntoRank entonces también es una fórmula?" Respondida en la Parte 2.
 
 **Respuesta.**
 
@@ -157,17 +157,7 @@ $d$ es la perilla que decide cuánto pesa cada parte.
 
 **La nota del paper sobre $d$.** Brin y Page describen $d$ como "la probabilidad de aburrirse", pero en su propia ecuación $d$ es la probabilidad de **seguir** un enlace, y $1-d$ la de aburrirse. El paper sigue la ecuación (nota al pie de la Ec. 1).
 
-**En la Ec. 3 de nuestro paper (no en Databricks, que no publica su fórmula), $d$ cumple el mismo papel, y la simulación lo muestra.** Ahí el salto ya no va a cualquier sitio: lleva la personalización (tu departamento) y, en una variante, el empujón hacia lo certificado. Entonces $d$ decide cuánto pesa **lo que fluye por los usos** frente a **lo que se inyecta en el salto**.
-
-La Tabla VI del paper (sensibilidad de E3) lo muestra con el prior de certificación activo. El fragmento erróneo pero popular necesita estos usuarios para ganar:
-
-- 39 usuarios con $d = 0.75$;
-- 31 con $d = 0.85$;
-- solo 25 con $d = 0.95$.
-
-Cuanto más alto es $d$, más manda la popularidad y menos la certificación.
-
-**Aparte: los nodos colgantes no los resuelve $d$.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las 5 puntuaciones suman 3.91 en vez de 5. Lo habitual es devolver esa masa perdida al salto aleatorio, y la Ec. 3 de nuestro paper hace exactamente eso (ver 3.3).
+**Aparte: los nodos colgantes no los resuelve $d$.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las 5 puntuaciones suman 3.91 en vez de 5. Lo habitual es devolver esa masa perdida al salto aleatorio.
 
 #### 1.5 PageRank personalizado
 
@@ -180,7 +170,7 @@ El salto no tiene por qué ser a una página cualquiera. Si el surfista siempre 
 #### 1.6 Cómo se calcula en la práctica
 
 - **Iteración de potencias** (la tabla de 1.3). El error se multiplica por $d$ en cada vuelta. Con $d = 0.85$, bajar el error a una millonésima ($10^{-6}$) cuesta unas 85 iteraciones, y no depende del tamaño de la Web. Por eso escala a miles de millones de páginas: cada iteración es solo recorrer los enlaces una vez.
-- **Sistema lineal.** Para grafos pequeños se puede resolver $(I - dM^{\top})R = (1-d)\,\mathbf{1}$ directamente. Es lo que hace la simulación del paper.
+- **Sistema lineal.** Para grafos pequeños se puede resolver $(I - dM^{\top})R = (1-d)\,\mathbf{1}$ directamente.
 
 ### Parte 2. OntoRank según las fuentes
 
@@ -214,166 +204,10 @@ Lo certificado y lo definido por la empresa suele prevalecer sobre lo aprendido 
 - **Hogan et al.:** PageRank es una medida habitual de centralidad en grafos de conocimiento. OntoRank sería una medida de ese tipo sobre el grafo de la empresa.
 - **Lewis et al. y Pan et al.:** un LLM responde mejor con el contexto que se le recupera. OntoRank decide qué fragmentos entran en ese contexto.
 
-### Parte 3. Cómo lo interpreta nuestro paper (Ec. 3): no es de Databricks
-
-Como las fuentes no dan una fórmula, el paper propone una "formulación interpretativa" para razonar sobre qué propiedades tendría un OntoRank tipo PageRank y para poder simularla. El paper también reconoce que una simple suma ponderada de atributos (autor + usos + antigüedad + certificado) explicaría igual de bien lo que está documentado. La diferencia entre las dos opciones:
-
-- **En una suma ponderada**, cada fragmento se puntúa por sus propios atributos, y un uso del CFO cuenta igual que el de cualquiera.
-- **En la Ec. 3**, un uso pesa según la importancia de quien lo hace, como en PageRank.
-
-#### 3.1 La traducción en simple: de la Web a la empresa
-
-| En la Web (PageRank)        | En la empresa (OntoRank, interpretado)                                                                                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Página                     | Tres tipos de nodo: **personas**, **fragmentos** (definiciones aprendidas, por ejemplo "ingresos = ventas netas − devoluciones") y **activos** (tablas, paneles, notebooks) |
-| Enlace                      | "Ana **usó** el fragmento S1"; "S1 **consulta** la tabla T1"; "Carla **escribió** S1"                                                                                      |
-| "Importa quién recomienda" | Un fragmento usado por personas influyentes vale más (el panel que usa el CFO)                                                                                                                |
-| Surfista aleatorio          | Alguien que va de una persona a lo que usa, de ahí a quién lo escribió, de ahí a lo que esa autora respalda…                                                                              |
-| Salto aleatorio             | Volver a "tu gente": las personas de tu departamento                                                                                                                                           |
-| Páginas que no puedes ver  | Datos sin permiso: para ti no existen                                                                                                                                                          |
-
-La circularidad es la misma que en PageRank: **un fragmento es importante si lo usan personas importantes, y una persona tiene autoridad en un tema si escribe fragmentos que la gente usa.** Esto encaja con lo que dice el video sobre "aprender sobre el autor".
-
-#### 3.2 Por qué no basta copiar la fórmula: la Ec. 2 "ingenua"
-
-La adaptación directa (Ec. 2 del paper) toma la Ec. 1, quita los nodos que el usuario no ve y cambia "dividir entre el número de enlaces" por "dividir entre el peso total de sus usos". Tiene cuatro defectos:
-
-1. **La frecuencia se cancela.** Ana usa la tabla A **una vez**; Bruno usa la tabla B **1000 veces**. Cada uno usa una sola tabla, así que la fracción de su voto que va a esa tabla es $1/1 = 1$ para Ana y $1000/1000 = 1$ para Bruno. Las dos tablas quedan **empatadas** (razón 1.00), aunque una se usó mil veces más. Pasa lo mismo con la antigüedad: si todos los usos de alguien son viejos, al normalizar el envejecimiento desaparece. Es el experimento E0 del paper (Tabla 3).
-2. **Se pierde masa.** Las tablas no "usan" nada: son nodos colgantes, como el PDF de 1.4. En el ejemplo de E0 las puntuaciones suman solo **0.21** en vez de 1. Además, al ocultar lo que el usuario no puede ver aparecen colgantes nuevos: un fragmento cuya única tabla es secreta para ti se queda sin salida.
-3. **No dice hacia dónde salta el surfista.** Se habla de un ranking "personalizado", pero no de personalizado según qué.
-4. **Los fragmentos no aparecen.** La documentación puntúa fragmentos, pero la Ec. 2 no los tiene como nodos.
-
-#### 3.3 La formulación propuesta (Ec. 3), pieza por pieza
-
-$$
-R_u = d\,M_u^{\top}R_u + \bigl(1-d+d\,\ell_u\bigr)\,\mathbf{p}_u
-$$
-
-**a) Nodos y aristas.**
-
-- **Persona → fragmento (uso).** El peso crece con la frecuencia y decae con la antigüedad.
-- **Fragmento → activo (referencia).** Peso 1.
-- **Fragmento ↔ autor**, en los dos sentidos y con peso 1:
-
-  - el fragmento **acredita** a su autor: si el fragmento es importante, la autora gana autoridad;
-  - la autora **respalda** sus fragmentos: su autoridad vuelve a ellos.
-
-  Así entra la idea del video de "aprender sobre el autor".
-
-**b) Peso de un uso: decaimiento exponencial.** Cada uso vale $e^{-\lambda \cdot \text{edad}}$, con $\lambda = \ln 2 / \text{vida media}$, y el peso de una arista es la suma de sus usos. Con vida media de 60 días:
-
-| Edad del uso |  0 d | 30 d | 60 d | 120 d | 180 d | 365 d |
-| ------------ | ---: | ---: | ---: | ----: | ----: | ----: |
-| Vale         | 1.00 | 0.71 | 0.50 |  0.25 | 0.125 | 0.015 |
-
-Cada 60 días un uso vale la mitad. Un uso de hace un año casi no cuenta. Es la "actualidad" de la documentación.
-
-**c) El umbral $c$: el presupuesto de voto de cada persona.** Esta es la pieza que corrige el defecto 1. Una persona divide sus pesos entre $\max\{W, c\}$ en lugar de entre $W$ (su peso total). Con $c = 5$:
-
-- Si sus usos recientes pesan 5 o más, transmite **todo** su voto, repartido según lo que usa.
-- Si pesan menos, por ejemplo 1, transmite solo $1/5$ de su voto. El resto vuelve al salto aleatorio.
-
-En términos simples: **para "votar entero" hay que haber usado cosas, y recientemente**. Quien usó algo una vez hace meses opina poco. Y una sola persona tampoco puede inflar un fragmento usándolo 1000 veces: pasado el umbral, más usos de la misma persona no aumentan su voto total. La popularidad tiene que venir de **muchas personas distintas**.
-
-Con esto E0 se arregla:
-
-| Caso de E0                        | Razón $R(t_A)/R(t_B)$ con la Ec. 3 |
-| --------------------------------- | ------------------------------------: |
-| 1 y 1 usos                        |                                  1.00 |
-| 1000 y 1                          |                                  1.58 |
-| 1000 y 1, ambos de hace 180 días |                                  1.81 |
-
-En el caso de 180 días, quien hizo un solo uso viejo transmite casi nada: su peso es $0.125$, y $0.125/5 = 2.5\,\%$ de su voto.
-
-**d) $\ell_u$: nada se pierde.** Todo lo que no se transmite (lo que falta para llegar a $c$ y la masa de los nodos colgantes) se junta en $\ell_u$ y vuelve al salto. Las puntuaciones siempre suman 1.
-
-**e) El salto personalizado, $\mathbf{p}_u = \beta\cdot\text{uniforme} + (1-\beta)\cdot\mathbf{q}_u$.**
-
-- Con probabilidad $\beta$ el surfista salta a cualquier nodo visible.
-- Con probabilidad $1-\beta$ salta a alguien de **tu departamento** ($\mathbf{q}_u$). Es la forma más simple de usar el organigrama, la primera diferencia que menciona el video.
-- En una variante, la mitad de $\mathbf{q}_u$ va a los fragmentos **certificados**. Así entra "lo certificado tiene prioridad" como un empujón inicial (un *prior*).
-
-**f) Solo sobre lo que puedes ver, $G[V_u]$.** El cálculo se hace en el subgrafo de nodos visibles para el usuario $u$. Esa es la segunda diferencia que menciona el video, el control de acceso.
-
-#### 3.4 Ejemplo resuelto: una empresa de juguete
-
-Hay 10 nodos (los nombres son inventados):
-
-- **Personas:**
-  - Carla, líder de Finanzas;
-  - Ana y Bruno, analistas de Finanzas;
-  - Diego, de Ventas.
-- **Fragmentos:**
-  - **S1** "ingresos = ventas netas − devoluciones", autora Carla;
-  - **S2** "ingresos = ventas brutas", autor Diego (una definición antigua);
-  - **S3** "margen bruto", autora Carla.
-- **Activos:** la tabla T1 `ventas_netas`, la tabla T2 `ventas_brutas` y el panel del CFO, D1.
-- **Referencias:** S1 → T1, S2 → T2, S3 → T1 y S3 → D1.
-
-Usos y voto que transmite cada persona ($c = 5$, vida media 60 días):
-
-| Persona | Usos                                               | Peso $W$ | Fracción de voto que transmite |
-| ------- | -------------------------------------------------- | ---------: | ------------------------------: |
-| Carla   | usó S3 hace 15 d (+ respalda S1 y S3 como autora) |       2.84 |                            57 % |
-| Ana     | usó S1 hace 5, 10 y 20 d                          |       2.63 |                            53 % |
-| Bruno   | usó S1 hace 200 d; S3 hace 3 y 7 d                |       1.99 |                            40 % |
-| Diego   | usó S2 seis veces, hace 250–360 d                |       1.19 |                            24 % |
-
-**Conteo bruto de usos:** S2 = 6, S1 = 4 y S3 = 3. Un sistema que solo contara usos pondría primero la definición antigua.
-
-**Ranking de fragmentos para Ana** ($\beta = 0.5$, sin restricciones de permisos en este caso):
-
-| Fragmento                           | OntoRank (Ec. 3) | Usos brutos |
-| ----------------------------------- | ---------------: | ----------: |
-| S3 margen bruto                     |  **0.131** |           3 |
-| S1 ingresos = netas − devoluciones |  **0.119** |           4 |
-| S2 ingresos = brutas                |  **0.036** |           6 |
-
-El orden queda **exactamente al revés** que el conteo bruto. S1 vale 3.3 veces más que S2, aunque S2 tiene más usos. Hay tres razones:
-
-1. **Los usos de Diego son viejos.** Pesan 1.19 en total y solo transmite el 24 % de su voto. Es el decaimiento más el umbral $c$.
-2. **El salto de Ana cae en Finanzas.** El surfista "vuelve a casa" con Carla, Ana y Bruno, que usan S1 y S3. Es la personalización.
-3. **Carla acumula autoridad de autora.** Es el nodo con más puntuación de todo el grafo (0.208), porque S1 y S3 le pasan parte de su importancia, y ella la devuelve a sus fragmentos. Ojo: la fórmula **no sabe** que Carla es "líder". Su autoridad sale solo de que escribe cosas que se usan. Es lo que el video describe como "OntoRank entiende su autoridad en este tema".
-
-**El mismo grafo, visto por Diego:**
-
-| Fragmento                           | OntoRank para Diego |
-| ----------------------------------- | ------------------: |
-| S2 ingresos = brutas                |     **0.115** |
-| S3 margen bruto                     |               0.067 |
-| S1 ingresos = netas − devoluciones |               0.061 |
-
-Para Diego, S2 queda primero: su salto vuelve a Ventas, es decir, a él mismo, y S2 es lo que él usa. **Misma empresa, mismos datos, distinto ranking según quién pregunta.** El experimento E1 del paper mide esto a escala. Con $\beta = 0.5$, un usuario de Finanzas y uno de Ingeniería comparten en promedio solo 2 de sus 10 primeros fragmentos (Jaccard 0.10).
-
-**Con permisos.** Si Diego no puede ver los fragmentos ni los activos de Finanzas, su grafo se reduce a las 4 personas (el directorio es visible), S2 y T2. Para él S1, S3, T1 y el panel del CFO **no existen**, ni siquiera con puntuación baja.
-
-**Comparación con la Ec. 2 ingenua** en la misma empresa: las puntuaciones de Ana suman solo **0.42**. Más de la mitad de la importancia se pierde en las tablas y el panel, que son colgantes.
-
-#### 3.5 Propiedades y por qué importan
-
-- **Solución única y convergencia.** Igual que PageRank, la iteración converge a ritmo $d$.
-- **Generaliza PageRank.** Con todo visible, salto uniforme, $c = 0$, pesos 1 y sin colgantes, la Ec. 3 se reduce a la Ec. 1 (dividida entre $N$).
-- **Linealidad: el truco de Haveliwala.** Para un conjunto de permisos fijo, el resultado es lineal en el salto. No hace falta calcular un ranking por empleado: basta con uno uniforme y uno por departamento por cada **perfil de permisos**, y mezclarlos. Si los permisos se dan por grupos, el costo crece con el número de perfiles distintos, no con el de empleados.
-- **Por qué no "calcular uno global y filtrar".** Es la alternativa barata, pero filtra información. **Analogía:** si tu ranking cambia cuando Finanzas hace algo que tú no puedes ver, al mirar tu ranking aprendes algo sobre Finanzas. El experimento E2 lo mide: con "global + filtro", tocar solo la parte oculta cambia las puntuaciones visibles (distancia $L_1$ 0.066) y el top-10 visible cambia en el 37 % de las semillas. Con la Ec. 3 sobre $G[V_u]$ el cambio es exactamente 0.
-
-#### 3.6 Qué mostró la simulación, en una línea por experimento
-
-- **E0.** La Ec. 2 ignora la frecuencia y la antigüedad, y pierde masa. La Ec. 3 no.
-- **E1.** La personalización separa mucho los rankings entre departamentos.
-- **E2.** Calcular sobre lo visible evita la fuga. Calcular un ranking global y filtrar no la evita.
-- **E3: un fragmento erróneo pero popular.** La propagación por el grafo, por sí sola, **no protege**. El fragmento erróneo gana con unos 4 usuarios, igual que con un conteo bruto. Lo que protege es:
-
-  - el **prior de certificación**, que lleva a unos 31 usuarios;
-  - el **decaimiento temporal**: con él, en 27 de 30 semillas el erróneo no gana ni con 40 usuarios, en este escenario donde el error es antiguo.
-  - Las tres mitigaciones juntas impiden que gane en todos los casos.
-
-  Es decir, buena parte de la protección viene de **atributos del nodo** (certificado, antigüedad) y no de la parte "tipo PageRank". Eso coincide con que la documentación solo hable de atributos.
-
-### Resumen en tres frases
+### Resumen
 
 - **PageRank:** la importancia de una página es la fracción de tiempo que pasaría en ella un navegante que sigue enlaces al azar y a veces salta a cualquier página. Una página es importante si la enlazan páginas importantes que no reparten su voto entre demasiadas.
 - **OntoRank, según Databricks:** una "puntuación de autoridad" de cada fragmento según autor, popularidad, uso y actualidad, inspirada en PageRank pero que usa el organigrama y respeta los permisos. El algoritmo no es público.
-- **OntoRank, según nuestra interpretación (Ec. 3):** un PageRank personalizado sobre un grafo de personas, fragmentos y activos, calculado solo sobre lo que el usuario puede ver. Los usos pesan según su antigüedad, cada persona tiene un voto con tope, el salto vuelve al departamento del usuario y la autoridad de los autores se aprende de la de sus fragmentos.
 
 **Cambios en el `.tex`:** a raíz de la repregunta, la nota al pie de la Ec. 1 dice ahora que con esa escritura las puntuaciones suman $N$ y que otros autores, como Haveliwala, dividen $1-d$ entre $N$ para que sumen 1, sin cambiar el orden (commit `7b7347e`).
 
