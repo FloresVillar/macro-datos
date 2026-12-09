@@ -253,7 +253,32 @@ Todo eso está organizado como un mapa de quién usa qué. No es un sistema de r
 
 ---
 
-## 3. Popularidad de qué
+## 3. "Sin mitigaciones, la propagación por el grafo no protege mejor que un conteo de usos"
+
+**Pregunta.** Explicar la frase "Sin mitigaciones, la propagación por el grafo no protege mejor que un conteo de usos frente a una consulta errónea popular; bastan unos 4 usuarios para que supere a la definición certificada."
+
+**Respuesta.** Es el experimento E3 de la simulación del paper, con datos sintéticos y con la fórmula propia del paper, no la de Genie.
+
+- **Escenario.** Hay dos fragmentos que definen la misma métrica:
+  - el **correcto**: nuevo, certificado, escrito por un líder y usado por 3 personas en el último mes;
+  - el **erróneo**: antiguo y usado por $n$ personas hace meses.
+
+  Se mide con cuántos usuarios el erróneo queda por encima del correcto.
+- **Conteo de usos.** Gana el que más se usa, así que el erróneo gana con 4 usuarios (4 > 3).
+- **Propagación por el grafo.** Es la fórmula tipo PageRank: un uso vale más si viene de alguien importante, y el autor transmite su autoridad. Sin nada más, el erróneo también gana con unos 4 usuarios. Que el autor del correcto sea un líder no compensa.
+- **Mitigaciones.** Son tres añadidos:
+  - un empujón a lo certificado;
+  - que los usos antiguos valgan menos;
+  - que los usos con retroalimentación negativa no cuenten.
+
+  Con las tres, el erróneo no gana ni con 40 de las 45 personas.
+- **En simple.** Mirar solo la popularidad, aunque se propague por el grafo, deja ganar a una definición equivocada pero muy usada. Hay que premiar explícitamente lo certificado y lo reciente. Sin mitigaciones, la fórmula ni siquiera tiene en cuenta que el correcto está certificado.
+
+**Cambios en el `.tex`:** ninguno por esta duda. El resumen se reescribió después a pedido (commit `1ab5d6b`).
+
+---
+
+## 4. Popularidad de qué
 
 **Pregunta.** "Popularidad de qué: ¿de un dato, de una página, de una lógica de negocio (fragmento)?"
 
