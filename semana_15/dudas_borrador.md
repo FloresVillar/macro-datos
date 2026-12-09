@@ -240,6 +240,15 @@ Lo certificado y lo definido por la empresa suele prevalecer sobre lo aprendido 
 
 No tiene clases, axiomas ni deducción lógica. Cuando dos fragmentos se contradicen, no lo resuelve razonando sino con una puntuación de autoridad (popularidad, autor, certificación). Por eso se parece más a un grafo de conocimiento ligero que a una ontología formal.
 
+**Repregunta.** "Entonces, la frase en términos simples."
+
+**En términos simples.** Lo que Databricks llama "ontología" es, en la práctica, dos cosas:
+
+- un **glosario oficial** que define la empresa: qué significa cada métrica y qué tabla es la buena;
+- un **cuaderno de notas** que Genie llena solo, mirando cómo trabaja la gente.
+
+Todo eso está organizado como un mapa de quién usa qué. No es un sistema de reglas lógicas con el que la máquina pueda deducir cosas nuevas.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
