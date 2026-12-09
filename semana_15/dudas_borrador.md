@@ -313,3 +313,17 @@ O sea, el resultado deseado se logra. Pero depende de cuánto peso se dé a lo c
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 7. Qué es "lo certificado"
+
+**Pregunta.** "O sea, ¿qué es 'lo certificado'?"
+
+**Respuesta.** Es lo que un responsable de la empresa marcó como confiable. En Databricks, un administrador o experto del dominio puede marcar una tabla, una métrica, un panel o un agente como "certificado". Es un sello oficial que dice "esto es correcto, úsalo". También puede marcar algo como obsoleto.
+
+Genie aprende fragmentos solo, pero no sabe si son correctos. El sello lo pone una persona. Por eso lo certificado suele ganar sobre lo aprendido.
+
+En la simulación del paper, algunos fragmentos llevan esa marca. Son pocos, tres por departamento, y los escriben jefes o líderes.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
