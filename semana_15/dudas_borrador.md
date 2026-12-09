@@ -432,6 +432,20 @@ Hay un matiz. En un grafo de conocimiento las flechas son de distinto tipo (name
 
 Ese es el problema de OntoRank. La ontología de Databricks también mezcla flechas de distinto tipo, como persona que usa un fragmento, persona que escribe un fragmento o fragmento que menciona una tabla. Hay que decidir cuáles cuentan y cuánto pesa cada una, y Databricks no publica esa decisión.
 
+**Repregunta.** "Explica la figura de Haveliwala para el PPT."
+
+*Cómo leerla.* El eje horizontal (Query) tiene 10 búsquedas de prueba en inglés, como alcoholism, bicycling o table tennis. El eje vertical (Precision) va de 0 a 1 y mide cuántos de los 10 primeros resultados son útiles. Un 0.7 significa 7 de 10. Un resultado cuenta como útil si al menos 3 de 5 voluntarios lo marcaron como relevante. Los voluntarios no sabían qué método había producido cada lista.
+
+Cada búsqueda tiene dos barras. La amarilla (NoBias) es el PageRank normal, con un solo ranking para todos. La azul (TopicSensitive) es el PageRank por temas de Haveliwala.
+
+Las dos líneas punteadas son los promedios de las 10 búsquedas. La azul está en 0.512 y la negra en 0.276. Con el método por temas, unos 5 de cada 10 resultados son útiles. Con el normal, menos de 3. Es casi el doble.
+
+Ejemplos. En alcoholism la amarilla llega a 0.12 y la azul a 0.70, es decir, de 1 resultado útil se pasa a 7. En bicycling se pasa de 0.36 a 0.78. La única excepción es hiv, donde gana la amarilla (0.58 frente a 0.42).
+
+*Por qué funciona.* La búsqueda "bicycling" se reconoce como un tema de deportes y recreación. Se usa entonces el ranking calculado para ese tema, donde suben las páginas importantes dentro de ese tema. Si la búsqueda toca dos temas, se mezclan los rankings, como en 0.7 R_deportes + 0.3 R_salud.
+
+*Frase para la diapositiva.* "Ordenar por tema casi duplica los resultados útiles, de 0.28 a 0.51 (10 búsquedas, 5 voluntarios)."
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
