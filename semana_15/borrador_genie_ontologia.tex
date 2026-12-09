@@ -53,25 +53,26 @@ CC531 A -- Análisis en Macrodatos, 2026-2}}
 % --------------------------------------------------------------------------
 \begin{abstract}
 En la sesión \emph{Data and AI Live} (2026), Databricks presentó un asistente autónomo
-(la nueva generación de Genie) y una \emph{ontología empresarial}: un grafo de metadatos
-que se construye a partir del uso de la plataforma y cuyos fragmentos se ordenan con
-una puntuación de autoridad llamada OntoRank, descrita como ``similar'' a PageRank
-``pero un poco distinta''. Este artículo contrasta esa propuesta con cinco trabajos
-académicos (grafos de conocimiento, PageRank y su variante sensible al tema (PageRank
-personalizado por temas), generación
-aumentada por recuperación y la integración de LLM con grafos de conocimiento) y con la
-documentación oficial del producto. Argumentamos que lo que Databricks llama ontología es,
-en la práctica, un glosario oficial definido por la empresa más un cuaderno de notas que
-Genie llena solo observando cómo trabaja la gente, organizados como un mapa de quién usa
-qué y no como un sistema de reglas lógicas capaz de deducir hechos nuevos; que la analogía con PageRank es plausible pero la
-documentación solo describe atributos de nodo; y que Genie adopta el principio de RAG en
-sentido amplio, con el texto a SQL como vía principal. Además, simulamos una formulación
-interpretativa de OntoRank sobre una empresa sintética. Sin mitigaciones, la
-propagación por el grafo no protege mejor que un conteo de usos frente a una consulta
-errónea popular: bastan unos 4 usuarios para que supere a la definición certificada.
-Con prior de certificación, decaimiento temporal y retroalimentación negativa no la
-supera ni con 40 de 45 personas. También mostramos que calcular el ranking globalmente y
-filtrar después filtra información del subgrafo oculto.
+(la nueva generación de Genie) y una \emph{ontología empresarial}, un grafo de metadatos
+que se construye a partir del uso de la plataforma y cuyos fragmentos de lógica de negocio
+se ordenan con una puntuación de autoridad llamada OntoRank, descrita como ``similar'' a
+PageRank ``pero un poco distinta''. Este artículo contrasta esa propuesta con cinco trabajos
+académicos (grafos de conocimiento, PageRank, su variante personalizada por temas,
+generación aumentada por recuperación e integración de LLM con grafos de conocimiento) y
+con la documentación oficial del producto. Se argumenta que lo que Databricks llama
+ontología es, en la práctica, un glosario oficial definido por la empresa más un conjunto
+de fragmentos que Genie aprende solo observando cómo trabaja la gente, organizados como un
+mapa de quién usa qué y no como un sistema de reglas lógicas capaz de deducir hechos
+nuevos; que la analogía con PageRank es plausible, pero la documentación solo describe
+atributos de nodo; y que Genie adopta el principio de RAG en sentido amplio, con el texto
+a SQL como vía principal. Además, se simula una formulación interpretativa de OntoRank
+sobre una empresa ficticia. Se concluye que, si solo se mira la popularidad, aunque esta
+se propague por el grafo, una definición equivocada pero muy usada le gana a la correcta
+con apenas unos 4 usuarios. Para evitarlo hay que premiar explícitamente lo certificado y
+lo reciente. Con un prior de certificación, decaimiento temporal y retroalimentación
+negativa, la definición errónea no supera a la certificada ni con 40 de las 45 personas.
+También se muestra que calcular el ranking de forma global y filtrar después deja pasar
+información del subgrafo oculto.
 \end{abstract}
 
 \begin{IEEEkeywords}
