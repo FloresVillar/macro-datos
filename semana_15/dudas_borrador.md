@@ -1,6 +1,6 @@
 # Dudas y respuestas sobre `borrador_genie_ontologia.tex`
 
-Registro de las preguntas hechas durante la revisión del borrador, con la respuesta completa a cada una.
+Registro de las preguntas hechas durante la revisión del paper, con la respuesta completa a cada una.
 
 Cada entrada tiene:
 
@@ -11,6 +11,12 @@ Cada entrada tiene:
 Las entradas van en orden; la más reciente queda al final.
 
 Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma carpeta, solo necesita NumPy), así que se pueden reproducir.
+
+**"El paper"** es siempre `borrador_genie_ontologia.tex` (y su PDF), el survey que se está revisando. "Ec. 1, 2, 3" son sus ecuaciones numeradas:
+
+- **Ec. 1:** PageRank de Brin y Page, Sec. III-B, pág. 2.
+- **Ec. 2:** la adaptación ingenua.
+- **Ec. 3:** OntoRank, nuestra formulación. Las Ec. 2 y 3 están en la Sec. V-B, "OntoRank: lo documentado y una formulación interpretativa", pág. 4.
 
 ---
 
@@ -46,7 +52,7 @@ La definición es circular: una página es importante si la recomiendan páginas
 
 Si lo dejas navegar muchísimo tiempo y cuentas en qué fracción del tiempo estuvo en cada página, esa fracción mide el PageRank (con la Ec. 1, el PageRank es esa fracción multiplicada por el número de páginas). Una página donde el surfista "cae" a menudo es importante, porque muchos caminos llevan a ella.
 
-#### 1.2 La fórmula (Ec. 1 del borrador)
+#### 1.2 La fórmula (Ec. 1 del paper)
 
 $$
 PR(A) = (1-d) + d\sum_{i=1}^{n}\frac{PR(T_i)}{C(T_i)}
@@ -58,9 +64,9 @@ $$
 - $d$ es el **factor de amortiguación**, normalmente $0.85$. Es la probabilidad de seguir un enlace; $1-d = 0.15$ es la probabilidad de aburrirse y saltar al azar.
 - El término $(1-d)$ es el piso que recibe toda página por el salto aleatorio, aunque nadie la enlace.
 
-**Convención.** Esta es la fórmula estándar de Brin y Page, y es la que usan el borrador y el ejemplo de 1.3. Con ella las puntuaciones de todas las páginas suman $N$, el número de páginas; el promedio es 1. Algunos autores, como Haveliwala, escriben $(1-d)/N$ para que sumen 1: el orden de las páginas no cambia. La primera versión del ejemplo de 1.3 usaba esa variante; ya se cambió a la Ec. 1.
+**Convención.** Esta es la fórmula estándar de Brin y Page, y es la que usan el paper y el ejemplo de 1.3. Con ella las puntuaciones de todas las páginas suman $N$, el número de páginas; el promedio es 1. Algunos autores, como Haveliwala, escriben $(1-d)/N$ para que sumen 1: el orden de las páginas no cambia. La primera versión del ejemplo de 1.3 usaba esa variante; ya se cambió a la Ec. 1.
 
-El borrador tiene una nota al pie sobre $d$ porque Brin y Page describen $d$ como la probabilidad de aburrirse y saltar, pero en su propia ecuación el salto tiene probabilidad $1-d$. El borrador sigue la ecuación.
+El paper tiene una nota al pie sobre $d$ porque Brin y Page describen $d$ como la probabilidad de aburrirse y saltar, pero en su propia ecuación el salto tiene probabilidad $1-d$. El paper sigue la ecuación.
 
 #### 1.3 Ejemplo resuelto: una web de 4 páginas
 
@@ -149,11 +155,11 @@ $d$ es la perilla que decide cuánto pesa cada parte.
   - A cambio, el ranking dice poco.
 - **$d = 0.85$** es el compromiso que propusieron Brin y Page y que quedó como valor habitual. Los enlaces mandan, pero ninguna página queda en 0 y el cálculo converge en unas 85 iteraciones.
 
-**La nota del borrador sobre $d$.** Brin y Page describen $d$ como "la probabilidad de aburrirse", pero en su propia ecuación $d$ es la probabilidad de **seguir** un enlace, y $1-d$ la de aburrirse. El borrador sigue la ecuación (nota al pie de la Ec. 1).
+**La nota del paper sobre $d$.** Brin y Page describen $d$ como "la probabilidad de aburrirse", pero en su propia ecuación $d$ es la probabilidad de **seguir** un enlace, y $1-d$ la de aburrirse. El paper sigue la ecuación (nota al pie de la Ec. 1).
 
 **En OntoRank (Ec. 3), $d$ cumple el mismo papel, y la simulación lo muestra.** Ahí el salto ya no va a cualquier sitio: lleva la personalización (tu departamento) y, en una variante, el empujón hacia lo certificado. Entonces $d$ decide cuánto pesa **lo que fluye por los usos** frente a **lo que se inyecta en el salto**.
 
-La Tabla VI del borrador (sensibilidad de E3) lo muestra con el prior de certificación activo. El fragmento erróneo pero popular necesita estos usuarios para ganar:
+La Tabla VI del paper (sensibilidad de E3) lo muestra con el prior de certificación activo. El fragmento erróneo pero popular necesita estos usuarios para ganar:
 
 - 39 usuarios con $d = 0.75$;
 - 31 con $d = 0.85$;
@@ -161,7 +167,7 @@ La Tabla VI del borrador (sensibilidad de E3) lo muestra con el prior de certifi
 
 Cuanto más alto es $d$, más manda la popularidad y menos la certificación.
 
-**Aparte: los nodos colgantes no los resuelve $d$.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las 5 puntuaciones suman 3.91 en vez de 5. Lo habitual es devolver esa masa perdida al salto aleatorio, y la formulación de OntoRank del borrador hace exactamente eso (ver 2.4).
+**Aparte: los nodos colgantes no los resuelve $d$.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las 5 puntuaciones suman 3.91 en vez de 5. Lo habitual es devolver esa masa perdida al salto aleatorio, y la formulación de OntoRank del paper hace exactamente eso (ver 2.4).
 
 #### 1.5 PageRank personalizado
 
@@ -174,7 +180,7 @@ El salto no tiene por qué ser a una página cualquiera. Si el surfista siempre 
 #### 1.6 Cómo se calcula en la práctica
 
 - **Iteración de potencias** (la tabla de 1.3). El error se multiplica por $d$ en cada vuelta. Con $d = 0.85$, bajar el error a una millonésima ($10^{-6}$) cuesta unas 85 iteraciones, y no depende del tamaño de la Web. Por eso escala a miles de millones de páginas: cada iteración es solo recorrer los enlaces una vez.
-- **Sistema lineal.** Para grafos pequeños se puede resolver $(I - dM^{\top})R = (1-d)\,\mathbf{1}$ directamente. Es lo que hace la simulación del borrador.
+- **Sistema lineal.** Para grafos pequeños se puede resolver $(I - dM^{\top})R = (1-d)\,\mathbf{1}$ directamente. Es lo que hace la simulación del paper.
 
 ### Parte 2. OntoRank
 
@@ -190,7 +196,7 @@ Esta es la parte más importante para el trabajo: **Databricks no ha publicado e
 - **Min. 29:03:** si un fragmento se vuelve muy popular, se aprende algo también sobre su **autor**: "la autoridad de ese autor en ese dominio en particular".
 - **Min. 30:16:** la puntuación es función de "el autor, la popularidad, el uso y la actualidad". El ejemplo es un fragmento con alta autoridad porque lo escribió el líder técnico de Genie: "OntoRank entiende su autoridad en este tema".
 
-Todo lo que sigue a partir de 2.3 es **nuestra interpretación**, no el algoritmo de Databricks. El borrador lo dice explícitamente. Además, una simple suma ponderada de atributos (autor + usos + antigüedad) explicaría igual de bien lo que está documentado.
+Todo lo que sigue a partir de 2.3 es **nuestra interpretación**, no el algoritmo de Databricks. El paper lo dice explícitamente. Además, una simple suma ponderada de atributos (autor + usos + antigüedad) explicaría igual de bien lo que está documentado.
 
 ##### 2.1.1 Entonces, ¿OntoRank también es una fórmula?
 
@@ -200,11 +206,11 @@ Depende de qué "OntoRank" se trate. En el trabajo aparecen dos cosas con ese no
    - Se conocen sus **entradas**: autor, popularidad, uso, actualidad, certificación, organigrama y permisos.
    - Se conoce su **salida**: un número por fragmento que Genie usa para ordenar y para resolver conflictos.
    - **No se conoce la fórmula.** Puede ser una ecuación tipo PageRank, una suma ponderada, un modelo aprendido o una mezcla de ellos. Desde fuera es una caja negra.
-2. **La Ec. 3 del borrador** sí es una fórmula, pero es **nuestra**. Es una propuesta para razonar sobre cómo podría funcionar y para poder simularla. El borrador la llama "formulación interpretativa", y la simulación de la Sec. VI pone a prueba esa fórmula, no el sistema de Databricks.
+2. **La Ec. 3 del paper** sí es una fórmula, pero es **nuestra**. Es una propuesta para razonar sobre cómo podría funcionar y para poder simularla. El paper la llama "formulación interpretativa", y la simulación de la Sec. VI pone a prueba esa fórmula, no el sistema de Databricks.
 
 **Qué tipo de fórmula es la Ec. 3.** Igual que la Ec. 1 de PageRank, no es una receta en la que metes números y sale el resultado. Es una **ecuación** en la que la incógnita $R_u$ aparece a los dos lados, porque la importancia de cada nodo depende de la de los demás. Se resuelve con un algoritmo: iterando, como en la tabla de 1.3, o resolviendo el sistema lineal, que es lo que hace el script.
 
-**La alternativa que el borrador también menciona: una suma ponderada.** Por ejemplo, para un fragmento $S$:
+**La alternativa que el paper también menciona: una suma ponderada.** Por ejemplo, para un fragmento $S$:
 
 $$
 \text{autoridad}(S) = w_1\cdot\text{usos recientes de }S + w_2\cdot\text{usos de los demás fragmentos de su autor} + w_3\cdot[S\text{ certificado}]
@@ -234,9 +240,9 @@ La circularidad es la misma que en PageRank: **un fragmento es importante si lo 
 
 #### 2.3 Por qué no basta copiar la fórmula: la Ec. 2 "ingenua"
 
-La adaptación directa (Ec. 2 del borrador) toma la Ec. 1, quita los nodos que el usuario no ve y cambia "dividir entre el número de enlaces" por "dividir entre el peso total de sus usos". Tiene cuatro defectos:
+La adaptación directa (Ec. 2 del paper) toma la Ec. 1, quita los nodos que el usuario no ve y cambia "dividir entre el número de enlaces" por "dividir entre el peso total de sus usos". Tiene cuatro defectos:
 
-1. **La frecuencia se cancela.** Ana usa la tabla A **una vez**; Bruno usa la tabla B **1000 veces**. Cada uno usa una sola tabla, así que la fracción de su voto que va a esa tabla es $1/1 = 1$ para Ana y $1000/1000 = 1$ para Bruno. Las dos tablas quedan **empatadas** (razón 1.00), aunque una se usó mil veces más. Pasa lo mismo con la antigüedad: si todos los usos de alguien son viejos, al normalizar el envejecimiento desaparece. Es el experimento E0 del borrador (Tabla 3).
+1. **La frecuencia se cancela.** Ana usa la tabla A **una vez**; Bruno usa la tabla B **1000 veces**. Cada uno usa una sola tabla, así que la fracción de su voto que va a esa tabla es $1/1 = 1$ para Ana y $1000/1000 = 1$ para Bruno. Las dos tablas quedan **empatadas** (razón 1.00), aunque una se usó mil veces más. Pasa lo mismo con la antigüedad: si todos los usos de alguien son viejos, al normalizar el envejecimiento desaparece. Es el experimento E0 del paper (Tabla 3).
 2. **Se pierde masa.** Las tablas no "usan" nada: son nodos colgantes, como el PDF de 1.4. En el ejemplo de E0 las puntuaciones suman solo **0.21** en vez de 1. Además, al ocultar lo que el usuario no puede ver aparecen colgantes nuevos: un fragmento cuya única tabla es secreta para ti se queda sin salida.
 3. **No dice hacia dónde salta el surfista.** Se habla de un ranking "personalizado", pero no de personalizado según qué.
 4. **Los fragmentos no aparecen.** La documentación puntúa fragmentos, pero la Ec. 2 no los tiene como nodos.
@@ -341,7 +347,7 @@ El orden queda **exactamente al revés** que el conteo bruto. S1 vale 3.3 veces 
 | S3 margen bruto                     |               0.067 |
 | S1 ingresos = netas − devoluciones |               0.061 |
 
-Para Diego, S2 queda primero: su salto vuelve a Ventas, es decir, a él mismo, y S2 es lo que él usa. **Misma empresa, mismos datos, distinto ranking según quién pregunta.** El experimento E1 del borrador mide esto a escala. Con $\beta = 0.5$, un usuario de Finanzas y uno de Ingeniería comparten en promedio solo 2 de sus 10 primeros fragmentos (Jaccard 0.10).
+Para Diego, S2 queda primero: su salto vuelve a Ventas, es decir, a él mismo, y S2 es lo que él usa. **Misma empresa, mismos datos, distinto ranking según quién pregunta.** El experimento E1 del paper mide esto a escala. Con $\beta = 0.5$, un usuario de Finanzas y uno de Ingeniería comparten en promedio solo 2 de sus 10 primeros fragmentos (Jaccard 0.10).
 
 **Con permisos.** Si Diego no puede ver los fragmentos ni los activos de Finanzas, su grafo se reduce a las 4 personas (el directorio es visible), S2 y T2. Para él S1, S3, T1 y el panel del CFO **no existen**, ni siquiera con puntuación baja.
 
