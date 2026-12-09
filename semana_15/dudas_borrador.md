@@ -22,6 +22,8 @@ Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma 
 
 **Repregunta (sobre $d$).** "No detallas mucho el trabajo de $d$: es un amortiguador, pero ¿por qué?, ¿qué hace, qué evita o qué favorece?" Respondida en 1.4.
 
+**Repregunta (sobre la Parte 2).** "En la parte de OntoRank, ¿OntoRank entonces también es una fórmula?" Respondida en 2.1.1.
+
 **Respuesta.**
 
 ### Parte 1. PageRank
@@ -189,6 +191,33 @@ Esta es la parte más importante para el trabajo: **Databricks no ha publicado e
 - **Min. 30:16:** la puntuación es función de "el autor, la popularidad, el uso y la actualidad". El ejemplo es un fragmento con alta autoridad porque lo escribió el líder técnico de Genie: "OntoRank entiende su autoridad en este tema".
 
 Todo lo que sigue a partir de 2.3 es **nuestra interpretación**, no el algoritmo de Databricks. El borrador lo dice explícitamente. Además, una simple suma ponderada de atributos (autor + usos + antigüedad) explicaría igual de bien lo que está documentado.
+
+##### 2.1.1 Entonces, ¿OntoRank también es una fórmula?
+
+Depende de qué "OntoRank" se trate. En el trabajo aparecen dos cosas con ese nombre, y conviene no mezclarlas.
+
+1. **El OntoRank de Databricks** es el nombre que dan en el video al **algoritmo** que calcula la "puntuación de autoridad" de cada fragmento. En el min. 30:08–30:16 dicen: "veo su puntuación de autoridad, y ese es el algoritmo OntoRank".
+   - Se conocen sus **entradas**: autor, popularidad, uso, actualidad, certificación, organigrama y permisos.
+   - Se conoce su **salida**: un número por fragmento que Genie usa para ordenar y para resolver conflictos.
+   - **No se conoce la fórmula.** Puede ser una ecuación tipo PageRank, una suma ponderada, un modelo aprendido o una mezcla de ellos. Desde fuera es una caja negra.
+2. **La Ec. 3 del borrador** sí es una fórmula, pero es **nuestra**. Es una propuesta para razonar sobre cómo podría funcionar y para poder simularla. El borrador la llama "formulación interpretativa", y la simulación de la Sec. VI pone a prueba esa fórmula, no el sistema de Databricks.
+
+**Qué tipo de fórmula es la Ec. 3.** Igual que la Ec. 1 de PageRank, no es una receta en la que metes números y sale el resultado. Es una **ecuación** en la que la incógnita $R_u$ aparece a los dos lados, porque la importancia de cada nodo depende de la de los demás. Se resuelve con un algoritmo: iterando, como en la tabla de 1.3, o resolviendo el sistema lineal, que es lo que hace el script.
+
+**La alternativa que el borrador también menciona: una suma ponderada.** Por ejemplo, para un fragmento $S$:
+
+$$
+\text{autoridad}(S) = w_1\cdot\text{usos recientes de }S + w_2\cdot\text{usos de los demás fragmentos de su autor} + w_3\cdot[S\text{ certificado}]
+$$
+
+Esa sí es una receta directa: cada fragmento se puntúa por sus propios atributos, sin resolver nada. La diferencia práctica con la Ec. 3:
+
+- **En la suma ponderada**, que Diego use S2 seis veces cuenta igual que si lo usara el CFO.
+- **En la Ec. 3**, un uso pesa según la importancia de quien lo hace, y la autoridad del autor sale de cuánto se usan sus fragmentos. Es la recursión de PageRank.
+
+Ni la documentación ni el video dicen cuál de las dos usa Databricks.
+
+**Cómo decirlo en el paper o en la exposición:** "OntoRank es el nombre de un algoritmo propietario no publicado: sabemos qué combina, no cómo. La Ec. 3 es una formulación nuestra, inspirada en lo que se dice en la sesión, para analizar qué propiedades tendría un OntoRank 'tipo PageRank' y qué le haría falta."
 
 #### 2.2 La traducción en simple: de la Web a la empresa
 
