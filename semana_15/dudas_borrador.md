@@ -304,21 +304,11 @@ Todo eso está organizado como un mapa de quién usa qué. No es un sistema de r
 
 **Pregunta.** "O sea, ¿qué se hace? ¿Se da más peso a lo certificado y se observa un resultado deseado?"
 
-**Respuesta.** Sí. En la simulación se añaden a la fórmula tres ajustes y, con cada uno, se mide cuántos usuarios necesita la definición errónea para superar a la certificada.
+**Respuesta.** Sí. En la simulación se añaden tres ajustes a la fórmula. Con cada uno se mide cuántos usuarios necesita la definición errónea para ganar.
 
-| Ajuste | Usuarios que necesita la errónea |
-|---|---|
-| Ninguno (solo popularidad) | unos 4 |
-| Más peso a lo certificado | unos 31 |
-| Restar peso a los usos antiguos | no gana en 27 de 30 repeticiones, ni con 40 usuarios |
-| Descontar los usos con retroalimentación negativa | unos 5 (casi no ayuda) |
-| Los tres juntos | nunca gana, ni con 40 de 45 personas |
+Sin ajustes, le bastan 4 usuarios. Si se da más peso a lo certificado, necesita 31. Si los usos antiguos pesan menos, casi nunca gana. Si se descuentan los usos con quejas, necesita 5, así que casi no ayuda. Con los tres juntos, nunca gana.
 
-El resultado deseado (que la correcta se mantenga arriba) se consigue, con tres matices:
-
-- El efecto de la certificación depende de cuánto peso se le dé: con menos peso, la errónea gana con unos 14 usuarios.
-- Restar peso a lo antiguo funciona aquí porque la definición errónea es vieja. Si fuera reciente, no ayudaría.
-- Es la fórmula del paper con datos sintéticos, no Genie. Lo que muestra es por qué tiene sentido que Databricks dé prioridad a lo certificado.
+O sea, el resultado deseado se logra. Pero depende de cuánto peso se dé a lo certificado. Además, restar peso a lo antiguo solo sirve porque aquí la definición errónea es vieja. Y es una simulación de la fórmula del paper, no de Genie.
 
 **Cambios en el `.tex`:** ninguno.
 
