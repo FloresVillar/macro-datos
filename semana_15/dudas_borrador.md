@@ -402,17 +402,27 @@ Frase propuesta: "…y después solo se ocultan los que el usuario no tiene perm
 
 Cada imagen lleva su cita en la diapositiva, por ejemplo "Fuente: Hogan et al., 2021".
 
-**Repregunta.** "Explica las figuras 1 y 25 de Hogan."
+**Repregunta.** "Explica las figuras 1 y 25 de Hogan." Primera explicación rechazada porque no servía para leer la imagen. Versión como guía de lectura:
 
-*Figura 1.* Es un grafo pequeño sobre eventos en Chile. Cada caja es un nodo y cada flecha con nombre es una relación. EID15 y EID16 son dos eventos. EID15 se llama "Ñam", es mercado, festival de comida y festival de bebidas a la vez, va del 22 al 29 de marzo de 2018 y se realiza en Santa Lucía, que está en Santiago. EID16 se llama "Food Truck" y se realiza en dos lugares, Sotomayor (Viña del Mar) y Piscina Olímpica (Arica). Abajo, las ciudades se unen por rutas de bus y de avión.
+*Figura 1, cómo leerla.* Las cajas grises son cosas. Las flechas rojas son relaciones. La palabra azul sobre cada flecha es el nombre de la relación. Cada flecha se lee "caja de origen, palabra azul, caja de destino". Traducción de las palabras azules: name = nombre, start = inicio, end = fin, type = tipo, venue = lugar, city = ciudad, bus = bus, flight = vuelo.
 
-Cada flecha se lee como una frase de tres partes (sujeto, relación, objeto), por ejemplo (EID15, venue, Santa Lucía). La ventaja frente a una tabla es la flexibilidad. Un evento puede tener tres tipos o dos lugares sin cambiar ningún esquema. Además, se pueden responder preguntas siguiendo flechas, como "¿qué festivales de comida hay en ciudades a las que se llega en bus desde Santiago?". La respuesta es EID16, en Sotomayor, Viña del Mar.
+Empieza por EID15, a la izquierda del centro. Sus flechas dicen que EID15 tiene nombre Ñam, inicio 2018-03-22 12:00, fin 2018-03-29 20:00, tipo Open Market, Food Festival y Drinks Festival, y lugar Santa Lucía. Baja desde Santa Lucía y la flecha city dice que está en Santiago.
 
-*Figura 25.* Es una ronda de PageRank sobre seis lugares turísticos. Una flecha significa "desde aquí se puede ir allá". Cada lugar empieza con 1/6. En el panel izquierdo (Msg), cada lugar reparte su puntuación entre sus flechas de salida, multiplicada por d. San Pedro tiene cuatro salidas y envía d/(6·4) por cada una. Calama, Arica, Piedras Rojas, Los Flamencos y Moon Valley tienen una sola salida y envían d/(6·1). En el panel derecho (Agg), cada lugar suma lo que recibe más el salto (1−d)/6. San Pedro recibe tres envíos completos y queda con 3·d/6 + (1−d)/6. Con d = 0.85 eso da 0.45, el valor más alto. Moon Valley, Calama y Arica solo reciben un cuarto del envío de San Pedro y quedan en 0.06. Las seis puntuaciones suman 1.
+Sigue con EID16, a la derecha. Tiene nombre Food Truck, tipo Open Market y Food Festival, y dos lugares, Sotomayor y Piscina Olímpica. Sotomayor está en Viña del Mar y Piscina Olímpica en Arica.
 
-"Sistólica" significa que el cálculo avanza por rondas, como latidos. En cada ronda todos los nodos envían y luego todos suman. Se repite hasta que los valores dejan de cambiar. San Pedro gana porque es el punto al que llegan más rutas.
+En la fila de abajo, las flechas tienen punta en ambos extremos porque la ruta va y vuelve. Hay bus y vuelo entre Santiago y Viña del Mar, bus entre Viña del Mar y Arica, y vuelo entre Santiago y Arica.
 
-La figura usa la variante que divide entre el número de nodos (aquí 6). Con la Ec. 1 del paper, se quita el 6 de los denominadores y cada lugar empieza en 1. El orden es el mismo.
+Las cajas Open Market y Food Festival reciben flechas de los dos eventos. Así el grafo une los eventos sin repetir datos.
+
+*Figura 25, cómo leerla.* Las seis cajas grises son lugares y las flechas rojas son rutas. Los dos paneles muestran el mismo grafo en dos pasos de una misma ronda.
+
+Panel izquierdo, Msg (iter = 1), paso de envío. El 1/6 punteado junto a cada lugar es su puntuación inicial, porque hay 6 lugares. La caja azul sobre cada flecha es lo que viaja por esa flecha. En d/(6·k), el 6 viene del 1/6 y k es el número de flechas que salen del lugar que envía. San Pedro tiene 4 flechas de salida, hacia Moon Valley, Calama, Los Flamencos y Arica, por eso sus flechas llevan d/(6·4). Los otros cinco lugares tienen 1 flecha de salida, por eso llevan d/(6·1).
+
+Panel derecho, Agg (iter = 1), paso de suma. Las cajas azules aparecen punteadas porque ya se entregaron. La caja verde junto a cada lugar es su nueva puntuación. Es la suma de las cajas azules que llegan a ese lugar más (1−d)/6. A San Pedro llegan tres flechas con d/(6·1), desde Calama, Los Flamencos y Arica, y por eso su caja verde es la más larga. A Moon Valley solo llega una flecha, desde San Pedro, y su caja verde es d/(6·4) + (1−d)/6.
+
+iter = 1 indica la primera ronda. La siguiente ronda parte de las cajas verdes y repite los dos pasos hasta que los valores dejan de cambiar. San Pedro termina primero porque es el lugar al que llegan más rutas.
+
+La figura divide entre 6, el número de lugares. La Ec. 1 no divide, así que con ella cada lugar empieza en 1 y se quita el 6 de los denominadores. El orden no cambia.
 
 **Cambios en el `.tex`:** ninguno.
 
