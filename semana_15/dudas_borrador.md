@@ -328,6 +328,6 @@ En la simulación del paper, algunos fragmentos llevan esa marca. Son pocos, tre
 
 Sí, pero con un matiz. No basta con que parezca confiable. Lo que importa es que alguien de la empresa lo avaló. Mejor decir "datos avalados por la empresa" o "datos confiables, avalados por la empresa". En español, "datos" en lugar de "data".
 
-**Cambios en el `.tex`:** ninguno.
+**Cambios en el `.tex`:** en el resumen, "a lo certificado" pasó a "a los datos avalados por la empresa".
 
 ---
