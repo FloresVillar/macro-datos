@@ -402,6 +402,18 @@ Frase propuesta: "…y después solo se ocultan los que el usuario no tiene perm
 
 Cada imagen lleva su cita en la diapositiva, por ejemplo "Fuente: Hogan et al., 2021".
 
+**Repregunta.** "Explica las figuras 1 y 25 de Hogan."
+
+*Figura 1.* Es un grafo pequeño sobre eventos en Chile. Cada caja es un nodo y cada flecha con nombre es una relación. EID15 y EID16 son dos eventos. EID15 se llama "Ñam", es mercado, festival de comida y festival de bebidas a la vez, va del 22 al 29 de marzo de 2018 y se realiza en Santa Lucía, que está en Santiago. EID16 se llama "Food Truck" y se realiza en dos lugares, Sotomayor (Viña del Mar) y Piscina Olímpica (Arica). Abajo, las ciudades se unen por rutas de bus y de avión.
+
+Cada flecha se lee como una frase de tres partes (sujeto, relación, objeto), por ejemplo (EID15, venue, Santa Lucía). La ventaja frente a una tabla es la flexibilidad. Un evento puede tener tres tipos o dos lugares sin cambiar ningún esquema. Además, se pueden responder preguntas siguiendo flechas, como "¿qué festivales de comida hay en ciudades a las que se llega en bus desde Santiago?". La respuesta es EID16, en Sotomayor, Viña del Mar.
+
+*Figura 25.* Es una ronda de PageRank sobre seis lugares turísticos. Una flecha significa "desde aquí se puede ir allá". Cada lugar empieza con 1/6. En el panel izquierdo (Msg), cada lugar reparte su puntuación entre sus flechas de salida, multiplicada por d. San Pedro tiene cuatro salidas y envía d/(6·4) por cada una. Calama, Arica, Piedras Rojas, Los Flamencos y Moon Valley tienen una sola salida y envían d/(6·1). En el panel derecho (Agg), cada lugar suma lo que recibe más el salto (1−d)/6. San Pedro recibe tres envíos completos y queda con 3·d/6 + (1−d)/6. Con d = 0.85 eso da 0.45, el valor más alto. Moon Valley, Calama y Arica solo reciben un cuarto del envío de San Pedro y quedan en 0.06. Las seis puntuaciones suman 1.
+
+"Sistólica" significa que el cálculo avanza por rondas, como latidos. En cada ronda todos los nodos envían y luego todos suman. Se repite hasta que los valores dejan de cambiar. San Pedro gana porque es el punto al que llegan más rutas.
+
+La figura usa la variante que divide entre el número de nodos (aquí 6). Con la Ec. 1 del paper, se quita el 6 de los denominadores y cada lugar empieza en 1. El orden es el mismo.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
