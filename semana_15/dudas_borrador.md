@@ -347,3 +347,17 @@ Las cifras son una decisión de diseño, no un dato real. Lo que importa es la i
 **Cambios en el `.tex`:** ninguno por ahora.
 
 ---
+
+## 9. ¿Cifras arbitrarias en el resumen?
+
+**Pregunta.** "Esas cifras son totalmente arbitrarias, incluso salen de código propio, ¿y las pones en el resumen como si fueran tan relevantes?"
+
+**Respuesta.** Tienes razón. El 4, el 40 y el 45 salen de una empresa inventada con parámetros elegidos por nosotros. No dicen nada de Genie ni de una empresa real. En el resumen dan una precisión falsa.
+
+Lo que sí vale es la idea. Si solo se mira la popularidad, una definición equivocada y muy usada gana. Dar ventaja a lo avalado y restar peso a lo antiguo lo evita. Las cifras deben quedarse en la sección de la simulación, donde se explica que son ilustrativas.
+
+**Reemplazo propuesto para el final del resumen:** "Además, se simula una formulación interpretativa de OntoRank sobre una empresa ficticia, solo para ilustrar su comportamiento. En esa simulación, si solo se mira la popularidad de cada fragmento, una definición equivocada pero muy usada termina ganándole a la correcta, aunque la autoridad pase de quien usa a lo usado como en PageRank. Dar ventaja de partida a los datos avalados por la empresa y restar peso a los usos antiguos evita ese efecto. También se observa que calcular el ranking de forma global y filtrar después deja pasar información de los datos que el usuario no puede ver."
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
