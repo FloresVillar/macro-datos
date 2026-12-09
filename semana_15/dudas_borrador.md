@@ -384,6 +384,6 @@ Lo correcto es "no tiene permiso de ver". "No puede ver" suena circular, como si
 
 Frase propuesta: "…y después solo se ocultan los que el usuario no tiene permiso de ver, el orden de lo que sí ve permite adivinar algo de lo oculto."
 
-**Cambios en el `.tex`:** final del resumen reemplazado (dudas 8 a 10).
+**Cambios en el `.tex`:** final del resumen reemplazado (dudas 8 a 10) y luego "no puede ver" pasó a "no tiene permiso de ver".
 
 ---
