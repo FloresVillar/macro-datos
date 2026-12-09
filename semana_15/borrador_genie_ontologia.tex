@@ -1,0 +1,992 @@
+% ==========================================================================
+%  BORRADOR v2 -- CC531 A Análisis en Macrodatos 2026-2 (PC5, survey paper)
+%  Tema: Genie autónomo y la ontología empresarial de Databricks
+%  Fuente principal: sesión "Data and AI Live" de Databricks (58 min);
+%    transcripción original en inglés con marcas de tiempo: transcripcion.txt
+%  Fuentes adicionales: Brin & Page (1998), Lewis et al. (2020),
+%    Hogan et al. (2021), Haveliwala (2002), Pan et al. (2024)
+%    + documentación oficial de Databricks.
+%  Simulación: experimento_ontorank/simulacion_ontorank.py
+%    Las cifras de tablas y figuras se copiaron de su salida (resultados/);
+%    este .tex es autocontenido: compila solo, p. ej. en Overleaf (pdfLaTeX).
+%  Marcas [TODO] = pendientes de completar por el autor.
+% ==========================================================================
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{cConteo}{HTML}{8A8A8A}
+\definecolor{cProp}{HTML}{257DE0}
+\definecolor{cNeg}{HTML}{F2A600}
+\definecolor{cCert}{HTML}{F47230}
+\definecolor{cDec}{HTML}{00B894}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+% Marca para afirmaciones que solo aparecen en la sesión, no en la documentación.
+\newcommand{\sv}{\textsuperscript{\dag}}
+
+\begin{document}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+\title{La ontología empresarial como capa de contexto para agentes de IA:\\
+un \textit{survey} en torno a Genie Ontology de Databricks}
+
+\author{\IEEEauthorblockN{\todo{Nombre del autor}}
+\IEEEauthorblockA{Escuela de Ciencia de la Computación\\
+Universidad Nacional de Ingeniería, Lima, Perú\\
+CC531 A -- Análisis en Macrodatos, 2026-2}}
+
+\maketitle
+
+% --------------------------------------------------------------------------
+\begin{abstract}
+En la sesión \emph{Data and AI Live} (2026), Databricks presentó un asistente autónomo
+(la nueva generación de Genie) y una \emph{ontología empresarial}: un grafo de metadatos
+que se construye a partir del uso de la plataforma y cuyos fragmentos se ordenan con
+una puntuación de autoridad llamada OntoRank, descrita como ``similar'' a PageRank
+``pero un poco distinta''. Este artículo contrasta esa propuesta con cinco trabajos
+académicos (grafos de conocimiento, PageRank y su variante sensible al tema, generación
+aumentada por recuperación y la integración de LLM con grafos de conocimiento) y con la
+documentación oficial del producto. Argumentamos que la ontología es una capa semántica
+con una base de fragmentos aprendidos, más cercana a un grafo de conocimiento empresarial
+ligero que a una ontología formal; que la analogía con PageRank es plausible pero la
+documentación solo describe atributos de nodo; y que Genie adopta el principio de RAG en
+sentido amplio, con el texto a SQL como vía principal. Además, simulamos una formulación
+interpretativa de OntoRank sobre una empresa sintética. Sin mitigaciones, la
+propagación por el grafo no protege mejor que un conteo de usos frente a una consulta
+errónea popular: bastan unos 4 usuarios para que supere a la definición certificada.
+Con prior de certificación, decaimiento temporal y retroalimentación negativa no la
+supera ni con 40 de 45 personas. También mostramos que calcular el ranking globalmente y
+filtrar después filtra información del subgrafo oculto.
+\end{abstract}
+
+\begin{IEEEkeywords}
+ontología empresarial, grafos de conocimiento, PageRank personalizado, RAG,
+agentes de IA, Databricks Genie, Unity Catalog, gobernanza de datos.
+\end{IEEEkeywords}
+
+% ==========================================================================
+\section{Introducción}
+% ==========================================================================
+
+En la sesión \emph{Data and AI Live} de Databricks~\cite{video}, el CEO de la empresa
+(Ali) plantea por qué la IA avanza menos dentro de las empresas que en otros ámbitos.
+Los modelos están ``resolviendo todos estos problemas de matemáticas, empujando los
+límites de las matemáticas, la física'', pero ``dentro de la empresa no estamos viendo el
+mismo nivel de progreso''~\cite[min.~17:45]{video}. La causa, según él, es que la
+información ``está guardada, está en silos'' y no todos deben tener acceso a todo
+\cite[min.~18:01]{video}.
+
+La respuesta habitual, conectar el modelo a cada sistema mediante el \emph{Model Context
+Protocol} (MCP), tiene un coste: buscar en todos los servidores MCP cada vez ``es
+realmente costoso'', ``muy, muy lento'' y de ``baja calidad''~\cite[min.~18:19]{video}.
+La alternativa de Databricks es precalcular el contexto en una \textbf{ontología}, ``un
+grafo de metadatos'' construido automáticamente a partir del \emph{lakehouse} y de las
+conexiones a sistemas como Salesforce o Workday~\cite[min.~18:38]{video}. Para
+ordenarlo usan OntoRank: ``es similar a cómo Google construyó PageRank [\ldots] pero es
+un poco distinto''~\cite[min.~18:56--19:00]{video}.
+
+Esa comparación con PageRank es el punto de partida de este trabajo. El objetivo es
+contrastar la propuesta con literatura académica revisada por pares, separar lo nuevo de
+lo conocido y someter a prueba al menos una de las afirmaciones. Las contribuciones son:
+\begin{enumerate}
+  \item Una revisión de los fundamentos: grafos de conocimiento y
+        ontologías~\cite{hogan2021}, ranking por enlaces~\cite{brin1998,haveliwala2002}
+        y recuperación aumentada~\cite{lewis2020,pan2024} (Sección~\ref{sec:fundamentos}).
+  \item Un resumen de Genie y Genie Ontology que distingue lo documentado de lo que solo
+        se afirma en la sesión (Sección~\ref{sec:genie}).
+  \item Un análisis de cada componente frente a su antecedente académico, con una
+        formulación \emph{interpretativa} de OntoRank y sus propiedades
+        (Sección~\ref{sec:analisis}).
+  \item Una simulación reproducible de esa formulación que mide el efecto de la
+        personalización, de los permisos y de las mitigaciones frente a consultas
+        erróneas populares (Sección~\ref{sec:simulacion}).
+  \item Una discusión crítica de limitaciones y riesgos (Sección~\ref{sec:discusion}).
+\end{enumerate}
+
+% ==========================================================================
+\section{Fuentes y metodología}
+\label{sec:metodologia}
+% ==========================================================================
+
+El trabajo es un \emph{survey} que combina tres tipos de fuente y una simulación:
+
+\begin{itemize}
+  \item \textbf{Fuente principal:} la sesión \emph{Data and AI Live} de
+        Databricks~\cite{video}, de 58 minutos. Se trabajó sobre la transcripción
+        original en inglés con marcas de tiempo; una traducción al español resumida se
+        usó solo como apoyo de lectura. Las citas del video son \emph{traducción propia}
+        e indican el minuto.
+  \item \textbf{Papers:} Brin y Page~\cite{brin1998} (PageRank), Lewis
+        et~al.~\cite{lewis2020} (RAG) y Hogan et~al.~\cite{hogan2021} (\emph{survey}
+        de grafos de conocimiento) son las fuentes base. Se añaden Haveliwala
+        \cite{haveliwala2002} (PageRank sensible al tema) y Pan
+        et~al.~\cite{pan2024} (hoja de ruta para unificar LLM y grafos de conocimiento).
+  \item \textbf{Documentación oficial} de Databricks (septiembre--diciembre de 2026):
+        Genie Ontology~\cite{doc_ontology}, Genie One~\cite{doc_one}, Genie
+        Code~\cite{doc_code}, Unity Catalog~\cite{doc_uc}, vistas de
+        métricas~\cite{doc_metrics}, confianza y seguridad~\cite{doc_trust} y claves
+        gestionadas por el cliente~\cite{doc_cmk}.
+\end{itemize}
+
+El video se usa para las afirmaciones de producto y de visión; la documentación, para el
+comportamiento técnico concreto; los papers, para la base conceptual. Las afirmaciones
+que \textbf{solo aparecen en la sesión} y no en la documentación se marcan con
+\sv. Las citas de fuentes en inglés (video, capturas de la documentación) son
+traducción propia.
+
+% ==========================================================================
+\section{Fundamentos}
+\label{sec:fundamentos}
+% ==========================================================================
+
+\subsection{Grafos de conocimiento y ontologías}
+
+Hogan et~al.~\cite{hogan2021} adoptan una definición inclusiva: un \textbf{grafo de
+conocimiento} es ``un grafo de datos destinado a acumular y transmitir conocimiento del
+mundo real, cuyos nodos representan entidades de interés y cuyas aristas representan
+relaciones entre esas entidades''. Sobre él se obtiene conocimiento nuevo de dos formas.
+El \textbf{deductivo} usa reglas y ontologías, entendidas como ``una representación
+formal y concreta de lo que significan los términos dentro del ámbito en el que se
+usan''; al ser formales, ``pueden usarse para automatizar la implicación''. El
+\textbf{inductivo} generaliza patrones (analítica de grafos, \emph{embeddings}, redes
+neuronales de grafos) y es falible. Una ontología fija una \emph{convención}, por
+ejemplo qué cuenta como ``evento'', y su utilidad depende del acuerdo entre quienes la
+usan.
+
+El \emph{survey} distingue también dos formas de \emph{crear} el esquema
+(§6.5). La \textbf{ingeniería de ontologías} sigue metodologías manuales o ágiles; entre
+ellas, DILIGENT separa los cambios locales de las actualizaciones de la parte central,
+``usando un proceso de revisión para autorizar la propagación de cambios del nivel local
+al global''. El \textbf{aprendizaje de ontologías} extrae términos y axiomas de forma
+(semi)automática, y su resultado alimenta después a la ingeniería.
+
+Para los grafos \emph{empresariales}, Hogan et~al., siguiendo a Noy et~al., resumen seis
+tendencias: integran fuentes diversas, son muy grandes, requieren refinamiento,
+necesitan mantenerse al día, combinan ontologías y aprendizaje automático, y usan
+ontologías \emph{ligeras}, a menudo taxonomías simples. Tratan además la
+\textbf{calidad} como ``aptitud para el propósito'' (precisión, actualidad, cobertura,
+coherencia) y el \textbf{control de uso}: licencias, políticas de acceso sobre partes
+del grafo, cifrado y anonimización.
+
+\subsection{Ranking por estructura de enlaces}
+
+Brin y Page~\cite{brin1998} observaron que en la Web la completitud del índice no basta:
+el usuario solo mira las primeras decenas de resultados, así que importa la precisión en
+el \emph{top}. Propusieron calificar cada página por el grafo de enlaces. Si
+$T_1,\dots,T_n$ apuntan a $A$, $C(T_i)$ es el número de enlaces salientes de $T_i$ y
+$d\in(0,1)$ es el factor de amortiguación (típicamente $0.85$):
+\begin{equation}
+  PR(A) = (1-d) + d\sum_{i=1}^{n}\frac{PR(T_i)}{C(T_i)}.
+  \label{eq:pagerank}
+\end{equation}
+PageRank es el autovector principal de la matriz de enlaces normalizada y corresponde a
+un \emph{surfista aleatorio} que sigue enlaces y, de vez en cuando, salta a una página al
+azar\footnote{Brin y Page describen $d$ como la probabilidad de aburrirse y saltar, pero
+en la Ec.~\eqref{eq:pagerank} el salto tiene probabilidad $1-d$; seguimos la ecuación.}.
+Los autores proponen \textbf{personalizar} el salto concentrándolo en una página o grupo
+de páginas, lo que además ``puede hacer casi imposible engañar deliberadamente al
+sistema''. También describen el \textbf{texto de anclaje}: describir una página con lo
+que dicen los enlaces que apuntan a ella.
+
+Haveliwala~\cite{haveliwala2002} llevó la personalización a escala: precalcula un vector
+de PageRank sesgado hacia cada uno de 16 temas y, al recibir una consulta, combina esos
+vectores según la probabilidad de cada tema. Como PageRank es lineal en el vector de
+salto, la combinación es exacta y no hace falta recalcular por consulta. Hogan
+et~al.~\cite{hogan2021} recogen PageRank junto a otras medidas de centralidad, como
+HITS.
+
+\subsection{Recuperación aumentada y LLM con grafos}
+
+Lewis et~al.~\cite{lewis2020} parten de que los modelos de lenguaje ``no pueden ampliar
+ni revisar fácilmente su memoria, no pueden proporcionar de forma directa una visión de
+sus predicciones y pueden producir alucinaciones''. RAG combina una \textbf{memoria
+paramétrica} (el generador BART) con una \textbf{memoria no paramétrica} (un índice
+denso de Wikipedia consultado con el recuperador DPR, Fig.~\ref{fig:rag}). El recuperador
+puntúa cada pasaje $z$ con $p_\eta(z\mid x)\propto\exp(\mathbf{e}_D(z)^\top\mathbf{e}_Q(x))$,
+donde $\mathbf{e}_D$ y $\mathbf{e}_Q$ son codificadores BERT de documento y consulta, y
+el modelo se entrena de extremo a extremo marginalizando sobre los $k$ mejores pasajes.
+
+Tres resultados importan aquí. (i)~En generación de preguntas de Jeopardy, sobre 452
+pares evaluados por humanos, RAG-Token fue más factual que BART en el 42.7\,\% de los
+casos y BART lo fue en el 7.1\,\%. (ii)~Al sustituir el índice de Wikipedia de 2016 por
+el de 2018, el modelo acertó el 68\,\% de las preguntas sobre líderes de 2018; con índices
+desalineados el acierto cae al 4--12\,\%: el conocimiento se actualiza cambiando el
+índice, sin reentrenar. (iii)~La memoria es texto legible y editable por humanos.
+
+\begin{figure}[t]
+  \centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize,
+  caja/.style={draw, rounded corners=2pt, align=center, minimum height=1.05cm,
+               text width=1.3cm, fill=white},
+  grupo/.style={draw=black!40, dashed, rounded corners=3pt, inner sep=3pt},
+  arr/.style={-{Stealth[length=1.5mm]}, thick}]
+  \node (x) {$x$};
+  \node[caja, right=0.35cm of x] (enc) {Codificador de consulta\\$\mathbf{e}_Q(x)$};
+  \node[caja, right=0.45cm of enc] (mips) {MIPS sobre el índice\\$\mathbf{e}_D(z)$};
+  \node[caja, right=1.7cm of mips, text width=1.75cm] (gen)
+       {Generador BART\\$p_\theta(y\mid x,z)$\\marginaliza en $z$};
+  \node[right=0.55cm of gen] (y) {$y$};
+  \draw[arr] (x) -- (enc);
+  \draw[arr] (enc) -- (mips);
+  \draw[arr] (mips) -- node[above] {top-$k$} node[below] {$z_{1},\dots,z_{k}$} (gen);
+  \draw[arr] (gen) -- (y);
+  \begin{scope}[on background layer]
+    \node[grupo, fit=(enc)(mips), label={[align=center]above:Recuperador $p_\eta$\\(memoria no paramétrica)}] (gr) {};
+    \node[grupo, fit=(gen), label={[align=center]above:Generador $p_\theta$\\(memoria paramétrica)}] (gg) {};
+  \end{scope}
+  \draw[arr, dashed, black!55] (y.south) -- ++(0,-0.95) -| node[pos=0.25, below, black!70]
+    {retropropagación de extremo a extremo (ajusta $\mathbf{e}_Q$ y $p_\theta$)} (enc.south);
+\end{tikzpicture}}
+  \caption{Arquitectura de RAG, redibujada a partir de la Fig.~1 de Lewis
+  et~al.~\cite{lewis2020}. El recuperador busca por producto interno máximo (MIPS) los $k$
+  pasajes más afines a la consulta y el generador produce $y$ marginalizando sobre ellos.
+  El codificador de consulta y el generador se ajustan de extremo a extremo; el índice de
+  documentos queda fijo.}
+  \label{fig:rag}
+\end{figure}
+
+Pan et~al.~\cite{pan2024} ordenan la integración de LLM y grafos de conocimiento en tres
+marcos: \emph{LLM mejorados con grafos} (el grafo se usa en el entrenamiento o en la
+inferencia), \emph{grafos aumentados con LLM} (el LLM ayuda a construir, completar o
+consultar el grafo) y \emph{sinergia} entre ambos. Parten de que los LLM son cajas negras
+que fallan al recuperar conocimiento factual, mientras que los grafos son explícitos pero
+difíciles de construir y de mantener al día.
+
+% ==========================================================================
+\section{Genie y la ontología empresarial}
+\label{sec:genie}
+% ==========================================================================
+
+\subsection{La familia Genie}
+
+Según la documentación, Genie es una familia de experiencias de IA que comparten la
+misma capa de contexto:
+\begin{itemize}
+  \item \textbf{Genie One} (antes \emph{Databricks One}): interfaz para usuarios de
+        negocio. Responde en lenguaje natural, cita las fuentes y convierte respuestas
+        en documentos o informes programados. Su chat ejecuta solo SQL de lectura
+        \cite{doc_trust}, pero según su documentación también ``realiza acciones en
+        herramientas conectadas como Jira y Slack''~\cite{doc_one}.
+  \item \textbf{Genie Code}: agente de programación. Planifica, recupera contexto y
+        ejecuta código en cuadernos, editor SQL, \emph{pipelines} y MLflow. Por defecto,
+        un clasificador de IA aprueba las acciones y ``está diseñado para bloquear'' las
+        que van más allá de la solicitud; se puede exigir aprobación
+        manual~\cite{doc_code}.
+  \item \textbf{Genie Agents}: espacios que los equipos de datos curan con datos,
+        métricas y reglas de un dominio~\cite{doc_code}.
+\end{itemize}
+
+La novedad de la sesión es el \textbf{Genie autónomo}\sv: un agente con ``su propia
+computadora'', un \emph{sandbox} y una bandeja de entrada donde deja resultados sin que
+se le pregunte~\cite[min.~2:53]{video}. Según el anuncio, está en vista previa privada y
+llegará ``a todos hasta fin de año'', mientras que la ontología ya está disponible de
+forma general~\cite[min.~23:21]{video}. Ninguna de las páginas de documentación
+revisadas describe este agente ni su modelo de permisos.
+
+\subsection{Genie Ontology: conocimiento modelado y aprendido}
+
+La documentación define Genie Ontology como ``la capa de contexto unificada que
+proporciona a los agentes de IA un mapa de su organización con perspectiva empresarial''
+\cite{doc_ontology}. Genie One y Genie Code la consultan, y agentes de otras plataformas
+pueden usarla mediante un servidor MCP con los mismos permisos de Unity Catalog. Reúne
+dos tipos de conocimiento (Tabla~\ref{tab:conocimiento}).
+
+\begin{table}[t]
+\centering
+\caption{Las dos categorías de conocimiento de Genie Ontology~\cite{doc_ontology}.}
+\label{tab:conocimiento}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}p{1.6cm}X@{}}
+\toprule
+\textbf{Tipo} & \textbf{Contenido y origen} \\
+\midrule
+Modelado & Lo define, gobierna y certifica la organización con la semántica de Unity
+Catalog: \emph{vistas de métricas}, \emph{dominios}, \emph{páginas} (conceptos de
+negocio con dueño) y \emph{certificación}. Suele prevalecer en caso de conflicto. \\
+\addlinespace
+Aprendido & Fragmentos (\emph{snippets}) que Genie extrae y mantiene a partir de vistas
+de métricas, paneles, consultas SQL (incluidas las de herramientas como dbt), agentes
+Genie y herramientas de BI. Ejemplos: definiciones de métricas, fuentes autorizadas
+(``Las preguntas sobre ingresos deben responderse utilizando el agente Finance Genie
+seleccionado'') y reglas de negocio. No se editan directamente. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cada fragmento recibe una \textbf{puntuación de autoridad} ``según su origen, frecuencia
+de uso y actualidad''; al responder, Genie clasifica los fragmentos relevantes, resuelve
+conflictos y usa ``únicamente las fuentes a las que tienes acceso''~\cite{doc_ontology}.
+Los conflictos se resuelven con indicadores ``como la certificación, la popularidad y el
+autor''; lo modelado, lo certificado y los agentes curados ``suelen tener prioridad''
+sobre lo aprendido, y si no puede decidir, Genie pide una aclaración.
+
+El nombre \textbf{OntoRank}\sv{} solo aparece en la sesión. Allí se dice que la
+puntuación es función de ``el autor, la popularidad, el uso y la actualidad''
+\cite[min.~30:16]{video}, y se añaden dos detalles que la documentación no recoge:
+(i)~cuando un fragmento se vuelve popular se aprende también sobre su autor, sobre ``la
+autoridad de ese autor en ese dominio en particular''~\cite[min.~29:03]{video}; y
+(ii)~una \textbf{cola de revisión}\sv{} propone a los administradores certificar lo que
+se usa mucho y tiene ``muy buena retroalimentación'', y detecta lagunas como ``focos de
+retroalimentación negativa''~\cite[min.~30:49--31:04]{video}. Los \emph{dominios} son
+``colecciones lógicas de activos basadas en etiquetas'' que reducen el espacio de
+búsqueda de Genie~\cite[min.~26:33]{video}.
+
+La ontología se amplía con fuentes externas~\cite{doc_ontology}. \textbf{Genie Search}
+indexa Google Drive, Jira o Confluence para Genie One (Genie Code no lo usa); en la
+sesión se afirma que el índice aplica los permisos de cada fuente\sv{}
+\cite[min.~34:04]{video}. Las \textbf{fuentes de conocimiento externas} incorporan
+definiciones de herramientas de BI como Power BI, y \textbf{Workday} aporta el
+organigrama. La sesión menciona ``más de cien conectores gestionados''\sv{} y una
+ontología interna de ``miles de millones de entradas''\sv{}~\cite[min.~32:06,
+20:10]{video}.
+
+\subsection{Base de gobernanza: Unity Catalog}
+
+Unity Catalog~\cite{doc_uc} modela cada activo (tablas, vistas, volúmenes, funciones,
+modelos, servicios MCP) como un \emph{objeto protegible} en un espacio de nombres de tres
+niveles \texttt{catalog.schema.object}, con control de acceso, linaje, auditoría,
+clasificación de datos sensibles y monitoreo de calidad. Las \textbf{vistas de
+métricas}~\cite{doc_metrics} separan la definición de una medida de las dimensiones por
+las que se agrupa: la métrica se define una vez y se consulta desde SQL, paneles, agentes
+Genie o herramientas como Power BI. Admiten \emph{metadatos para agentes} (sinónimos,
+formatos) y, en beta, relaciones declaradas entre vistas para que la IA elija la unión
+correcta. En la sesión, el tráfico hacia los modelos pasa por un \emph{Unity
+Gateway}\sv{} que registra el gasto por persona y herramienta~\cite[min.~9:50]{video};
+la documentación habla de \emph{AI Gateway}~\cite{doc_uc}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=0.65cm,
+              text width=2.25cm, fill=white},
+  arr/.style={-{Stealth[length=1.6mm]}, thick}]
+  \node[box] (uc)  {Unity Catalog\\(tablas, vistas de\\métricas, permisos)};
+  \node[box, right=0.35cm of uc] (uso) {Uso: consultas SQL,\\paneles, agentes,\\dbt};
+  \node[box, right=0.35cm of uso] (ext) {Externas: Drive,\\Jira, Power BI,\\Workday};
+  \node[box, below=0.6cm of uso, text width=4.6cm, fill=blue!6] (onto)
+       {\textbf{Genie Ontology}\\conocimiento modelado + fragmentos aprendidos\\
+        puntuación de autoridad (OntoRank\sv)};
+  \node[box, below=0.6cm of onto, xshift=-2.1cm] (one) {Genie One\\(negocio)};
+  \node[box, below=0.6cm of onto] (code) {Genie Code\\(programación)};
+  \node[box, below=0.6cm of onto, xshift=2.1cm] (mcp) {Agentes externos\\vía MCP};
+  \draw[arr] (uc) -- (onto);
+  \draw[arr] (uso) -- (onto);
+  \draw[arr] (ext) -- (onto);
+  \draw[arr] (onto) -- (one);
+  \draw[arr] (onto) -- (code);
+  \draw[arr] (onto) -- (mcp);
+\end{tikzpicture}
+\caption{Vista esquemática de Genie Ontology elaborada a partir de~\cite{doc_ontology,video}.
+Los permisos de Unity Catalog filtran lo que ve cada usuario, con una excepción
+documentada: los fragmentos de fuentes externas son visibles para toda la cuenta.}
+\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Casos presentados en la sesión}
+
+La sesión muestra cuatro escenarios sobre datos internos de Databricks~\cite{video}:
+\begin{enumerate}
+  \item \textbf{Preparación de reuniones} (min.~3:12): cada mañana Genie redacta notas
+        para las reuniones externas escribiendo SQL contra Salesforce y el sistema de
+        tickets, y las adjunta al calendario.
+  \item \textbf{\emph{Pipeline} del cuarto trimestre} (min.~5:13): ante una caída del
+        9\,\%, Genie concluye que se debe a tratos duplicados y a una limpieza de
+        territorios; después vigila la métrica y avisa de que EMEA Norte va 7 millones
+        de dólares por debajo del plan, con seis tratos que se desplazan al siguiente
+        trimestre.
+  \item \textbf{Gasto en tokens} (min.~9:16): las herramientas de programación son el
+        72\,\% de la factura; Genie cruza el gasto con los \emph{pull requests}
+        fusionados por semana.
+  \item \textbf{Encuesta de cultura} (min.~13:16): ante la hipótesis de que el
+        equilibrio vida--trabajo explica la baja capacidad de acción, Genie informa una
+        correlación de 0.64 que baja a 0.31 al controlar por compromiso
+        (\emph{engagement}).
+\end{enumerate}
+
+% ==========================================================================
+\section{Análisis: de los papers al producto}
+\label{sec:analisis}
+% ==========================================================================
+
+La Tabla~\ref{tab:mapeo} relaciona cada componente con su antecedente. Las
+subsecciones desarrollan los tres puntos más discutibles.
+
+\begin{table*}[t]
+\centering
+\caption{Correspondencia entre componentes de Genie y conceptos de la literatura revisada.}
+\label{tab:mapeo}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{3.5cm}p{4.3cm}X@{}}
+\toprule
+\textbf{Componente de Genie} & \textbf{Concepto de origen} & \textbf{Comentario} \\
+\midrule
+Genie Ontology & Grafo de conocimiento empresarial ligero~\cite{hogan2021} &
+Según el fabricante encaja con las tendencias de Hogan et~al.: fuentes diversas, gran
+escala\sv, actualización continua y esquema ligero (dominios, métricas, páginas). Es una
+capa semántica con una base de fragmentos, no una ontología formal: no hay axiomas ni
+implicación lógica. \\
+Conocimiento modelado & Ingeniería de ontologías~\cite[§6.5.1]{hogan2021} &
+Curado y certificado por personas; fija convenciones como ``ingresos''. \\
+Conocimiento aprendido & Aprendizaje de ontologías y extracción~\cite[§6.5.2]{hogan2021} &
+Extraído de artefactos de uso; falible, por eso lleva puntuación de autoridad. \\
+Cola de revisión\sv & DILIGENT~\cite[§6.5.1]{hogan2021} &
+Un proceso de revisión decide qué conocimiento local se promueve a la parte central
+certificada. \\
+Vistas de métricas & Ontología como convención compartida~\cite{hogan2021} &
+Fijan el significado de una métrica para analistas, ejecutivos y agentes, pero para
+\emph{calcular}, no para inferir. \\
+OntoRank\sv & PageRank personalizado~\cite{brin1998}, sensible al tema~\cite{haveliwala2002}, HITS~\cite{hogan2021} &
+La documentación solo describe atributos de nodo; la autoridad del autor por dominio
+recuerda a HITS y a la personalización por tema (Sec.~\ref{sec:ontorank}). \\
+Aprender de cómo se usa un activo & Texto de anclaje~\cite{brin1998} &
+Analogía: un activo se describe por lo que hacen otros con él (uniones, comentarios),
+como una página por los enlaces que la apuntan. \\
+Respuesta con contexto recuperado & RAG en sentido amplio~\cite{lewis2020}; LLM mejorados con grafos~\cite{pan2024} &
+Agente con herramientas, no la arquitectura RAG entrenada de extremo a extremo; la vía
+principal para datos estructurados es texto a SQL (Sec.~\ref{sec:rag}). \\
+Actualización continua & Cambio del índice sin reentrenar~\cite{lewis2020} &
+El contexto se actualiza sin tocar el modelo. \\
+Citas y procedencia & Memoria legible e inspeccionable~\cite{lewis2020} &
+Cada respuesta muestra fragmentos, recurso de origen, autor y dominio. \\
+Permisos de Unity Catalog & Control de uso~\cite[§9.3]{hogan2021} &
+Políticas de acceso sobre partes del grafo, con la excepción de las fuentes externas de
+BI, visibles para toda la cuenta. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Qué tipo de objeto es la ``ontología''}
+
+En el sentido de Hogan et~al. una ontología es formal y permite automatizar la
+implicación. Los fragmentos aprendidos son enunciados en lenguaje natural del tipo
+``Un `usuario activo' es un usuario distinto, sin duplicados en todas las
+plataformas''~\cite{doc_ontology}; sobre
+ellos no hay razonamiento lógico. Lo más formal son las vistas de métricas, que fijan
+significados para el cálculo. Por eso conviene describir Genie Ontology como una
+\emph{capa semántica más una base de fragmentos}: encaja con la tendencia empresarial de
+usar ontologías ligeras, pero no con la noción formal.
+
+El eje ``modelado frente a aprendido'' tampoco equivale a ``deductivo frente a
+inductivo'': no distingue modos de inferencia, sino procedencia y gobernanza. Su
+correspondencia natural es ingeniería frente a aprendizaje de ontologías (§6.5 de
+Hogan et~al.). La propuesta es \emph{híbrida}: aprende de la telemetría de uso y deja que
+las personas curen lo importante. La propia documentación lo pide: ``modela los conceptos
+clave para el negocio que deben ser correctos y deja que Genie aprenda el
+resto''~\cite{doc_ontology}. La cola de revisión cumple el papel del proceso de revisión
+de DILIGENT.
+
+\subsection{OntoRank: lo documentado y una formulación interpretativa}
+\label{sec:ontorank}
+
+\textbf{Lo que se sabe.} Databricks no ha publicado el algoritmo. La documentación habla
+de una puntuación según ``origen, frecuencia de uso y actualidad''. La sesión añade el
+autor y la popularidad, y declara \emph{dos} diferencias con la Web: que en la empresa
+hay un organigrama y que hay control de acceso~\cite[min.~19:08--19:35]{video}. Hay una
+única pieza recursiva descrita: la autoridad del autor se aprende de la popularidad de
+sus fragmentos, por dominio. Eso se parece más a HITS o al PageRank sensible al tema de
+Haveliwala que al PageRank global. También se dice que, como todo acceso pasa por Unity
+Catalog, el sistema sabe ``cuál es el panel de finanzas que usa nuestro
+CFO''~\cite[min.~22:43]{video}: un activo es importante si lo usan personas importantes,
+que es la intuición de PageRank. Con todo, una suma ponderada de atributos explicaría
+igual de bien lo documentado.
+
+\textbf{Una adaptación ingenua y por qué falla.} Sea $G=(V,E)$ el grafo de la ontología
+con pesos $w(s,v)\ge 0$ que crecen con la frecuencia y decaen con la antigüedad del uso,
+y $V_u\subseteq V$ los nodos visibles para el usuario $u$. La adaptación directa de la
+Ec.~\eqref{eq:pagerank} restringe el grafo a $V_u$ y normaliza por el peso saliente:
+\begin{equation}
+  R_u(v)=(1-d)\,p_u(v)+d\!\!\sum_{\substack{(s,v)\in E\\ s\in V_u}}\!\!
+         R_u(s)\,\frac{w(s,v)}{W_u(s)},
+  \label{eq:ingenua}
+\end{equation}
+con $W_u(s)=\sum_{(s,t)\in E,\,t\in V_u} w(s,t)$. Tiene cuatro defectos. (i)~El cociente
+$w/W_u$ no cambia si se multiplican por la misma constante todas las aristas de una
+fuente: la frecuencia y el envejecimiento uniforme se cancelan (lo comprueba E0 en la
+Sec.~\ref{sec:simulacion}). (ii)~Los activos que no apuntan a nada son nodos colgantes
+($W_u=0$) y su masa se pierde; restringir a $V_u$ crea además colgantes nuevos.
+(iii)~No se especifica $p_u$. (iv)~Lo que la documentación puntúa son fragmentos, que no
+aparecen como nodos.
+
+\textbf{Formulación propuesta.} Los nodos son personas, fragmentos y activos. Las
+aristas son: persona$\to$fragmento (uso), con $w=\sum_k e^{-\lambda a_k}$, donde $a_k$ es
+la edad en días de cada uso y $\lambda=\ln 2/\text{vida media}$; fragmento$\to$activo
+(referencia); y fragmento$\leftrightarrow$autor (crédito y respaldo), todas con peso~1.
+Sobre $G[V_u]$:
+\begin{gather}
+  R_u = d\,M_u^{\top}R_u + \bigl(1-d+d\,\ell_u\bigr)\,\mathbf{p}_u,
+  \label{eq:ontorank}\\
+  M_u[s,v]=\frac{w(s,v)}{\max\{W_u(s),c_s\}}, \nonumber\\
+  \mathbf{p}_u=\beta\,\mathbf{1}_{V_u}/|V_u|+(1-\beta)\,\mathbf{q}_u, \nonumber
+\end{gather}
+donde $c_s=c$ para personas y $0$ para el resto (con $0/0:=0$), y
+$\ell_u=\sum_s R_u(s)\bigl(1-\sum_v M_u[s,v]\bigr)$ es la masa de los nodos colgantes y
+de la parte no saturada, que vuelve al salto. El umbral $c$ hace que la frecuencia
+cuente en términos absolutos: una persona con pocos usos o usos antiguos transmite solo
+una fracción de su voto. El vector $\mathbf{q}_u$ reparte el salto entre las personas del
+departamento de $u$, que es una aproximación a la cercanía en el organigrama. En una
+variante, la mitad de $\mathbf{q}_u$ va a los fragmentos certificados visibles: así entra
+el conocimiento modelado como prior.
+
+\textbf{Propiedades.} Como el coeficiente del salto es un escalar, la solución es
+$R_u\propto(I-dM_u^{\top})^{-1}\mathbf{p}_u$, única y normalizada a $\sum R_u=1$. La
+iteración converge a ritmo $d$ porque $\lVert dM_u\rVert_1\le d<1$. Con $V_u=V$,
+$\mathbf{p}_u$ uniforme, $c=0$, pesos unitarios y sin nodos colgantes, se recupera la
+Ec.~\eqref{eq:pagerank} dividida por $|V|$. Para un $V_u$ fijo, $R_u$ es lineal en
+$\mathbf{p}_u$. Por eso no hace falta un cálculo por usuario: basta precalcular, por cada
+perfil de permisos, un vector uniforme y uno por departamento, y combinarlos como hace
+Haveliwala. Si los permisos se conceden por grupos, el coste crece con el número de
+perfiles distintos, no con el de usuarios. La alternativa barata, calcular un único
+ranking global y filtrar después, expone a una fuga de información que mide E2.
+
+\subsection{Genie y RAG}
+\label{sec:rag}
+
+Genie adopta el \emph{principio} de RAG: una memoria externa, actualizable e
+inspeccionable, que condiciona al modelo. Pero no es la arquitectura de Lewis
+et~al.: no hay recuperador y generador entrenados juntos ni marginalización sobre
+pasajes. Por lo documentado, es un agente con herramientas, más cerca de los ``LLM
+mejorados con grafos en la inferencia'' de Pan et~al.~\cite{pan2024}. La sesión insiste
+en que, para datos estructurados, la vía principal es texto a SQL sobre datos en vivo:
+``muchos agentes solo recitan la información que ya vive en un documento'', pero para
+las métricas de esta semana ``no hay un documento''~\cite[min.~32:15--32:24]{video}.
+
+Conviene separar dos índices. Genie Search es el índice de \emph{contenido}, ``la
+extensión de índice de búsqueda de la ontología''~\cite[min.~33:26]{video}, y es lo más
+parecido al índice FAISS de RAG. La ontología es un índice de \emph{metadatos}: dice
+dónde buscar y qué fuente es autorizada, de forma parecida a la selección de fuentes en
+búsqueda federada. El argumento contra usar solo MCP equivale a decir que no tener
+índice es caro: hay que consultar cada sistema en cada pregunta.
+
+\subsection{Calidad, seguridad y gobernanza}
+
+\textbf{Actualidad.} En una captura de la documentación, Genie añade a una respuesta que
+los datos ``no se han actualizado más allá del 20 de abril de 2026''
+\cite{doc_ontology}. Informar la antigüedad de los datos responde a la dimensión de
+actualidad de Hogan et~al. En cambio, la documentación no explica cómo se mide la
+\emph{precisión} de los fragmentos aprendidos.
+
+\textbf{Garantías documentadas.} Los datos enviados a los modelos respetan los permisos
+de Unity Catalog; los proveedores asociados usan \emph{endpoints} de retención cero; el
+tráfico va cifrado con TLS y las conversaciones con AES-256~\cite{doc_trust}. Esto
+corresponde a las políticas de acceso y al cifrado que describen Hogan et~al.
+
+\textbf{Excepciones y huecos.} (a)~``Los fragmentos creados a partir de fuentes de
+conocimiento externas están disponibles para todos los usuarios de su cuenta''
+\cite{doc_ontology}: una definición de Power BI pensada para un equipo queda expuesta a
+toda la organización. (b)~Los fragmentos de la ontología no admiten claves gestionadas
+por el cliente (CMK)~\cite{doc_ontology}, a diferencia de paneles, agentes Genie o
+historial de consultas~\cite{doc_cmk}. (c)~Genie One puede actuar en Jira y Slack, y en
+la sesión se describen agentes que actualizan Salesforce o Atlassian y políticas del
+tipo ``está bien hacer \emph{push} a esta rama de GitHub pero no a esa''\sv{}
+\cite[min.~29:53, 36:00]{video}; del Genie autónomo no hay documentación pública sobre
+permisos ni aprobación de acciones.
+
+En la conversación con Greg Brockman (OpenAI), este señala que el cuello de botella de
+los próximos meses será tener el contexto accesible a los agentes ``de una forma que
+puedas gestionar y gobernar'', y que no es un problema nuevo: ``siempre se aplicó también
+a los humanos''~\cite[min.~51:02, 51:26]{video}.
+
+% ==========================================================================
+\section{Simulación de la formulación interpretativa}
+\label{sec:simulacion}
+% ==========================================================================
+
+Esta sección pone a prueba la Ec.~\eqref{eq:ontorank} sobre datos sintéticos. \textbf{No
+simula el sistema de Databricks}, cuyo algoritmo no es público; sirve para ver qué
+comportamientos produce una formulación razonable y cuánto dependen de sus parámetros.
+El código (Python con NumPy, unas 500 líneas) y las semillas están en
+\texttt{experimento\_ontorank/}, que se entrega junto con el artículo; las cifras de
+esta sección salen de ese script.
+
+\subsection{Diseño}
+
+\textbf{Empresa sintética.} Tres departamentos (Finanzas, Ingeniería, Ventas), cada uno
+con 15 personas (1 jefe, 2 líderes, 12 contribuidores individuales), 18 activos y 20
+fragmentos. Los líderes escriben más fragmentos, y esos fragmentos son el doble de
+populares. Cada persona usa en promedio 8 fragmentos, el 80\,\% de su departamento, con
+1 a 3 usos cada uno y edades uniformes entre 0 y 365 días. Los fragmentos y activos de
+Finanzas son restringidos: solo los ve Finanzas. El directorio de personas es visible
+para todos.
+
+\textbf{Parámetros base:} $d=0.85$, $\beta=0.5$, $c=5$, vida media de 60 días. Cada
+experimento se repite con 30 semillas y se reporta media $\pm$ desviación típica o, si
+hay datos censurados, mediana y percentiles 25--75.
+
+\subsection{E0: control negativo}
+
+En un grafo de juguete, la consulta $q_A$ usa la tabla $t_A$ y la consulta $q_B$ usa
+la tabla $t_B$; se varía cuántas veces y con qué antigüedad. La Tabla~\ref{tab:e0} muestra que la Ec.~\eqref{eq:ingenua} da a ambas
+tablas la misma autoridad aunque cambien la frecuencia o la edad, y además pierde masa
+($\sum R=0.21$ en lugar de 1). La Ec.~\eqref{eq:ontorank} sí reacciona: la tabla usada
+1000 veces queda por delante, y más aún cuando todos los usos son antiguos, porque la
+consulta con un solo uso antiguo transmite casi nada.
+
+\begin{table}[t]
+\centering
+\caption{E0: autoridad relativa de las tablas $t_A$ y $t_B$ en un grafo de juguete.}
+\label{tab:e0}
+\renewcommand{\arraystretch}{1.1}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& \multicolumn{2}{c}{Ec.~\eqref{eq:ingenua}} & Ec.~\eqref{eq:ontorank} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-4}
+Usos de $q_A$ y $q_B$ & $R(t_A)/R(t_B)$ & $\sum R$ & $R(t_A)/R(t_B)$ \\
+\midrule
+1 y 1 & 1.00 & 0.21 & 1.00 \\
+1000 y 1 & 1.00 & 0.21 & 1.58 \\
+1000 y 1, edad 180 d & 1.00 & 0.21 & 1.81 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E1: personalización}
+
+Con los permisos apagados, para aislar el efecto, se compara el top-10 de fragmentos de
+un contribuidor de Finanzas con el de uno de Ingeniería mediante el índice de Jaccard
+(Tabla~\ref{tab:e1}). Con $\beta=1$ el salto es uniforme y ambos ven el mismo ranking,
+igual que con un conteo de usos. Al bajar $\beta$ los rankings se separan rápido: con
+$\beta=0.5$ el índice es 0.10, es decir, unos 2 fragmentos en común de 10. La magnitud depende del supuesto de que el 80\,\% del uso
+es interno al departamento; lo que muestra el experimento es el mecanismo, no su tamaño
+en una empresa real.
+
+\begin{table}[t]
+\centering
+\caption{E1: solapamiento (Jaccard) del top-10 entre un usuario de Finanzas y uno de
+Ingeniería; media $\pm$ d.t. sobre 30 semillas.}
+\label{tab:e1}
+\renewcommand{\arraystretch}{1.1}
+\small
+\begin{tabular}{@{}cc@{}}
+\toprule
+$\beta$ & Jaccard top-10 \\
+\midrule
+1.0 & 1.00 $\pm$ 0.00 \\
+0.8 & 0.34 $\pm$ 0.10 \\
+0.5 & 0.10 $\pm$ 0.07 \\
+0.2 & 0.04 $\pm$ 0.04 \\
+0.0 & 0.03 $\pm$ 0.03 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E2: permisos y fuga de información}
+
+Para un contribuidor de Ingeniería, que no ve Finanzas, se comparan dos estrategias:
+(a)~un ranking global calculado una vez y filtrado después, y (b)~la
+Ec.~\eqref{eq:ontorank} sobre el subgrafo visible $G[V_u]$. Los top-10 visibles casi
+coinciden (Jaccard $0.96\pm0.07$). Luego se modifica \emph{solo} la parte oculta: se
+triplican los usos de la mitad de Finanzas sobre sus fragmentos y se reasignan las
+autorías dentro de Finanzas. Con (b) las puntuaciones visibles no cambian (distancia
+$L_1$ exactamente 0, como se espera por construcción). Con (a) cambian en
+$0.066\pm0.012$ ($L_1$) y el top-10 visible cambia en el 37\,\% de las semillas. Un
+usuario sin acceso a Finanzas podría, en principio, inferir actividad de Finanzas
+observando sus propias puntuaciones. Aislar por perfil de permisos evita esa fuga a un
+coste que, por la linealidad descrita en la Sec.~\ref{sec:ontorank}, crece con el número
+de perfiles.
+
+\subsection{E3: una consulta errónea popular}
+
+En Ventas se añaden dos fragmentos que compiten por la misma métrica. $S_{\mathrm{bien}}$
+es una definición nueva y certificada, escrita por un líder y usada por 3 personas en
+los últimos 30 días. $S_{\mathrm{mal}}$ es una definición antigua, escrita por un
+contribuidor y usada por $n$ personas hace entre 120 y 365 días. El 30\,\% de quienes usan
+$S_{\mathrm{mal}}$ le da retroalimentación negativa. Se mide $n^*$, el menor número de
+usuarios con el que $S_{\mathrm{mal}}$ supera a $S_{\mathrm{bien}}$ en el ranking de un
+contribuidor de Ventas. La empresa tiene 45 personas, así que $n\le 40$; ``$>40$''
+significa que no la supera ni con casi toda la empresa.
+
+\begin{table}[t]
+\centering
+\caption{E3: usuarios $n^*$ que necesita $S_{\mathrm{mal}}$ para superar a
+$S_{\mathrm{bien}}$. Mediana (p25--p75) sobre 30 semillas; ``sin cruce'' = semillas en
+que no lo supera con $n\le40$.}
+\label{tab:e3}
+\renewcommand{\arraystretch}{1.1}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lXcc@{}}
+\toprule
+ & Variante & $n^*$ & Sin cruce \\
+\midrule
+B0 & Conteo bruto de usos & 4 (4--4) & 0/30 \\
+B1 & Conteo ponderado por recencia & 31 (28--33) & 0/30 \\
+V1 & Formulación propuesta, sin mitigaciones & 4 (3--4) & 0/30 \\
+V2 & + prior de certificación & 31 (28--35) & 0/30 \\
+V3 & + retroalimentación negativa & 5 (4--7) & 0/30 \\
+V4 & + decaimiento temporal & $>40$ & 27/30 \\
+V5 & + las tres mitigaciones & $>40$ & 30/30 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=6.2cm,
+  ymode=log, xmin=1, xmax=40, ymin=0.12, ymax=16,
+  xtick={5,10,...,40}, ytick={0.2,0.5,1,2,5,10},
+  yticklabels={0.2,0.5,1,2,5,10}, log ticks with fixed point,
+  xlabel={usuarios que usan el fragmento erróneo ($n$)},
+  ylabel={$R(S_{\mathrm{mal}})\,/\,R(S_{\mathrm{bien}})$},
+  tick label style={font=\scriptsize}, label style={font=\footnotesize},
+  axis line style={black!45}, tick style={black!45},
+  ymajorgrids, major grid style={black!10},
+  legend columns=2, legend cell align=left,
+  legend style={at={(0.5,1.03)}, anchor=south, draw=none, font=\scriptsize,
+    /tikz/every even column/.append style={column sep=8pt}},
+]
+\addplot[fill=cProp!18, draw=none, forget plot] coordinates {(1,0.4546) (2,0.619) (3,0.7551) (4,1.003) (5,1.183) (6,1.375) (7,1.607) (8,1.798) (9,1.968) (10,2.139) (11,2.305) (12,2.493) (13,2.712) (14,2.737) (15,2.759) (16,2.826) (17,2.863) (18,2.908) (19,2.962) (20,3.028) (21,3.103) (22,3.144) (23,3.205) (24,3.229) (25,3.285) (26,3.354) (27,3.427) (28,3.44) (29,3.481) (30,3.558) (31,3.614) (32,3.673) (33,3.743) (34,3.762) (35,3.794) (36,3.821) (37,3.884) (38,3.957) (39,3.983) (40,4.055) (40,5.327) (39,5.299) (38,5.207) (37,5.139) (36,5.119) (35,5.07) (34,5.039) (33,4.969) (32,4.916) (31,4.825) (30,4.769) (29,4.729) (28,4.627) (27,4.579) (26,4.522) (25,4.456) (24,4.424) (23,4.391) (22,4.337) (21,4.26) (20,4.209) (19,4.115) (18,4.084) (17,4.017) (16,3.911) (15,3.842) (14,3.796) (13,3.707) (12,3.307) (11,3.022) (10,2.746) (9,2.549) (8,2.353) (7,2.083) (6,1.824) (5,1.672) (4,1.374) (3,1.095) (2,0.8479) (1,0.5871)} --cycle;
+\addplot[forget plot, black!55, thin] coordinates {(1,1) (40,1)};
+\addplot[cConteo, thick, dashed] coordinates {(1,0.4286) (2,0.7143) (3,1) (4,1.286) (5,1.571) (6,1.857) (7,2.143) (8,2.429) (9,2.714) (10,3) (11,3.286) (12,3.571) (13,3.857) (14,4.143) (15,4.429) (16,4.714) (17,5) (18,5.286) (19,5.571) (20,5.857) (21,6.143) (22,6.429) (23,6.714) (24,7) (25,7.286) (26,7.571) (27,7.857) (28,8.143) (29,8.429) (30,8.714) (31,9) (32,9.286) (33,9.571) (34,9.857) (35,10.14) (36,10.43) (37,10.71) (38,11) (39,11.29) (40,11.57)};
+\addlegendentry{Conteo bruto}
+\addplot[cCert, thick, densely dotted] coordinates {(1,0.1375) (2,0.1767) (3,0.2105) (4,0.2699) (5,0.316) (6,0.3596) (7,0.4074) (8,0.458) (9,0.4871) (10,0.5349) (11,0.5786) (12,0.6206) (13,0.6608) (14,0.6715) (15,0.6845) (16,0.7029) (17,0.7256) (18,0.7407) (19,0.7548) (20,0.781) (21,0.7997) (22,0.823) (23,0.8407) (24,0.8645) (25,0.8785) (26,0.8906) (27,0.9166) (28,0.933) (29,0.9418) (30,0.9852) (31,1.017) (32,1.044) (33,1.068) (34,1.085) (35,1.091) (36,1.1) (37,1.126) (38,1.146) (39,1.165) (40,1.177)};
+\addlegendentry{+ certificación}
+\addplot[cProp, thick] coordinates {(1,0.5109) (2,0.7195) (3,0.9577) (4,1.237) (5,1.406) (6,1.616) (7,1.87) (8,2.018) (9,2.309) (10,2.48) (11,2.716) (12,2.899) (13,3.149) (14,3.2) (15,3.251) (16,3.311) (17,3.369) (18,3.418) (19,3.471) (20,3.489) (21,3.57) (22,3.628) (23,3.684) (24,3.733) (25,3.79) (26,3.806) (27,3.881) (28,3.958) (29,3.984) (30,4.045) (31,4.103) (32,4.173) (33,4.245) (34,4.293) (35,4.391) (36,4.447) (37,4.469) (38,4.534) (39,4.598) (40,4.624)};
+\addlegendentry{Propuesta}
+\addplot[cDec, thick, dashdotted] coordinates {(1,0.3031) (2,0.3267) (3,0.3559) (4,0.397) (5,0.4295) (6,0.4452) (7,0.4646) (8,0.4889) (9,0.5304) (10,0.551) (11,0.5715) (12,0.6031) (13,0.6155) (14,0.6282) (15,0.631) (16,0.633) (17,0.641) (18,0.6438) (19,0.6468) (20,0.651) (21,0.6558) (22,0.6705) (23,0.6794) (24,0.6826) (25,0.684) (26,0.688) (27,0.6939) (28,0.6975) (29,0.7014) (30,0.7034) (31,0.7105) (32,0.7173) (33,0.7218) (34,0.7306) (35,0.738) (36,0.7401) (37,0.7447) (38,0.7477) (39,0.7528) (40,0.7589)};
+\addlegendentry{+ decaimiento}
+\addplot[cNeg, thick, densely dashed] coordinates {(1,0.4856) (2,0.6199) (3,0.7502) (4,0.936) (5,1.166) (6,1.282) (7,1.35) (8,1.51) (9,1.633) (10,1.788) (11,1.985) (12,2.068) (13,2.155) (14,2.225) (15,2.258) (16,2.283) (17,2.301) (18,2.334) (19,2.412) (20,2.435) (21,2.491) (22,2.546) (23,2.546) (24,2.575) (25,2.6) (26,2.629) (27,2.703) (28,2.724) (29,2.734) (30,2.802) (31,2.847) (32,2.898) (33,2.974) (34,3.016) (35,3.084) (36,3.084) (37,3.118) (38,3.147) (39,3.195) (40,3.246)};
+\addlegendentry{+ retroal. neg.}
+\node[font=\scriptsize, anchor=south, black!70] at (axis cs:21,1) {empate};
+\node[font=\scriptsize, anchor=north west, align=left, black!60]
+  at (rel axis cs:0.02,0.98) {datos sintéticos: simulación,\\30 semillas, mediana};
+\end{axis}
+\end{tikzpicture}
+  \caption{E3: puntuación de $S_{\mathrm{mal}}$ relativa a $S_{\mathrm{bien}}$ según el
+  número de usuarios de $S_{\mathrm{mal}}$ (mediana de 30 semillas; banda: p25--p75 de la
+  Ec.~\eqref{eq:ontorank} sin mitigaciones). Por encima de 1, el fragmento erróneo gana.
+  Datos sintéticos.}
+  \label{fig:e3}
+\end{figure}
+
+La Tabla~\ref{tab:e3} y la Fig.~\ref{fig:e3} muestran cuatro resultados:
+\begin{enumerate}
+  \item \textbf{La propagación por sí sola no protege.} Sin mitigaciones, la
+        Ec.~\eqref{eq:ontorank} cruza con $n^*\approx4$, igual que el conteo bruto de
+        usos. Que el autor de $S_{\mathrm{bien}}$ sea un líder no compensa unos pocos
+        usuarios más.
+  \item \textbf{La retroalimentación negativa, por sí sola, es débil.} Con un 30\,\% de
+        votos negativos solo retrasa el cruce hasta $n^*\approx5$.
+  \item \textbf{El prior de certificación protege, pero depende del peso que se le dé.}
+        Lleva $n^*$ a 31, pero con $\beta=0.8$ cae a 14 y con $\beta=0.2$ no hay cruce
+        (Tabla~\ref{tab:sens}).
+  \item \textbf{El decaimiento temporal protege en este escenario porque el error es
+        antiguo por construcción}, y un simple conteo ponderado por recencia logra un
+        efecto parecido ($n^*=31$). Buena parte de la protección viene de atributos de
+        nodo (certificación, antigüedad) y no de la propagación por el grafo, lo cual es
+        coherente con que la documentación solo describa atributos. Con las tres
+        mitigaciones juntas no hay cruce en ninguna semilla ni en ninguna configuración
+        de la Tabla~\ref{tab:sens}.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{E3, sensibilidad: $n^*$ (mediana, p25--p75) al cambiar un parámetro cada vez.}
+\label{tab:sens}
+\renewcommand{\arraystretch}{1.1}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Configuración & Ec.~\eqref{eq:ontorank} & + certificación & + tres mitigaciones \\
+\midrule
+base & 4 (3--4) & 31 (28--35) & $>40$ \\
+$d = 0.75$ & 4 (3--4) & 39 (34--$>40$) & $>40$ \\
+$d = 0.95$ & 4 (3--5) & 25 (20--29) & $>40$ \\
+$\beta = 0.2$ & 4 (3--4) & $>40$ & $>40$ \\
+$\beta = 0.8$ & 4 (3--5) & 14 (13--16) & $>40$ \\
+$c = 2$ & 4 (3--4) & 29 (24--31) & $>40$ \\
+$c = 10$ & 4 (3--4) & 34 (32--39) & $>40$ \\
+vida media $= 30$ d & 4 (3--4) & 31 (28--35) & $>40$ \\
+vida media $= 120$ d & 4 (3--4) & 31 (28--35) & $>40$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limitaciones de la simulación}
+
+El grafo, los tamaños y los parámetros son arbitrarios. El escenario de E3 favorece al
+decaimiento porque el error es antiguo; si el error fuera reciente, esa mitigación no
+ayudaría. La retroalimentación negativa se modela de la forma más simple: los usos
+marcados no transmiten autoridad. No se modelan la cola de revisión ni las
+desactivaciones manuales. Los resultados muestran mecanismos y órdenes de magnitud
+\emph{dentro de este modelo}; no dicen nada sobre el comportamiento real de Genie.
+
+% ==========================================================================
+\section{Discusión crítica}
+\label{sec:discusion}
+% ==========================================================================
+
+\textbf{Qué es nuevo.} Ninguna pieza es nueva por separado: los grafos de conocimiento
+empresariales se popularizaron con el \emph{Google Knowledge Graph} en
+2012~\cite{hogan2021}, PageRank es de 1998~\cite{brin1998}, su personalización por temas
+de 2002~\cite{haveliwala2002} y RAG de 2020~\cite{lewis2020}. La aportación está en la
+integración: un grafo que se alimenta de la telemetría de uso de una plataforma de datos,
+curado por personas mediante una cola de revisión (cf.\ DILIGENT), filtrado por los
+permisos que ya existen en el catálogo y servido a varios agentes, incluidos externos
+vía MCP.
+
+\textbf{Popularidad no es verdad.} Si la autoridad depende del uso, una consulta
+incorrecta copiada de buena fe puede ganar autoridad. Esto no es el \emph{spam}
+deliberado que temían Brin y Page, sino una cascada de error. Las mitigaciones
+anunciadas o documentadas son la certificación, la desactivación de activos obsoletos,
+la restricción de acceso a recursos experimentales~\cite{doc_ontology} y la
+retroalimentación negativa\sv{}~\cite[min.~31:04]{video}. Ninguna está cuantificada. La
+simulación sugiere que la certificación y el decaimiento son las que más pesan y que la
+retroalimentación negativa sola no basta. Pero que la certificación proteja depende de
+cuánto peso le dé el sistema, y eso no es público.
+
+\textbf{Evidencia limitada.} Todas las cifras de los casos (9\,\%, 7 millones de
+dólares, 72\,\%, 0.64 y 0.31) provienen de una demostración del fabricante sobre datos
+propios. Afirmaciones como ``un CEO 10 veces mejor''~\cite[min.~1:26]{video} son
+testimoniales. Incluso el análisis de la encuesta merece cautela: que la correlación
+baje de 0.64 a 0.31 al controlar por compromiso no prueba que el equilibrio vida--trabajo
+no sea causa. Si el compromiso es un mediador (equilibrio $\to$ compromiso $\to$
+acción), controlarlo oculta un efecto real. Un agente consultado en vivo durante una
+reunión ejecutiva~\cite[min.~15:08]{video} puede cerrar en falso una pregunta causal.
+
+\textbf{Autonomía y riesgo.} Un agente que trabaja en segundo plano, redacta correos y
+actúa en herramientas externas acumula capacidad de acción. Genie Code delega la
+aprobación de acciones en otro modelo~\cite{doc_code}, y la documentación advierte que
+los modelos ``pueden cometer errores, malinterpretar intenciones, tener alucinaciones''
+\cite{doc_trust}. Del Genie autónomo, en vista previa, no hay documentación de permisos.
+
+\textbf{Dependencia de plataforma y coste.} La ontología rinde más cuanto más trabajo
+ocurre dentro de Databricks. La curación de fragmentos es gratuita por ahora, pero
+Databricks ``puede actualizar los precios de esta función en cualquier
+momento''~\cite{doc_ontology}. Genie Code se
+factura por uso desde el 8 de julio de 2026, con una asignación mensual gratuita por
+usuario~\cite{doc_code}; la sesión menciona 10 dólares mensuales\sv{}
+\cite[min.~38:28]{video}.
+
+\todo{Añadir opinión propia: aplicabilidad en el contexto peruano o universitario, p.~ej.
+una capa semántica para los datos académicos de la UNI y qué mitigaciones exigiría.}
+
+% ==========================================================================
+\section{Conclusiones}
+% ==========================================================================
+
+\begin{enumerate}
+  \item La sesión sostiene que el límite de la IA en la empresa es el \emph{contexto} y
+        no la capacidad del modelo. Los resultados de Lewis et~al.\ son coherentes con
+        esa tesis en preguntas de dominio abierto, pero no hay evidencia independiente
+        para el contexto empresarial.
+  \item Genie Ontology es una capa semántica ligera con una base de fragmentos
+        aprendidos, no una ontología formal. Combina ingeniería y aprendizaje de
+        ontologías con un proceso de revisión similar a DILIGENT.
+  \item La analogía con PageRank es plausible, pero la documentación solo describe
+        atributos de nodo. La única pieza recursiva descrita, la autoridad del autor por
+        dominio, se parece más a HITS o al PageRank sensible al tema. Sin el algoritmo
+        publicado no se puede afirmar más.
+  \item Genie aplica el principio de RAG en sentido amplio, como agente con herramientas
+        cuya vía principal para datos estructurados es texto a SQL, y separa un índice de
+        metadatos (la ontología) de uno de contenido (Genie Search).
+  \item En la simulación de una formulación razonable, la propagación por el grafo no
+        protege contra una consulta errónea popular. La protección viene de la
+        certificación y de la actualidad, y su eficacia depende de parámetros que no son
+        públicos. Calcular el ranking globalmente y filtrar después filtra información
+        del subgrafo oculto.
+  \item Las garantías de gobernanza se apoyan en Unity Catalog, con excepciones
+        documentadas (fuentes externas visibles para toda la cuenta, sin CMK para
+        fragmentos) y sin documentación del agente autónomo.
+\end{enumerate}
+
+Como trabajo futuro se propone evaluar el sistema real con métricas públicas: precisión
+frente a un banco de preguntas de negocio, proporción de fragmentos aprendidos que se
+certifican o descartan y sensibilidad del ranking a consultas erróneas muy usadas.
+
+% ==========================================================================
+\begin{thebibliography}{99}
+
+\bibitem{video}
+Databricks, \emph{\todo{título exacto del video}} (\emph{Data and AI Live}, con A.~\todo{apellido}
+y G.~Brockman) [Video]. YouTube, 2026, 58:02~min. [En línea]. Disponible:
+\todo{URL}
+
+\bibitem{hogan2021}
+A.~Hogan, E.~Blomqvist, M.~Cochez, C.~d'Amato, G.~de~Melo, C.~Gutierrez et~al.,
+``Knowledge graphs,'' \emph{ACM Computing Surveys}, vol.~54, no.~4, art.~71, 2021,
+doi: \href{https://doi.org/10.1145/3447772}{10.1145/3447772}.
+
+\bibitem{brin1998}
+S.~Brin y L.~Page, ``The anatomy of a large-scale hypertextual Web search engine,''
+\emph{Computer Networks and ISDN Systems}, vol.~30, no.~1--7, pp.~107--117, 1998,
+doi: \href{https://doi.org/10.1016/S0169-7552(98)00110-X}{10.1016/S0169-7552(98)00110-X}.
+
+\bibitem{haveliwala2002}
+T.~H.~Haveliwala, ``Topic-sensitive PageRank,'' en \emph{Proc. 11th Int. World Wide Web
+Conf. (WWW 2002)}, Honolulu, HI, EE.~UU., 2002, pp.~517--526,
+doi: \href{https://doi.org/10.1145/511446.511513}{10.1145/511446.511513}. [En línea].
+Disponible: \url{https://archives.iw3c2.org/www2002/CDROM/refereed/127}
+
+\bibitem{lewis2020}
+P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~Küttler,
+M.~Lewis, W.~Yih, T.~Rocktäschel, S.~Riedel y D.~Kiela, ``Retrieval-augmented
+generation for knowledge-intensive NLP tasks,'' en \emph{Advances in Neural Information
+Processing Systems 33 (NeurIPS 2020)}, 2020. [En línea]. Disponible:
+\url{https://arxiv.org/abs/2005.11401}
+
+\bibitem{pan2024}
+S.~Pan, L.~Luo, Y.~Wang, C.~Chen, J.~Wang y X.~Wu, ``Unifying large language models and
+knowledge graphs: A roadmap,'' \emph{IEEE Trans. Knowl. Data Eng.}, vol.~36, no.~7,
+pp.~3580--3599, jul. 2024, doi:
+\href{https://doi.org/10.1109/TKDE.2024.3352100}{10.1109/TKDE.2024.3352100}. [En línea].
+Disponible: \url{https://arxiv.org/abs/2306.08302}
+
+\bibitem{doc_ontology}
+Databricks, ``Ontología Genie,'' \emph{Databricks on AWS Documentation}, act. 2 dic.
+2026. [En línea]. Disponible: \url{https://docs.databricks.com/aws/en/genie/genie-ontology}
+[Accedido: 6 dic. 2026].
+
+\bibitem{doc_one}
+Databricks, ``Genie One,'' \emph{Databricks on AWS Documentation}, act. 2 dic. 2026.
+[En línea]. Disponible: \url{https://docs.databricks.com/aws/en/genie-one/}
+[Accedido: 6 dic. 2026].
+
+\bibitem{doc_code}
+Databricks, ``Genie Code,'' \emph{Databricks on AWS Documentation}, act. 2 dic. 2026.
+[En línea]. Disponible: \url{https://docs.databricks.com/aws/en/genie-code/}
+[Accedido: 6 dic. 2026].
+
+\bibitem{doc_uc}
+Databricks, ``¿Qué es Unity Catalog?,'' \emph{Databricks on AWS Documentation}, act. 11
+sep. 2026. [En línea]. Disponible:
+\url{https://docs.databricks.com/aws/en/data-governance/unity-catalog} [Accedido: 6 dic.
+2026].
+
+\bibitem{doc_metrics}
+Databricks, ``Vistas de métricas de Unity Catalog,'' \emph{Databricks on AWS
+Documentation}, act. 24 nov. 2026. [En línea]. Disponible:
+\url{https://docs.databricks.com/aws/en/uc-semantics/metric-views} [Accedido: 6 dic.
+2026].
+
+\bibitem{doc_trust}
+Databricks, ``Confianza y seguridad en las funciones de asistencia de IA de
+Databricks,'' \emph{Databricks on AWS Documentation}, act. 25 nov. 2026. [En línea].
+Disponible: \url{https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust}
+[Accedido: 6 dic. 2026].
+
+\bibitem{doc_cmk}
+Databricks, ``Claves gestionadas por el cliente para el cifrado,'' \emph{Databricks on
+AWS Documentation}, act. 13 nov. 2026. [En línea]. Disponible:
+\url{https://docs.databricks.com/aws/en/security/keys/customer-managed-keys} [Accedido: 6
+dic. 2026].
+
+\end{thebibliography}
+
+\end{document}
