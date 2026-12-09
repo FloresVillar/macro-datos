@@ -378,6 +378,12 @@ En la simulación, al cambiar solo la parte oculta de Finanzas, el ranking del i
 
 **Reemplazo propuesto para el resumen:** "También se observa que, si el ranking se calcula con todos los datos y después solo se ocultan los que el usuario no puede ver, el orden de lo que sí ve permite adivinar algo de lo oculto."
 
+**Repregunta.** "¿'Que el usuario no puede ver' o 'no debería ver'?"
+
+Lo correcto es "no tiene permiso de ver". "No puede ver" suena circular, como si se ocultara lo que ya no ve. "No debería ver" suena a recomendación. Lo que hay es una regla de acceso: no tiene permiso.
+
+Frase propuesta: "…y después solo se ocultan los que el usuario no tiene permiso de ver, el orden de lo que sí ve permite adivinar algo de lo oculto."
+
 **Cambios en el `.tex`:** final del resumen reemplazado (dudas 8 a 10).
 
 ---
