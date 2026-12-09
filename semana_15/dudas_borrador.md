@@ -249,6 +249,6 @@ No tiene clases, axiomas ni deducción lógica. Cuando dos fragmentos se contrad
 
 Todo eso está organizado como un mapa de quién usa qué. No es un sistema de reglas lógicas con el que la máquina pueda deducir cosas nuevas.
 
-**Cambios en el `.tex`:** ninguno.
+**Cambios en el `.tex`:** en el resumen, la frase se reemplazó por la versión en términos simples (commit `5545892`).
 
 ---
