@@ -331,3 +331,19 @@ Sí, pero con un matiz. No basta con que parezca confiable. Lo que importa es qu
 **Cambios en el `.tex`:** en el resumen, "a lo certificado" pasó a "a los datos avalados por la empresa".
 
 ---
+
+## 8. Por qué 40 de 45
+
+**Pregunta.** "¿Por qué 40 o 45? ¿Por qué esa cifra?"
+
+**Respuesta.** La empresa de la simulación es inventada. Tiene 3 departamentos de 15 personas, así que son 45 en total.
+
+En el experimento, la definición errónea gana usuarios de uno en uno. Se probó hasta 40. No se podía llegar a 45 porque los dos autores no cuentan, y quedan 43 posibles. Se eligió 40 como un número redondo cercano a "casi toda la empresa".
+
+Las cifras son una decisión de diseño, no un dato real. Lo que importa es la idea: la errónea no gana ni aunque la use casi toda la empresa.
+
+**Reemplazo propuesto para el resumen:** "…la definición errónea no supera a la certificada ni aunque la use casi toda la empresa."
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
