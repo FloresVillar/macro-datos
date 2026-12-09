@@ -296,6 +296,6 @@ Todo eso está organizado como un mapa de quién usa qué. No es un sistema de r
 
 **Reemplazo propuesto para el resumen**, sin jerga: "Dando ventaja de partida a lo certificado, restando peso a los usos antiguos y descontando los usos con retroalimentación negativa, la definición errónea no supera a la certificada ni con 40 de las 45 personas."
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** la frase del resumen se reemplazó por la propuesta (commit siguiente a `69d5f70`).
 
 ---
