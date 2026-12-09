@@ -324,6 +324,10 @@ Genie aprende fragmentos solo, pero no sabe si son correctos. El sello lo pone u
 
 En la simulación del paper, algunos fragmentos llevan esa marca. Son pocos, tres por departamento, y los escriben jefes o líderes.
 
+**Repregunta.** "Entonces, 'data confiable'."
+
+Sí, pero con un matiz. No basta con que parezca confiable. Lo que importa es que alguien de la empresa lo avaló. Mejor decir "datos avalados por la empresa" o "datos confiables, avalados por la empresa". En español, "datos" en lugar de "data".
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
