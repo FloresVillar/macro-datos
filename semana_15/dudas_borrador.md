@@ -387,3 +387,21 @@ Frase propuesta: "…y después solo se ocultan los que el usuario no tiene perm
 **Cambios en el `.tex`:** final del resumen reemplazado (dudas 8 a 10) y luego "no puede ver" pasó a "no tiene permiso de ver".
 
 ---
+
+## 11. Imágenes de los papers para el PPT
+
+**Pregunta.** "¿Qué imágenes de sus respectivos papers tendría que usar para explicar en el PPT los grafos de conocimiento, PageRank, su variante personalizada por temas, RAG y la integración de LLM con grafos?"
+
+**Respuesta.** Una imagen por trabajo, con una frase debajo.
+
+- Grafos de conocimiento (Hogan). `papers/knowledge_graphs_files/fig1_del_grafo.png`. Eventos y lugares unidos por relaciones con nombre. Frase: "Los nodos son entidades y las aristas, relaciones entre ellas."
+- PageRank (Brin y Page). El paper no tiene una figura del algoritmo; su Fig. 1 es la arquitectura de Google. Conviene la fórmula ya puesta más `papers/knowledge_graphs_files/fig25_pagerank.png` (Hogan), que muestra una iteración. Frase: "Cada página reparte su puntuación entre los enlaces que emite."
+- PageRank por temas (Haveliwala). `papers/topic_sensitive_case_files/fig01.png`. La precisión media sube de 0.276 a 0.512. Junto a 0.7 R_deportes + 0.3 R_salud. Frase: "Se calcula un ranking por tema y se mezclan según la consulta."
+- RAG (Lewis). `figuras/rag_arquitectura_sin_pie.png`, la versión redibujada del paper, o la original `papers/RAG_for_NLP_tasks_files/fig1_arquitectura_rag.png`. Frase: "El modelo busca pasajes en un índice externo y responde con ellos."
+- LLM y grafos (Pan). `papers/Uniifyng_lllm_pan_files/fig06.png`. Los tres marcos (a), (b) y (c). Frase: "El grafo ayuda al LLM, el LLM ayuda al grafo o ambos se refuerzan."
+
+Cada imagen lleva su cita en la diapositiva, por ejemplo "Fuente: Hogan et al., 2021".
+
+**Cambios en el `.tex`:** ninguno.
+
+---
