@@ -28,7 +28,7 @@ Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma 
 
 **Repregunta (sobre $d$).** "No detallas mucho el trabajo de $d$: es un amortiguador, pero ¿por qué?, ¿qué hace, qué evita o qué favorece?" Respondida en 1.4.
 
-**Repregunta (sobre la Parte 2).** "En la parte de OntoRank, ¿OntoRank entonces también es una fórmula?" Respondida en 2.4, solo con las fuentes. La Parte 3 es la interpretación de nuestro paper.
+**Repregunta (sobre la Parte 2).** "En la parte de OntoRank, ¿OntoRank entonces también es una fórmula?" Respondida en la Parte 2. La Parte 3 es la interpretación de nuestro paper.
 
 **Respuesta.**
 
@@ -182,69 +182,37 @@ El salto no tiene por qué ser a una página cualquiera. Si el surfista siempre 
 - **Iteración de potencias** (la tabla de 1.3). El error se multiplica por $d$ en cada vuelta. Con $d = 0.85$, bajar el error a una millonésima ($10^{-6}$) cuesta unas 85 iteraciones, y no depende del tamaño de la Web. Por eso escala a miles de millones de páginas: cada iteración es solo recorrer los enlaces una vez.
 - **Sistema lineal.** Para grafos pequeños se puede resolver $(I - dM^{\top})R = (1-d)\,\mathbf{1}$ directamente. Es lo que hace la simulación del paper.
 
-### Parte 2. OntoRank según las fuentes: documentación, video y papers
+### Parte 2. OntoRank según las fuentes
 
-Esta parte usa solo lo que dicen Databricks y los papers. Lo que propone nuestro paper (la Ec. 3 y la simulación) va aparte, en la Parte 3.
+**Qué es.** OntoRank es el algoritmo de Databricks que le da a cada fragmento de la ontología una puntuación de autoridad. Genie usa esa puntuación para elegir qué fragmentos usar al responder y para decidir cuál prevalece cuando dos se contradicen.
 
-#### 2.1 Qué dice la documentación de Databricks
+**De qué depende la puntuación.** Depende de estas señales:
 
-La fuente es la página "Ontología Genie" de la documentación (docs.databricks.com/aws/en/genie/genie-ontology, actualizada el 2 de diciembre de 2026), guardada en `info_genie_onto_pagina/genie.pdf`. Dice:
+- el autor;
+- la popularidad y la frecuencia de uso;
+- la actualidad;
+- el origen;
+- si el fragmento está certificado.
 
-- **La puntuación (pág. 2):** "Cada fragmento recibe una puntuación de autoridad según su origen, frecuencia de uso y actualidad. Al formular una pregunta, Genie clasifica los fragmentos más relevantes, resuelve los conflictos y responde utilizando únicamente las fuentes a las que tienes acceso."
-- **Los permisos (pág. 2):** "los usuarios solo ven los fragmentos derivados de los recursos a los que tienen acceso".
-- **Lo modelado frente a lo aprendido (pág. 3):** "Genie considera que el conocimiento modelado tiene mayor autoridad que el conocimiento aprendido, por lo que prevalece cuando ambos entran en conflicto."
-- **Los conflictos (pág. 4):** "Genie resuelve los conflictos evaluando la autoridad de cada fuente, basándose en indicadores como la certificación, la popularidad y el autor. El conocimiento modelado, los recursos certificados y los agentes de Genie seleccionados suelen tener prioridad sobre el conocimiento aprendido sobre el mismo tema. Si Genie no puede resolver un conflicto, podría solicitarle una aclaración."
-- **Lo que ve el usuario de cada fragmento (pág. 2):** "su descripción, recurso de origen, autor, dominios y procedencia".
+Lo certificado y lo definido por la empresa suele prevalecer sobre lo aprendido automáticamente. Si Genie no puede decidir, pide una aclaración.
 
-Lo que **no** aparece en la documentación: la palabra "OntoRank", la comparación con PageRank y cualquier fórmula.
+**Autoridad del autor.** Se aprende por dominio: si los fragmentos de una persona se vuelven populares en un tema, esa persona gana autoridad en ese tema.
 
-#### 2.2 Qué dice el video
+**En qué se parece a PageRank y en qué no.**
 
-- **Min. 18:38–18:56.** La ontología es "un grafo de metadatos" que se construye automáticamente sobre todos los datos del *lakehouse* y las conexiones a otros sistemas (Salesforce, Workday). "Es parecido a cómo Google construyó PageRank en su momento."
-- **Min. 19:00–19:50.** "Es parecido, pero un poco diferente. Por eso lo llamamos OntoRank en Databricks." Dentro de la empresa cambian **dos cosas**:
-  - hay un **organigrama**: se sabe quién es quién, dónde está y de qué es responsable;
-  - hay **control de acceso**: "no todos pueden acceder a todo".
+- **Se parece:** como PageRank, mide la importancia a partir de cómo circula y se usa la información. Lo que usan personas importantes vale más.
+- **Se diferencia:** usa dos cosas que la Web no tiene:
+  - el **organigrama**: se sabe quién es quién y de qué es responsable;
+  - los **permisos**: cada usuario solo ve los fragmentos a los que tiene acceso.
 
-  Con ambas cosas, el sistema "construye y amplía continuamente esta ontología personalizada".
-- **Min. 22:36–22:51.** Como todo acceso pasa por Unity Catalog, el sistema "lo ve todo". Por eso "sabe qué es popular […] cuál es el panel de finanzas que usa nuestro CFO" y "puede determinar qué datos son autoritativos y cuáles no".
-- **Min. 28:37–29:12.** Los fragmentos son hechos del negocio que Genie aprende mientras la gente trabaja:
-  - que alguien una la tabla A con la tabla B ya es información útil;
-  - si además lo comenta, mejor;
-  - si lo comparte, "puede ser relevante para más gente";
-  - y "si se vuelve muy popular, quizá hayamos aprendido algo no solo sobre ese fragmento, sino también sobre el autor: sobre la autoridad de ese autor en ese dominio en particular".
-- **Min. 30:08–30:40.** En la interfaz se ve el fragmento, su origen y "su puntuación de autoridad, y ese es el algoritmo OntoRank" (*"its authority score and that is the OntoRank algorithm"*). La puntuación es "función de cosas como el autor, la popularidad, en general el uso, y la actualidad del fragmento". El ejemplo tiene una puntuación alta porque lo escribió el líder técnico de Genie: "OntoRank entiende su autoridad en este tema".
-- **Min. 30:49–31:13.** La **cola de revisión** propone a los administradores certificar los fragmentos "muy usados y con muy buena retroalimentación". También detecta lagunas, como "focos de retroalimentación negativa".
-- **Min. 31:28.** Cuando un administrador certifica algo, "Genie sabe que viene de una fuente autoritativa, curada por un experto del dominio".
+**¿Es una fórmula?** No se sabe. Databricks no ha publicado cómo combina esas señales: puede ser una fórmula tipo PageRank, una suma ponderada o un modelo aprendido. "Parecido a PageRank" es una analogía, no una descripción técnica.
 
-#### 2.3 Qué aportan los papers
+**Relación con los papers.** Ningún paper describe OntoRank; aportan el marco para entenderlo:
 
-Ningún paper describe OntoRank: Databricks no ha publicado nada sobre él. Los papers dan el marco para entender la comparación que hace el video.
-
-- **Brin y Page (1998).** Es el PageRank al que alude el video (Parte 1). Proponen además **personalizar** el salto hacia una página o un grupo de páginas, lo que "puede hacer casi imposible engañar deliberadamente al sistema". Encaja con la "ontología personalizada" del video y con que cada usuario solo vea lo suyo.
-- **Haveliwala (2002).** La importancia depende del **tema**, y por eso calcula un PageRank distinto por cada uno de 16 temas. Encaja con la "autoridad de ese autor **en ese dominio en particular**" (min. 29:03): la autoridad no es global, va por dominio. En Databricks los dominios son "colecciones lógicas de activos basadas en etiquetas" (min. 26:33).
-- **Hogan et al. (2021).** PageRank es una de las medidas habituales de **centralidad** en un grafo de conocimiento, junto con el grado, la intermediación, la cercanía, el autovector, HITS y Katz. Su ejemplo es un turista que sigue rutas al azar entre lugares. Puntuar los nodos de un grafo de conocimiento por su centralidad es, por tanto, una práctica establecida, y OntoRank sería una medida de ese tipo sobre el grafo de la empresa.
-- **Lewis et al. (2020), RAG, y Pan et al. (2024), LLM + grafos de conocimiento.** Un LLM responde mejor si antes se recuperan los documentos o hechos adecuados y se le pasan como contexto. Eso es lo que describe la documentación: "Genie clasifica los fragmentos más relevantes […] y responde". La puntuación de autoridad decide qué fragmentos entran en ese contexto.
-
-#### 2.4 Entonces, ¿OntoRank es una fórmula?
-
-**Según las fuentes, no se sabe: ninguna muestra una fórmula.** Lo que sí dicen:
-
-1. **Es un algoritmo que produce una puntuación de autoridad por fragmento.** El video lo llama "el algoritmo OntoRank", y la documentación habla de una "puntuación de autoridad".
-2. **Se conocen sus ingredientes, no la receta.**
-   - Documentación: origen, frecuencia de uso, actualidad y, para los conflictos, certificación, popularidad y autor.
-   - Video: autor, popularidad, uso, actualidad, organigrama y permisos.
-
-   Cuando el video dice que la puntuación es "función de" esas cosas, lo dice en sentido coloquial: enumera de qué depende, no cómo se combina.
-3. **No es una regla rígida.** La documentación dice que lo certificado "suele" tener prioridad, y que si Genie no puede decidir "podría" pedir una aclaración. Eso sugiere una puntuación que pondera varias señales, y no un "lo certificado siempre gana". Es una inferencia nuestra, no algo que digan.
-4. **"Parecido a PageRank" es una analogía del ponente, no una descripción técnica.** Hay dos pistas de que algo se propaga por el grafo como en PageRank:
-   - la autoridad del autor se aprende de la popularidad de sus fragmentos (min. 29:03);
-   - importa quién usa algo, como el panel del CFO (min. 22:43).
-
-   Pero nunca dicen que la puntuación se propague por el grafo, ni mencionan un factor de amortiguación, una iteración o un salto aleatorio.
-
-**En una frase:** OntoRank es un algoritmo propietario y no publicado de Databricks. Sabemos qué señales combina y para qué se usa (ordenar fragmentos y resolver conflictos respetando permisos), pero no si es una fórmula tipo PageRank, una suma ponderada o un modelo aprendido.
-
-Por eso nuestro paper, para poder analizarlo, propone una fórmula propia (la Ec. 3). Esa fórmula es nuestra, no de Databricks; está en la Parte 3.
+- **Brin y Page:** PageRank y su versión personalizada.
+- **Haveliwala:** la importancia depende del tema, igual que en OntoRank la autoridad va por dominio.
+- **Hogan et al.:** PageRank es una medida habitual de centralidad en grafos de conocimiento. OntoRank sería una medida de ese tipo sobre el grafo de la empresa.
+- **Lewis et al. y Pan et al.:** un LLM responde mejor con el contexto que se le recupera. OntoRank decide qué fragmentos entran en ese contexto.
 
 ### Parte 3. Cómo lo interpreta nuestro paper (Ec. 3): no es de Databricks
 
