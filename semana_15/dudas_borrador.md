@@ -184,7 +184,7 @@ El salto no tiene por qué ser a una página cualquiera. Si el surfista siempre 
 
 ### Parte 2. OntoRank según las fuentes
 
-**Qué es.** OntoRank es el algoritmo de Databricks que le da a cada fragmento (un hecho del negocio que Genie aprende solo, a partir de cómo se usan los datos: por ejemplo, una definición de métrica, una regla de negocio o qué tabla usar para un cálculo; es la unidad de conocimiento de la ontología) una puntuación de autoridad. Genie (el asistente de IA de Databricks, que responde en lenguaje natural preguntas sobre los datos de la empresa y ejecuta tareas) usa esa puntuación para elegir qué fragmentos usar al responder y para decidir cuál prevalece cuando dos se contradicen.
+**Qué es.** OntoRank es el algoritmo de Databricks (empresa de software cuya plataforma en la nube permite a las organizaciones guardar, procesar y analizar sus datos y construir aplicaciones de IA sobre ellos) que le da a cada fragmento (un hecho del negocio que Genie aprende solo, a partir de cómo se usan los datos: por ejemplo, una definición de métrica, una regla de negocio o qué tabla usar para un cálculo; es la unidad de conocimiento de la ontología) una puntuación de autoridad. Genie (el asistente de IA de Databricks, que responde en lenguaje natural preguntas sobre los datos de la empresa y ejecuta tareas) usa esa puntuación para elegir qué fragmentos usar al responder y para decidir cuál prevalece cuando dos se contradicen.
 
 **De qué depende la puntuación.** Depende de estas señales:
 
