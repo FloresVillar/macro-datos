@@ -18,7 +18,7 @@ Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma 
 
 **Pregunta.** "Necesito entender técnicamente y también en términos simples (ejemplos aterrizados) qué es PageRank, cómo funciona y, por consiguiente, OntoRank."
 
-**Repregunta (sobre el ejemplo de 1.3).** "¿Por qué 1−d se divide entre 4 en el ejemplo de PR? Si en la fórmula no aparece dividido entre nada." Respondida en 1.2.1.
+**Repregunta (sobre el ejemplo de 1.3).** "¿Por qué 1−d se divide entre 4 en el ejemplo de PR? Si en la fórmula no aparece dividido entre nada." Respondida en la **Convención** de 1.2: el ejemplo de 1.3 ahora usa la Ec. 1 estándar.
 
 **Respuesta.**
 
@@ -40,7 +40,7 @@ La definición es circular: una página es importante si la recomiendan páginas
 - En cada página hace clic en uno de sus enlaces, elegido al azar.
 - De vez en cuando (un 15 % de las veces) se aburre y salta a una página cualquiera del todo al azar.
 
-Si lo dejas navegar muchísimo tiempo y cuentas en qué fracción del tiempo estuvo en cada página, esa fracción **es** el PageRank. Una página donde el surfista "cae" a menudo es importante, porque muchos caminos llevan a ella.
+Si lo dejas navegar muchísimo tiempo y cuentas en qué fracción del tiempo estuvo en cada página, esa fracción mide el PageRank (con la Ec. 1, el PageRank es esa fracción multiplicada por el número de páginas). Una página donde el surfista "cae" a menudo es importante, porque muchos caminos llevan a ella.
 
 #### 1.2 La fórmula (Ec. 1 del borrador)
 
@@ -54,56 +54,9 @@ $$
 - $d$ es el **factor de amortiguación**, normalmente $0.85$. Es la probabilidad de seguir un enlace; $1-d = 0.15$ es la probabilidad de aburrirse y saltar al azar.
 - El término $(1-d)$ es el piso que recibe toda página por el salto aleatorio, aunque nadie la enlace.
 
-**Dos formas de escribir lo mismo.** En la forma original de Brin y Page las puntuaciones suman $N$, el número de páginas. Si el piso se divide entre $N$, es decir, $(1-d)/N$, las puntuaciones suman 1 y se leen como probabilidades: la fracción de tiempo del surfista. Las dos formas se diferencian solo por el factor $N$; ver 1.2.1. En forma matricial, con $M[s,t] = 1/C(s)$ si $s$ enlaza a $t$:
-
-$$
-R = d\,M^{\top}R + \tfrac{1-d}{N}\,\mathbf{1}
-$$
+**Convención.** Esta es la fórmula estándar de Brin y Page, y es la que usan el borrador y el ejemplo de 1.3. Con ella las puntuaciones de todas las páginas suman $N$, el número de páginas; el promedio es 1. Algunos autores, como Haveliwala, escriben $(1-d)/N$ para que sumen 1: el orden de las páginas no cambia. La primera versión del ejemplo de 1.3 usaba esa variante; ya se cambió a la Ec. 1.
 
 El borrador tiene una nota al pie sobre $d$ porque Brin y Page describen $d$ como la probabilidad de aburrirse y saltar, pero en su propia ecuación el salto tiene probabilidad $1-d$. El borrador sigue la ecuación.
-
-##### 1.2.1 ¿Por qué el ejemplo divide $(1-d)$ entre $N = 4$ si la Ec. 1 no lo hace?
-
-Es cierto: la Ec. 1, tal como la escriben Brin y Page y tal como está en el borrador, no divide entre nada. En el ejemplo de 1.3 usé la otra versión, la que divide el término del salto entre $N$. Las dos dan **el mismo ranking**; solo cambia la escala.
-
-**Con la Ec. 1 tal cual, las puntuaciones suman $N$.** Suma la Ec. 1 sobre todas las páginas y llama $S$ al total. Cada página $T$ reparte $PR(T)/C(T)$ a cada uno de sus $C(T)$ enlaces, así que entrega exactamente $PR(T)$ en total, siempre que tenga al menos un enlace saliente. Por eso el término con la suma vale $d\,S$:
-
-$$
-S = N(1-d) + d\,S \;\Rightarrow\; S\,(1-d) = N\,(1-d) \;\Rightarrow\; S = N.
-$$
-
-El promedio es 1: una página "normal" tiene $PR \approx 1$, una importante más de 1 y una marginal menos de 1.
-
-**Con $(1-d)/N$, suman 1.** La misma cuenta da $S = (1-d) + d\,S$, es decir, $S = 1$.
-
-**Por qué dividir entre $N$ tiene sentido: el surfista.** Cuando el surfista se aburre (probabilidad $1-d$), salta a una de las $N$ páginas, cada una con probabilidad $1/N$. Entonces cada página recibe $(1-d)\cdot\tfrac{1}{N}$ por el salto, y $PR(A)$ es la probabilidad de encontrar al surfista en $A$. La Ec. 1 sin dividir equivale a soltar $N$ surfistas a la vez, uno por página al inicio: $PR(A)$ es cuántos surfistas hay en promedio en $A$. Con 4 surfistas en la web del ejemplo, en Wikipedia hay en promedio 1.835 de ellos.
-
-**El ejemplo de 1.3 en las dos escalas:**
-
-| | Wikipedia | Municipalidad | Blog | Foro | Suma |
-|---|---:|---:|---:|---:|---:|
-| Ec. 1 tal cual (piso $1-d = 0.15$) | 1.8354 | 1.8009 | 0.2138 | 0.1500 | 4 |
-| Dividida entre $N$ (piso $0.15/4 = 0.0375$) | 0.4588 | 0.4502 | 0.0534 | 0.0375 | 1 |
-
-Cada número de la primera fila es exactamente 4 veces el de la segunda. El orden y las proporciones son idénticos: Wikipedia vale 8.6 veces el Blog en ambas filas.
-
-La iteración 1 hecha a mano con la Ec. 1, arrancando con todas las páginas en 1:
-
-- Foro $= 0.15$;
-- Blog $= 0.15 + 0.85\cdot\tfrac{1}{2} = 0.575$;
-- Wikipedia $= 0.15 + 0.85\,(\tfrac12 + \tfrac12 + 1) = 1.85$.
-
-Son las cifras de la tabla de 1.3 multiplicadas por 4.
-
-**Un detalle del propio paper.** Justo después de la fórmula, Brin y Page escriben que "los PageRank forman una distribución de probabilidad sobre las páginas web, de modo que la suma de los PageRank de todas las páginas será uno" (§2.1.1). Con la fórmula tal como la publicaron eso no se cumple: suman $N$. Es una inconsistencia del artículo de 1998.
-
-Haveliwala (2002) ya usa la versión normalizada. Su Ec. 5 es $\vec{Rank} = (1-\alpha)M\vec{Rank} + \alpha\vec{p}$ con $\vec{p} = [1/N]$, donde su $\alpha$ es nuestra $1-d$. Por eso el ejemplo usa la versión que suma 1, por tres razones:
-
-- es la que corresponde a la interpretación como probabilidad;
-- es la que usa Haveliwala;
-- es la de la Ec. 3 del borrador, cuyo salto $\mathbf{p}_u$ también suma 1.
-
-**En el borrador.** La Ec. 1 aparece tal como la publicaron Brin y Page. En las "Propiedades" de OntoRank se dice que la Ec. 3 recupera "la Ec. (1) dividida por $|V|$", y ese es justamente este factor $N$. Pero el borrador no dice en ningún sitio que la Ec. 1 suma $N$, así que un lector puede tropezar con lo mismo.
 
 #### 1.3 Ejemplo resuelto: una web de 4 páginas
 
@@ -122,55 +75,53 @@ Enlaces:
 - **Municipalidad:** enlaza solo a Wikipedia.
 - Nadie enlaza al Foro.
 
-Se arranca con las cuatro páginas en 0.25 y se aplica la regla una y otra vez, con $d = 0.85$ y piso $(1-d)/4 = 0.0375$. Esto se llama **iteración de potencias**. Se usa la versión que suma 1; en 1.2.1 se explica por qué el piso se divide entre 4 y se dan las cifras con la Ec. 1 tal cual.
+Se arranca con las cuatro páginas en 1 y se aplica la Ec. 1 una y otra vez, con $d = 0.85$, así que el piso es $1-d = 0.15$. Esto se llama **iteración de potencias**.
 
-|      Iteración |        Wikipedia |    Municipalidad |     Blog de Rosa |             Foro |
-| --------------: | ---------------: | ---------------: | ---------------: | ---------------: |
-|               0 |           0.2500 |           0.2500 |           0.2500 |           0.2500 |
-|               1 |           0.4625 |           0.3562 |           0.1437 |           0.0375 |
-|               2 |           0.4173 |           0.4917 |           0.0534 |           0.0375 |
-|               3 |           0.4941 |           0.4150 |           0.0534 |           0.0375 |
-|              10 |           0.4475 |           0.4615 |           0.0534 |           0.0375 |
-|              20 |           0.4566 |           0.4524 |           0.0534 |           0.0375 |
-| 60 (convergido) | **0.4588** | **0.4502** | **0.0534** | **0.0375** |
+| Iteración | Wikipedia | Municipalidad | Blog de Rosa | Foro | Suma |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 4 |
+| 1 | 1.8500 | 1.4250 | 0.5750 | 0.1500 | 4 |
+| 2 | 1.6694 | 1.9669 | 0.2138 | 0.1500 | 4 |
+| 3 | 1.9764 | 1.6598 | 0.2138 | 0.1500 | 4 |
+| 10 | 1.7901 | 1.8461 | 0.2138 | 0.1500 | 4 |
+| 20 | 1.8265 | 1.8098 | 0.2138 | 0.1500 | 4 |
+| Solución | **1.8354** | **1.8009** | **0.2138** | **0.1500** | 4 |
 
 Cálculo a mano de la iteración 1:
 
-- Foro $= 0.0375$. Nadie lo enlaza, así que solo recibe el piso.
-- Blog $= 0.0375 + 0.85 \cdot \tfrac{0.25}{2} = 0.1437$. Solo lo enlaza el Foro, que reparte su voto entre 2.
-- Wikipedia $= 0.0375 + 0.85\,(\tfrac{0.25}{2} + \tfrac{0.25}{2} + 0.25) = 0.4625$. Recibe medio voto del Blog, medio del Foro y el voto entero de la Municipalidad.
-- Municipalidad $= 0.0375 + 0.85\,(\tfrac{0.25}{2} + 0.25) = 0.3562$. Recibe medio voto del Blog y el voto entero de Wikipedia.
+- Foro $= 0.15$. Nadie lo enlaza, así que solo recibe el piso.
+- Blog $= 0.15 + 0.85 \cdot \tfrac{1}{2} = 0.575$. Solo lo enlaza el Foro, que reparte su voto entre 2.
+- Wikipedia $= 0.15 + 0.85\,(\tfrac{1}{2} + \tfrac{1}{2} + 1) = 1.85$. Recibe medio voto del Blog, medio del Foro y el voto entero de la Municipalidad.
+- Municipalidad $= 0.15 + 0.85\,(\tfrac{1}{2} + 1) = 1.425$. Recibe medio voto del Blog y el voto entero de Wikipedia.
 
 Qué se ve en el resultado:
 
-- **El Foro** no tiene quién lo recomiende y se queda en el piso, 0.0375.
-- **El Blog** tiene un único enlace, desde una página débil (el Foro), y apenas sube del piso: 0.0534.
-- **Wikipedia y la Municipalidad** se recomiendan entre sí y además reciben los votos de los otros dos. Se quedan con el 91 % de la importancia.
+- **El Foro** no tiene quién lo recomiende y se queda en el piso, 0.15.
+- **El Blog** tiene un único enlace, desde una página débil (el Foro), y apenas sube del piso: 0.214.
+- **Wikipedia y la Municipalidad** se recomiendan entre sí y además reciben los votos de los otros dos. Se quedan con el 91 % del total (3.64 de 4).
 - En las primeras iteraciones Wikipedia y Municipalidad **se turnan** el primer puesto. Como se pasan el voto la una a la otra, la importancia "rebota" entre ambas. El rebote se amortigua en un factor $d$ por iteración, y hacia la iteración 60 el reparto ya no cambia.
 
-**Comprobación con el surfista.** Al simular a un surfista durante 1 000 000 de clics (85 % sigue un enlace, 15 % salta al azar), la fracción de tiempo en cada página fue 0.459, 0.450, 0.053 y 0.037. Coincide con la tabla: las dos lecturas de PageRank, la fórmula y el surfista, son la misma cosa.
-
-En la forma de Brin y Page, que suma $N = 4$, las cifras serían 1.835, 1.801, 0.214 y 0.150: las mismas multiplicadas por 4.
+**Comprobación con el surfista.** Al simular a un surfista durante 1 000 000 de clics (85 % sigue un enlace, 15 % salta al azar), la fracción de tiempo en cada página fue 0.459, 0.450, 0.053 y 0.037. Multiplicadas por $N = 4$ dan 1.84, 1.80, 0.21 y 0.15: la tabla. Las dos lecturas de PageRank, la fórmula y el surfista, son la misma cosa.
 
 #### 1.4 Por qué hace falta el salto aleatorio
 
 Hay dos problemas sin él, y los dos aparecen en el ejemplo:
 
 1. **Trampas.** Wikipedia y la Municipalidad solo se enlazan entre sí. Sin salto ($d = 1$), un surfista que entra en ese par no sale nunca: el Foro y el Blog acabarían con 0, y la iteración rebotaría entre las dos para siempre sin converger. El salto garantiza que la solución exista, sea **única** y que la iteración converja.
-2. **Nodos colgantes.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las puntuaciones suman 0.78 en vez de 1. Lo habitual es devolver esa masa perdida al salto aleatorio. La formulación de OntoRank del borrador hace exactamente eso (ver 2.4).
+2. **Nodos colgantes.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las 5 puntuaciones suman 3.91 en vez de 5. Lo habitual es devolver esa masa perdida al salto aleatorio. La formulación de OntoRank del borrador hace exactamente eso (ver 2.4).
 
 #### 1.5 PageRank personalizado
 
 El salto no tiene por qué ser a una página cualquiera. Si el surfista siempre "vuelve a casa", es decir, salta a un conjunto de páginas que le interesan, la importancia se mide **desde su punto de vista**.
 
-- **Ejemplo.** Si el salto va siempre al Blog de Rosa, el resultado cambia: Wikipedia 0.425, Municipalidad 0.425, Blog 0.150 y Foro 0. El Foro llega a 0 porque nadie lo enlaza y el surfista nunca salta a él. Es "lo importante para alguien que parte del Blog de Rosa".
+- **Ejemplo.** Si el salto va siempre al Blog de Rosa, el reparto cambia: Wikipedia y Municipalidad se llevan el 42.5 % del total cada una, el Blog el 15 % y el Foro nada. El Foro llega a 0 porque nadie lo enlaza y el surfista nunca salta a él. Es "lo importante para alguien que parte del Blog de Rosa".
 - **Brin y Page** ya lo proponían y señalaron que hace casi imposible manipular el sistema. Crear miles de páginas falsas que se enlacen entre sí no sirve si el salto nunca cae en ellas.
 - **Haveliwala (2002)** lo llevó a escala. Precalculó un PageRank personalizado por cada uno de 16 temas (deportes, salud, ciencia…). Cuando llega una consulta, estima cuánto tiene de cada tema y **mezcla** los vectores precalculados. Esto funciona por una propiedad clave: **PageRank es lineal en el vector de salto**. Si el salto es 70 % "deportes" + 30 % "salud", el resultado es exactamente $0.7\,R_{\text{deportes}} + 0.3\,R_{\text{salud}}$. Analogía: en vez de cocinar un plato por cliente, preparas 16 salsas base y las mezclas al momento.
 
 #### 1.6 Cómo se calcula en la práctica
 
 - **Iteración de potencias** (la tabla de 1.3). El error se multiplica por $d$ en cada vuelta. Con $d = 0.85$, bajar el error a una millonésima ($10^{-6}$) cuesta unas 85 iteraciones, y no depende del tamaño de la Web. Por eso escala a miles de millones de páginas: cada iteración es solo recorrer los enlaces una vez.
-- **Sistema lineal.** Para grafos pequeños se puede resolver $(I - dM^{\top})R = \tfrac{1-d}{N}\mathbf{1}$ directamente. Es lo que hace la simulación del borrador.
+- **Sistema lineal.** Para grafos pequeños se puede resolver $(I - dM^{\top})R = (1-d)\,\mathbf{1}$ directamente. Es lo que hace la simulación del borrador.
 
 ### Parte 2. OntoRank
 
@@ -342,6 +293,6 @@ Para Diego, S2 queda primero: su salto vuelve a Ventas, es decir, a él mismo, y
 - **OntoRank, según Databricks:** una "puntuación de autoridad" de cada fragmento según autor, popularidad, uso y actualidad, inspirada en PageRank pero que usa el organigrama y respeta los permisos. El algoritmo no es público.
 - **OntoRank, según nuestra interpretación (Ec. 3):** un PageRank personalizado sobre un grafo de personas, fragmentos y activos, calculado solo sobre lo que el usuario puede ver. Los usos pesan según su antigüedad, cada persona tiene un voto con tope, el salto vuelve al departamento del usuario y la autoridad de los autores se aprende de la de sus fragmentos.
 
-**Cambios en el `.tex`:** ninguno.
+**Cambios en el `.tex`:** a raíz de la repregunta, la nota al pie de la Ec. 1 dice ahora que con esa escritura las puntuaciones suman $N$ y que otros autores, como Haveliwala, dividen $1-d$ entre $N$ para que sumen 1, sin cambiar el orden (commit `7b7347e`).
 
 ---

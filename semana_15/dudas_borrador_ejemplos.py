@@ -22,17 +22,16 @@ A = np.zeros((N, N))
 for s, ds in enlaces.items():
     for t in ds:
         A[s, t] = 1 / len(ds)
-print("== Ej. A: iteración de potencias (forma normalizada, suma 1) ==")
-r = np.full(N, 1 / N)
+print("== Ej. A: iteración de potencias con la Ec. 1 de Brin y Page (suma N) ==")
+r = np.ones(N)
 for k in range(0, 61):
     if k in (0, 1, 2, 3, 5, 10, 20, 60):
         print(k, tabla(nombres, r), "suma", round(float(r.sum()), 4))
-    r = (1 - d) / N + d * A.T @ r
-exacto = np.linalg.solve(np.eye(N) - d * A.T, np.full(N, (1 - d) / N))
-print("exacto", tabla(nombres, exacto))
-print("forma Brin-Page (suma N)", tabla(nombres, N * exacto))
+    r = (1 - d) + d * A.T @ r
+exacto = np.linalg.solve(np.eye(N) - d * A.T, np.full(N, 1 - d))
+print("exacto", tabla(nombres, exacto), "suma", round(float(exacto.sum()), 4))
 
-# surfista aleatorio
+# surfista aleatorio: fracción del tiempo en cada página (= PR / N)
 rng = np.random.default_rng(7)
 pasos = 1_000_000
 pos = 0
@@ -43,22 +42,23 @@ for _ in range(pasos):
         pos = int(rng.choice(enlaces[pos]))
     else:
         pos = int(rng.integers(N))
-print("surfista 1e6 pasos", tabla(nombres, cuenta / pasos))
+print("surfista 1e6 pasos, fracción", tabla(nombres, cuenta / pasos), "| PR/N", tabla(nombres, exacto / N))
 
-# personalizado: salto solo al Blog de Rosa
+# personalizado: el salto va siempre al Blog de Rosa (reparto en % del total)
 p = np.zeros(N); p[B] = 1
-pers = np.linalg.solve(np.eye(N) - d * A.T, (1 - d) * p)
-print("personalizado (salto al Blog)", tabla(nombres, pers))
+pers = np.linalg.solve(np.eye(N) - d * A.T, p)
+print("personalizado (salto al Blog), % del total", tabla(nombres, 100 * pers / pers.sum()))
 
-# nodo colgante: el Foro enlaza a un PDF que no enlaza a nada
+# nodo colgante: el Foro enlaza también a un PDF que no enlaza a nada (5 páginas)
 N5 = 5
 A5 = np.zeros((N5, N5))
 enl5 = {B: [W, M], F: [W, B, 4], W: [M], M: [W]}
-for s, ds in enl5.items():
+for s_, ds in enl5.items():
     for t in ds:
-        A5[s, t] = 1 / len(ds)
-r5 = np.linalg.solve(np.eye(N5) - d * A5.T, np.full(N5, (1 - d) / N5))
-print("con PDF colgante, sin redistribuir: suma", round(float(r5.sum()), 4))
+        A5[s_, t] = 1 / len(ds)
+r5 = np.linalg.solve(np.eye(N5) - d * A5.T, np.full(N5, 1 - d))
+print("con PDF colgante (5 páginas), suma", round(float(r5.sum()), 4), "en vez de", N5)
+
 
 # ---------------------------------------------------------------- OntoRank (Ec. 3)
 def ontorank(Wm, es_persona, vis, p, d, c):
