@@ -452,6 +452,17 @@ Son las 5 personas que Haveliwala reclutó para evaluar su método. El paper no 
 
 Para cada una de las 10 búsquedas, cada voluntario vio dos listas de 10 resultados. Una estaba ordenada con el PageRank normal y la otra con el PageRank por temas. No sabía cuál era cuál. Marcó los resultados que le parecían relevantes y dijo qué lista le parecía mejor. Con esas marcas se calcularon las barras de la figura.
 
+**Repregunta.** "En la explicación menciona también lo que se pretende demostrar respecto a OntoRank. En este caso, ¿qué sería?"
+
+*Haveliwala.* La figura muestra que un ranking que depende del tema da mejores resultados que un ranking único para todos. En OntoRank pasa algo parecido. En la sesión se dice que la autoridad de un autor se aprende por dominio, y un dominio de Databricks (Finanzas, Ventas) cumple el papel de un tema de Haveliwala. Un ranking único para toda la empresa sería la barra amarilla. Un ranking por dominio sería la barra azul. La figura da un precedente con evidencia para esa idea. Además, Haveliwala muestra que basta calcular un ranking por tema y mezclarlos, sin recalcular por consulta, lo que hace viable personalizar por dominio. Es una analogía. Databricks no ha publicado una prueba equivalente.
+
+Para las demás figuras, en una línea:
+
+- *Hogan, Fig. 1.* Genie Ontology es un grafo de este tipo. Los nodos son personas, tablas, paneles y fragmentos, y las flechas son "usa", "escribió" o "menciona". La diferencia es que sus fragmentos son frases sin reglas lógicas.
+- *Hogan, Fig. 25.* PageRank funciona en un grafo de conocimiento, no solo en la Web. Es la idea de OntoRank de que un activo es importante si lo usan personas importantes, igual que San Pedro lo es porque llegan muchas rutas. Pero hay que decidir qué tipos de flecha cuentan, y Databricks no lo publica.
+- *RAG, Fig. 1.* En RAG, el recuperador decide qué pasajes llegan al modelo según su parecido con la pregunta. En Genie, esa selección la hace la ontología, y OntoRank añade la autoridad a ese orden.
+- *Pan, Fig. 6.* Genie encaja en el marco (a), un grafo que da contexto al LLM en el momento de responder. OntoRank decide qué parte del grafo llega al LLM.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
