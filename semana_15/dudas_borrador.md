@@ -18,6 +18,8 @@ Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma 
 
 **Pregunta.** "Necesito entender técnicamente y también en términos simples (ejemplos aterrizados) qué es PageRank, cómo funciona y, por consiguiente, OntoRank."
 
+**Repregunta (sobre el ejemplo de 1.3).** "¿Por qué 1−d se divide entre 4 en el ejemplo de PR? Si en la fórmula no aparece dividido entre nada." Respondida en 1.2.1.
+
 **Respuesta.**
 
 ### Parte 1. PageRank
@@ -42,7 +44,9 @@ Si lo dejas navegar muchísimo tiempo y cuentas en qué fracción del tiempo est
 
 #### 1.2 La fórmula (Ec. 1 del borrador)
 
-$$PR(A) = (1-d) + d\sum_{i=1}^{n}\frac{PR(T_i)}{C(T_i)}$$
+$$
+PR(A) = (1-d) + d\sum_{i=1}^{n}\frac{PR(T_i)}{C(T_i)}
+$$
 
 - $T_1,\dots,T_n$ son las páginas que enlazan a $A$.
 - $PR(T_i)$ es la importancia de cada una: el término "importa quién recomienda".
@@ -50,11 +54,56 @@ $$PR(A) = (1-d) + d\sum_{i=1}^{n}\frac{PR(T_i)}{C(T_i)}$$
 - $d$ es el **factor de amortiguación**, normalmente $0.85$. Es la probabilidad de seguir un enlace; $1-d = 0.15$ es la probabilidad de aburrirse y saltar al azar.
 - El término $(1-d)$ es el piso que recibe toda página por el salto aleatorio, aunque nadie la enlace.
 
-**Dos formas de escribir lo mismo.** En la forma original de Brin y Page las puntuaciones suman $N$, el número de páginas. Si el piso se divide entre $N$, es decir, $(1-d)/N$, las puntuaciones suman 1 y se leen como probabilidades: la fracción de tiempo del surfista. Las dos formas se diferencian solo por el factor $N$. En forma matricial, con $M[s,t] = 1/C(s)$ si $s$ enlaza a $t$:
+**Dos formas de escribir lo mismo.** En la forma original de Brin y Page las puntuaciones suman $N$, el número de páginas. Si el piso se divide entre $N$, es decir, $(1-d)/N$, las puntuaciones suman 1 y se leen como probabilidades: la fracción de tiempo del surfista. Las dos formas se diferencian solo por el factor $N$; ver 1.2.1. En forma matricial, con $M[s,t] = 1/C(s)$ si $s$ enlaza a $t$:
 
-$$R = d\,M^{\top}R + \tfrac{1-d}{N}\,\mathbf{1}$$
+$$
+R = d\,M^{\top}R + \tfrac{1-d}{N}\,\mathbf{1}
+$$
 
 El borrador tiene una nota al pie sobre $d$ porque Brin y Page describen $d$ como la probabilidad de aburrirse y saltar, pero en su propia ecuación el salto tiene probabilidad $1-d$. El borrador sigue la ecuación.
+
+##### 1.2.1 ¿Por qué el ejemplo divide $(1-d)$ entre $N = 4$ si la Ec. 1 no lo hace?
+
+Es cierto: la Ec. 1, tal como la escriben Brin y Page y tal como está en el borrador, no divide entre nada. En el ejemplo de 1.3 usé la otra versión, la que divide el término del salto entre $N$. Las dos dan **el mismo ranking**; solo cambia la escala.
+
+**Con la Ec. 1 tal cual, las puntuaciones suman $N$.** Suma la Ec. 1 sobre todas las páginas y llama $S$ al total. Cada página $T$ reparte $PR(T)/C(T)$ a cada uno de sus $C(T)$ enlaces, así que entrega exactamente $PR(T)$ en total, siempre que tenga al menos un enlace saliente. Por eso el término con la suma vale $d\,S$:
+
+$$
+S = N(1-d) + d\,S \;\Rightarrow\; S\,(1-d) = N\,(1-d) \;\Rightarrow\; S = N.
+$$
+
+El promedio es 1: una página "normal" tiene $PR \approx 1$, una importante más de 1 y una marginal menos de 1.
+
+**Con $(1-d)/N$, suman 1.** La misma cuenta da $S = (1-d) + d\,S$, es decir, $S = 1$.
+
+**Por qué dividir entre $N$ tiene sentido: el surfista.** Cuando el surfista se aburre (probabilidad $1-d$), salta a una de las $N$ páginas, cada una con probabilidad $1/N$. Entonces cada página recibe $(1-d)\cdot\tfrac{1}{N}$ por el salto, y $PR(A)$ es la probabilidad de encontrar al surfista en $A$. La Ec. 1 sin dividir equivale a soltar $N$ surfistas a la vez, uno por página al inicio: $PR(A)$ es cuántos surfistas hay en promedio en $A$. Con 4 surfistas en la web del ejemplo, en Wikipedia hay en promedio 1.835 de ellos.
+
+**El ejemplo de 1.3 en las dos escalas:**
+
+| | Wikipedia | Municipalidad | Blog | Foro | Suma |
+|---|---:|---:|---:|---:|---:|
+| Ec. 1 tal cual (piso $1-d = 0.15$) | 1.8354 | 1.8009 | 0.2138 | 0.1500 | 4 |
+| Dividida entre $N$ (piso $0.15/4 = 0.0375$) | 0.4588 | 0.4502 | 0.0534 | 0.0375 | 1 |
+
+Cada número de la primera fila es exactamente 4 veces el de la segunda. El orden y las proporciones son idénticos: Wikipedia vale 8.6 veces el Blog en ambas filas.
+
+La iteración 1 hecha a mano con la Ec. 1, arrancando con todas las páginas en 1:
+
+- Foro $= 0.15$;
+- Blog $= 0.15 + 0.85\cdot\tfrac{1}{2} = 0.575$;
+- Wikipedia $= 0.15 + 0.85\,(\tfrac12 + \tfrac12 + 1) = 1.85$.
+
+Son las cifras de la tabla de 1.3 multiplicadas por 4.
+
+**Un detalle del propio paper.** Justo después de la fórmula, Brin y Page escriben que "los PageRank forman una distribución de probabilidad sobre las páginas web, de modo que la suma de los PageRank de todas las páginas será uno" (§2.1.1). Con la fórmula tal como la publicaron eso no se cumple: suman $N$. Es una inconsistencia del artículo de 1998.
+
+Haveliwala (2002) ya usa la versión normalizada. Su Ec. 5 es $\vec{Rank} = (1-\alpha)M\vec{Rank} + \alpha\vec{p}$ con $\vec{p} = [1/N]$, donde su $\alpha$ es nuestra $1-d$. Por eso el ejemplo usa la versión que suma 1, por tres razones:
+
+- es la que corresponde a la interpretación como probabilidad;
+- es la que usa Haveliwala;
+- es la de la Ec. 3 del borrador, cuyo salto $\mathbf{p}_u$ también suma 1.
+
+**En el borrador.** La Ec. 1 aparece tal como la publicaron Brin y Page. En las "Propiedades" de OntoRank se dice que la Ec. 3 recupera "la Ec. (1) dividida por $|V|$", y ese es justamente este factor $N$. Pero el borrador no dice en ningún sitio que la Ec. 1 suma $N$, así que un lector puede tropezar con lo mismo.
 
 #### 1.3 Ejemplo resuelto: una web de 4 páginas
 
@@ -73,16 +122,16 @@ Enlaces:
 - **Municipalidad:** enlaza solo a Wikipedia.
 - Nadie enlaza al Foro.
 
-Se arranca con las cuatro páginas en 0.25 y se aplica la regla una y otra vez, con $d = 0.85$ y piso $(1-d)/4 = 0.0375$. Esto se llama **iteración de potencias**.
+Se arranca con las cuatro páginas en 0.25 y se aplica la regla una y otra vez, con $d = 0.85$ y piso $(1-d)/4 = 0.0375$. Esto se llama **iteración de potencias**. Se usa la versión que suma 1; en 1.2.1 se explica por qué el piso se divide entre 4 y se dan las cifras con la Ec. 1 tal cual.
 
-| Iteración | Wikipedia | Municipalidad | Blog de Rosa | Foro |
-|---:|---:|---:|---:|---:|
-| 0 | 0.2500 | 0.2500 | 0.2500 | 0.2500 |
-| 1 | 0.4625 | 0.3562 | 0.1437 | 0.0375 |
-| 2 | 0.4173 | 0.4917 | 0.0534 | 0.0375 |
-| 3 | 0.4941 | 0.4150 | 0.0534 | 0.0375 |
-| 10 | 0.4475 | 0.4615 | 0.0534 | 0.0375 |
-| 20 | 0.4566 | 0.4524 | 0.0534 | 0.0375 |
+|      Iteración |        Wikipedia |    Municipalidad |     Blog de Rosa |             Foro |
+| --------------: | ---------------: | ---------------: | ---------------: | ---------------: |
+|               0 |           0.2500 |           0.2500 |           0.2500 |           0.2500 |
+|               1 |           0.4625 |           0.3562 |           0.1437 |           0.0375 |
+|               2 |           0.4173 |           0.4917 |           0.0534 |           0.0375 |
+|               3 |           0.4941 |           0.4150 |           0.0534 |           0.0375 |
+|              10 |           0.4475 |           0.4615 |           0.0534 |           0.0375 |
+|              20 |           0.4566 |           0.4524 |           0.0534 |           0.0375 |
 | 60 (convergido) | **0.4588** | **0.4502** | **0.0534** | **0.0375** |
 
 Cálculo a mano de la iteración 1:
@@ -141,14 +190,14 @@ Todo lo que sigue a partir de 2.3 es **nuestra interpretación**, no el algoritm
 
 #### 2.2 La traducción en simple: de la Web a la empresa
 
-| En la Web (PageRank) | En la empresa (OntoRank, interpretado) |
-|---|---|
-| Página | Tres tipos de nodo: **personas**, **fragmentos** (definiciones aprendidas, por ejemplo "ingresos = ventas netas − devoluciones") y **activos** (tablas, paneles, notebooks) |
-| Enlace | "Ana **usó** el fragmento S1"; "S1 **consulta** la tabla T1"; "Carla **escribió** S1" |
-| "Importa quién recomienda" | Un fragmento usado por personas influyentes vale más (el panel que usa el CFO) |
-| Surfista aleatorio | Alguien que va de una persona a lo que usa, de ahí a quién lo escribió, de ahí a lo que esa autora respalda… |
-| Salto aleatorio | Volver a "tu gente": las personas de tu departamento |
-| Páginas que no puedes ver | Datos sin permiso: para ti no existen |
+| En la Web (PageRank)        | En la empresa (OntoRank, interpretado)                                                                                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Página                     | Tres tipos de nodo: **personas**, **fragmentos** (definiciones aprendidas, por ejemplo "ingresos = ventas netas − devoluciones") y **activos** (tablas, paneles, notebooks) |
+| Enlace                      | "Ana **usó** el fragmento S1"; "S1 **consulta** la tabla T1"; "Carla **escribió** S1"                                                                                      |
+| "Importa quién recomienda" | Un fragmento usado por personas influyentes vale más (el panel que usa el CFO)                                                                                                                |
+| Surfista aleatorio          | Alguien que va de una persona a lo que usa, de ahí a quién lo escribió, de ahí a lo que esa autora respalda…                                                                              |
+| Salto aleatorio             | Volver a "tu gente": las personas de tu departamento                                                                                                                                           |
+| Páginas que no puedes ver  | Datos sin permiso: para ti no existen                                                                                                                                                          |
 
 La circularidad es la misma que en PageRank: **un fragmento es importante si lo usan personas importantes, y una persona tiene autoridad en un tema si escribe fragmentos que la gente usa.** Esto encaja con lo que dice el video sobre "aprender sobre el autor".
 
@@ -163,13 +212,16 @@ La adaptación directa (Ec. 2 del borrador) toma la Ec. 1, quita los nodos que e
 
 #### 2.4 La formulación propuesta (Ec. 3), pieza por pieza
 
-$$R_u = d\,M_u^{\top}R_u + \bigl(1-d+d\,\ell_u\bigr)\,\mathbf{p}_u$$
+$$
+R_u = d\,M_u^{\top}R_u + \bigl(1-d+d\,\ell_u\bigr)\,\mathbf{p}_u
+$$
 
 **a) Nodos y aristas.**
 
 - **Persona → fragmento (uso).** El peso crece con la frecuencia y decae con la antigüedad.
 - **Fragmento → activo (referencia).** Peso 1.
 - **Fragmento ↔ autor**, en los dos sentidos y con peso 1:
+
   - el fragmento **acredita** a su autor: si el fragmento es importante, la autora gana autoridad;
   - la autora **respalda** sus fragmentos: su autoridad vuelve a ellos.
 
@@ -177,9 +229,9 @@ $$R_u = d\,M_u^{\top}R_u + \bigl(1-d+d\,\ell_u\bigr)\,\mathbf{p}_u$$
 
 **b) Peso de un uso: decaimiento exponencial.** Cada uso vale $e^{-\lambda \cdot \text{edad}}$, con $\lambda = \ln 2 / \text{vida media}$, y el peso de una arista es la suma de sus usos. Con vida media de 60 días:
 
-| Edad del uso | 0 d | 30 d | 60 d | 120 d | 180 d | 365 d |
-|---|---:|---:|---:|---:|---:|---:|
-| Vale | 1.00 | 0.71 | 0.50 | 0.25 | 0.125 | 0.015 |
+| Edad del uso |  0 d | 30 d | 60 d | 120 d | 180 d | 365 d |
+| ------------ | ---: | ---: | ---: | ----: | ----: | ----: |
+| Vale         | 1.00 | 0.71 | 0.50 |  0.25 | 0.125 | 0.015 |
 
 Cada 60 días un uso vale la mitad. Un uso de hace un año casi no cuenta. Es la "actualidad" de la documentación.
 
@@ -192,11 +244,11 @@ En términos simples: **para "votar entero" hay que haber usado cosas, y recient
 
 Con esto E0 se arregla:
 
-| Caso de E0 | Razón $R(t_A)/R(t_B)$ con la Ec. 3 |
-|---|---:|
-| 1 y 1 usos | 1.00 |
-| 1000 y 1 | 1.58 |
-| 1000 y 1, ambos de hace 180 días | 1.81 |
+| Caso de E0                        | Razón $R(t_A)/R(t_B)$ con la Ec. 3 |
+| --------------------------------- | ------------------------------------: |
+| 1 y 1 usos                        |                                  1.00 |
+| 1000 y 1                          |                                  1.58 |
+| 1000 y 1, ambos de hace 180 días |                                  1.81 |
 
 En el caso de 180 días, quien hizo un solo uso viejo transmite casi nada: su peso es $0.125$, y $0.125/5 = 2.5\,\%$ de su voto.
 
@@ -227,22 +279,22 @@ Hay 10 nodos (los nombres son inventados):
 
 Usos y voto que transmite cada persona ($c = 5$, vida media 60 días):
 
-| Persona | Usos | Peso $W$ | Fracción de voto que transmite |
-|---|---|---:|---:|
-| Carla | usó S3 hace 15 d (+ respalda S1 y S3 como autora) | 2.84 | 57 % |
-| Ana | usó S1 hace 5, 10 y 20 d | 2.63 | 53 % |
-| Bruno | usó S1 hace 200 d; S3 hace 3 y 7 d | 1.99 | 40 % |
-| Diego | usó S2 seis veces, hace 250–360 d | 1.19 | 24 % |
+| Persona | Usos                                               | Peso $W$ | Fracción de voto que transmite |
+| ------- | -------------------------------------------------- | ---------: | ------------------------------: |
+| Carla   | usó S3 hace 15 d (+ respalda S1 y S3 como autora) |       2.84 |                            57 % |
+| Ana     | usó S1 hace 5, 10 y 20 d                          |       2.63 |                            53 % |
+| Bruno   | usó S1 hace 200 d; S3 hace 3 y 7 d                |       1.99 |                            40 % |
+| Diego   | usó S2 seis veces, hace 250–360 d                |       1.19 |                            24 % |
 
 **Conteo bruto de usos:** S2 = 6, S1 = 4 y S3 = 3. Un sistema que solo contara usos pondría primero la definición antigua.
 
 **Ranking de fragmentos para Ana** ($\beta = 0.5$, sin restricciones de permisos en este caso):
 
-| Fragmento | OntoRank (Ec. 3) | Usos brutos |
-|---|---:|---:|
-| S3 margen bruto | **0.131** | 3 |
-| S1 ingresos = netas − devoluciones | **0.119** | 4 |
-| S2 ingresos = brutas | **0.036** | 6 |
+| Fragmento                           | OntoRank (Ec. 3) | Usos brutos |
+| ----------------------------------- | ---------------: | ----------: |
+| S3 margen bruto                     |  **0.131** |           3 |
+| S1 ingresos = netas − devoluciones |  **0.119** |           4 |
+| S2 ingresos = brutas                |  **0.036** |           6 |
 
 El orden queda **exactamente al revés** que el conteo bruto. S1 vale 3.3 veces más que S2, aunque S2 tiene más usos. Hay tres razones:
 
@@ -252,11 +304,11 @@ El orden queda **exactamente al revés** que el conteo bruto. S1 vale 3.3 veces 
 
 **El mismo grafo, visto por Diego:**
 
-| Fragmento | OntoRank para Diego |
-|---|---:|
-| S2 ingresos = brutas | **0.115** |
-| S3 margen bruto | 0.067 |
-| S1 ingresos = netas − devoluciones | 0.061 |
+| Fragmento                           | OntoRank para Diego |
+| ----------------------------------- | ------------------: |
+| S2 ingresos = brutas                |     **0.115** |
+| S3 margen bruto                     |               0.067 |
+| S1 ingresos = netas − devoluciones |               0.061 |
 
 Para Diego, S2 queda primero: su salto vuelve a Ventas, es decir, a él mismo, y S2 es lo que él usa. **Misma empresa, mismos datos, distinto ranking según quién pregunta.** El experimento E1 del borrador mide esto a escala. Con $\beta = 0.5$, un usuario de Finanzas y uno de Ingeniería comparten en promedio solo 2 de sus 10 primeros fragmentos (Jaccard 0.10).
 
@@ -277,6 +329,7 @@ Para Diego, S2 queda primero: su salto vuelve a Ventas, es decir, a él mismo, y
 - **E1.** La personalización separa mucho los rankings entre departamentos.
 - **E2.** Calcular sobre lo visible evita la fuga. Calcular un ranking global y filtrar no la evita.
 - **E3: un fragmento erróneo pero popular.** La propagación por el grafo, por sí sola, **no protege**. El fragmento erróneo gana con unos 4 usuarios, igual que con un conteo bruto. Lo que protege es:
+
   - el **prior de certificación**, que lleva a unos 31 usuarios;
   - el **decaimiento temporal**: con él, en 27 de 30 semillas el erróneo no gana ni con 40 usuarios, en este escenario donde el error es antiguo.
   - Las tres mitigaciones juntas impiden que gane en todos los casos.
