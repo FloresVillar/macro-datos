@@ -252,3 +252,13 @@ Todo eso está organizado como un mapa de quién usa qué. No es un sistema de r
 **Cambios en el `.tex`:** en el resumen, la frase se reemplazó por la versión en términos simples (commit `5545892`).
 
 ---
+
+## 3. Popularidad de qué
+
+**Pregunta.** "Popularidad de qué: ¿de un dato, de una página, de una lógica de negocio (fragmento)?"
+
+**Respuesta.** Es la popularidad de un **fragmento**, que es lo que recibe la puntuación de autoridad. Se mide por el uso: cuántas personas distintas usan o comparten ese fragmento y con qué frecuencia. También cuenta el uso de los activos de los que sale el fragmento (consultas, paneles). En la simulación del paper, la popularidad de un fragmento es el número de usuarios que lo usan.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
