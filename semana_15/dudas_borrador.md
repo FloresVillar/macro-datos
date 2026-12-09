@@ -299,3 +299,27 @@ Todo eso está organizado como un mapa de quién usa qué. No es un sistema de r
 **Cambios en el `.tex`:** la frase del resumen se reemplazó por la propuesta (commit siguiente a `69d5f70`).
 
 ---
+
+## 6. ¿Se da más peso a lo certificado y se observa el resultado deseado?
+
+**Pregunta.** "O sea, ¿qué se hace? ¿Se da más peso a lo certificado y se observa un resultado deseado?"
+
+**Respuesta.** Sí. En la simulación se añaden a la fórmula tres ajustes y, con cada uno, se mide cuántos usuarios necesita la definición errónea para superar a la certificada.
+
+| Ajuste | Usuarios que necesita la errónea |
+|---|---|
+| Ninguno (solo popularidad) | unos 4 |
+| Más peso a lo certificado | unos 31 |
+| Restar peso a los usos antiguos | no gana en 27 de 30 repeticiones, ni con 40 usuarios |
+| Descontar los usos con retroalimentación negativa | unos 5 (casi no ayuda) |
+| Los tres juntos | nunca gana, ni con 40 de 45 personas |
+
+El resultado deseado (que la correcta se mantenga arriba) se consigue, con tres matices:
+
+- El efecto de la certificación depende de cuánto peso se le dé: con menos peso, la errónea gana con unos 14 usuarios.
+- Restar peso a lo antiguo funciona aquí porque la definición errónea es vieja. Si fuera reciente, no ayudaría.
+- Es la fórmula del paper con datos sintéticos, no Genie. Lo que muestra es por qué tiene sentido que Databricks dé prioridad a lo certificado.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
