@@ -397,7 +397,7 @@ Frase propuesta: "…y después solo se ocultan los que el usuario no tiene perm
 - Grafos de conocimiento (Hogan). `papers/knowledge_graphs_files/fig1_del_grafo.png`. Eventos y lugares unidos por relaciones con nombre. Frase: "Los nodos son entidades y las aristas, relaciones entre ellas."
 - PageRank (Brin y Page). El paper no tiene una figura del algoritmo; su Fig. 1 es la arquitectura de Google. Conviene la fórmula ya puesta más `papers/knowledge_graphs_files/fig25_pagerank.png` (Hogan), que muestra una iteración. Frase: "Cada página reparte su puntuación entre los enlaces que emite."
 - PageRank por temas (Haveliwala). `papers/topic_sensitive_case_files/fig01.png`. La precisión media sube de 0.276 a 0.512. Junto a 0.7 R_deportes + 0.3 R_salud. Frase: "Se calcula un ranking por tema y se mezclan según la consulta."
-- RAG (Lewis). `figuras/rag_arquitectura_sin_pie.png`, la versión redibujada del paper, o la original `papers/RAG_for_NLP_tasks_files/fig1_arquitectura_rag.png`. Frase: "El modelo busca pasajes en un índice externo y responde con ellos."
+- RAG (Lewis). `figuras/rag_arquitectura_sin_pie.png`, que es la Fig. 1 original de Lewis recortada sin el pie (la original con pie está en `papers/RAG_for_NLP_tasks_files/fig1_arquitectura_rag.png`). Frase: "El modelo busca pasajes en un índice externo y responde con ellos."
 - LLM y grafos (Pan). `papers/Uniifyng_lllm_pan_files/fig06.png`. Los tres marcos (a), (b) y (c). Frase: "El grafo ayuda al LLM, el LLM ayuda al grafo o ambos se refuerzan."
 
 Cada imagen lleva su cita en la diapositiva, por ejemplo "Fuente: Hogan et al., 2021".
@@ -462,6 +462,22 @@ Para las demás figuras, en una línea:
 - *Hogan, Fig. 25.* PageRank funciona en un grafo de conocimiento, no solo en la Web. Es la idea de OntoRank de que un activo es importante si lo usan personas importantes, igual que San Pedro lo es porque llegan muchas rutas. Pero hay que decidir qué tipos de flecha cuentan, y Databricks no lo publica.
 - *RAG, Fig. 1.* En RAG, el recuperador decide qué pasajes llegan al modelo según su parecido con la pregunta. En Genie, esa selección la hace la ontología, y OntoRank añade la autoridad a ese orden.
 - *Pan, Fig. 6.* Genie encaja en el marco (a), un grafo que da contexto al LLM en el momento de responder. OntoRank decide qué parte del grafo llega al LLM.
+
+**Repregunta.** "Ahora la imagen de RAG."
+
+*Cómo leerla.* Se lee de izquierda a derecha. A la izquierda hay tres entradas de ejemplo, marcadas con (x), y cada color es una tarea distinta. La celeste, Define "middle ear", es una pregunta. La azul, Barack Obama was born in Hawaii, es una afirmación que hay que verificar. La lila, The Divine Comedy, es una respuesta para la que hay que inventar la pregunta, como en el concurso Jeopardy. A la derecha, con el mismo color y marcada con (y), está la salida de cada tarea. Son la definición del oído medio, la etiqueta supports (la afirmación es cierta) y una pregunta sobre la obra de Dante.
+
+La caja verde, Retriever (Non-Parametric), es el buscador. Query Encoder q convierte la entrada en un vector, la barra verde oscura q(x). MIPS compara ese vector con el vector de cada documento, d(z), y elige los más parecidos. Las hojas apiladas z1 a z4 son los 4 pasajes de Wikipedia elegidos. La franja lila al pie de cada hoja indica que la entrada original se pega a cada pasaje. Eso es lo que lleva la línea que pasa por debajo de la caja.
+
+La caja azul, Generator (Parametric), es el modelo de lenguaje BART. Recibe cada pasaje junto con la entrada y redacta una respuesta. Marginalize combina las respuestas de los 4 pasajes, dando más peso a los pasajes más parecidos a la pregunta.
+
+La flecha punteada de arriba, End-to-End Backprop through q and p, es el entrenamiento. El error de la salida vuelve hacia atrás y ajusta el codificador de preguntas y el generador. El índice de documentos no se toca.
+
+Non-Parametric significa que ese conocimiento está fuera del modelo, en un índice que se puede cambiar. Parametric significa que está guardado dentro del modelo.
+
+*Qué aporta respecto a OntoRank.* Genie toma el principio de RAG. Usa una memoria externa, la ontología, que se actualiza sin reentrenar el modelo. Pero no toma la arquitectura. En Genie no existe la flecha punteada de entrenamiento conjunto ni el paso Marginalize. Es un agente que usa herramientas y, para datos en tablas, escribe SQL. La diferencia clave está en MIPS. RAG ordena los pasajes solo por parecido con la pregunta. Una definición errónea puede parecerse tanto a la pregunta como la correcta. OntoRank añade al orden la autoridad, es decir, quién lo escribió, cuánto se usa y si está certificado.
+
+*Frase para la diapositiva.* "RAG busca pasajes en una memoria externa y responde con ellos. Genie usa la misma idea, pero ordena por autoridad y no solo por parecido."
 
 **Cambios en el `.tex`:** ninguno.
 
