@@ -344,7 +344,7 @@ Las cifras son una decisión de diseño, no un dato real. Lo que importa es la i
 
 **Reemplazo propuesto para el resumen:** "…la definición errónea no supera a la certificada ni aunque la use casi toda la empresa."
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** final del resumen reemplazado (dudas 8 a 10).
 
 ---
 
@@ -358,7 +358,7 @@ Lo que sí vale es la idea. Si solo se mira la popularidad, una definición equi
 
 **Reemplazo propuesto para el final del resumen:** "Además, se simula una formulación interpretativa de OntoRank sobre una empresa ficticia, solo para ilustrar su comportamiento. En esa simulación, si solo se mira la popularidad de cada fragmento, una definición equivocada pero muy usada termina ganándole a la correcta, aunque la autoridad pase de quien usa a lo usado como en PageRank. Dar ventaja de partida a los datos avalados por la empresa y restar peso a los usos antiguos evita ese efecto. También se observa que calcular el ranking de forma global y filtrar después deja pasar información de los datos que el usuario no puede ver."
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** final del resumen reemplazado (dudas 8 a 10).
 
 ---
 
@@ -378,6 +378,6 @@ En la simulación, al cambiar solo la parte oculta de Finanzas, el ranking del i
 
 **Reemplazo propuesto para el resumen:** "También se observa que, si el ranking se calcula con todos los datos y después solo se ocultan los que el usuario no puede ver, el orden de lo que sí ve permite adivinar algo de lo oculto."
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** final del resumen reemplazado (dudas 8 a 10).
 
 ---

@@ -65,16 +65,14 @@ de fragmentos que Genie aprende solo observando cómo trabaja la gente, organiza
 mapa de quién usa qué y no como un sistema de reglas lógicas capaz de deducir hechos
 nuevos; que la analogía con PageRank es plausible, pero la documentación solo describe
 atributos de nodo; y que Genie adopta el principio de RAG en sentido amplio, con el texto
-a SQL como vía principal. Además, se simula una formulación interpretativa de OntoRank
-sobre una empresa ficticia. Se concluye que, si solo se mira la popularidad, aunque esta
-se propague por el grafo, una definición equivocada pero muy usada le gana a la correcta
-con apenas unos 4 usuarios. Para evitarlo hay que premiar explícitamente lo certificado y
-lo reciente. Dando ventaja de partida a los datos avalados por la empresa, restando peso
-a los usos antiguos
-y descontando los usos con retroalimentación negativa, la definición errónea no supera a
-la certificada ni con 40 de las 45 personas.
-También se muestra que calcular el ranking de forma global y filtrar después deja pasar
-información del subgrafo oculto.
+a SQL como vía principal. Además, se simula una formulación interpretativa de OntoRank sobre una empresa
+ficticia, solo para ilustrar su comportamiento. En esa simulación, si solo se mira la
+popularidad de cada fragmento, una definición equivocada pero muy usada termina ganándole
+a la correcta, aunque la autoridad pase de quien usa a lo usado como en PageRank. Dar
+ventaja de partida a los datos avalados por la empresa y restar peso a los usos antiguos
+evita ese efecto. También se observa que, si el ranking se calcula con todos los datos y
+después solo se ocultan los que el usuario no puede ver, el orden de lo que sí ve permite
+adivinar algo de lo oculto.
 \end{abstract}
 
 \begin{IEEEkeywords}
