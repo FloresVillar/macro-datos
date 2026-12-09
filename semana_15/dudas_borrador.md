@@ -361,3 +361,23 @@ Lo que sí vale es la idea. Si solo se mira la popularidad, una definición equi
 **Cambios en el `.tex`:** ninguno por ahora.
 
 ---
+
+## 10. "Filtrar después deja pasar información de los datos que el usuario no puede ver"
+
+**Pregunta.** "¿Qué? ¿Tendría que ver esos datos? ¿A qué se refiere?"
+
+**Respuesta.** No, no debe verlos. Esa es la cuestión.
+
+Ejemplo: un ingeniero no tiene permiso para ver los datos de Finanzas. Hay dos formas de armar su ranking.
+
+La primera calcula un solo ranking con todos los datos de la empresa, incluido lo de Finanzas. Después le oculta al ingeniero lo de Finanzas. Él no ve esos datos. Pero el orden de lo que sí ve se calculó usando la actividad de Finanzas. Si Finanzas cambia algo, el orden que ve el ingeniero también cambia. Así puede adivinar algo de lo que pasa en Finanzas sin tener permiso. Eso es la fuga.
+
+La segunda calcula el ranking solo con lo que el ingeniero puede ver. Lo que haga Finanzas no lo afecta, y no hay fuga.
+
+En la simulación, al cambiar solo la parte oculta de Finanzas, el ranking del ingeniero cambió con la primera forma y no cambió con la segunda.
+
+**Reemplazo propuesto para el resumen:** "También se observa que, si el ranking se calcula con todos los datos y después solo se ocultan los que el usuario no puede ver, el orden de lo que sí ve permite adivinar algo de lo oculto."
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
