@@ -424,6 +424,14 @@ iter = 1 indica la primera ronda. La siguiente ronda parte de las cajas verdes y
 
 La figura divide entre 6, el número de lugares. La Ec. 1 no divide, así que con ella cada lugar empieza en 1 y se quita el 6 de los denominadores. El orden no cambia.
 
+**Repregunta.** "¿O sea, es la aplicación de la fórmula de PageRank pero en grafos de conocimiento?"
+
+Sí. Hogan presenta PageRank como una de las medidas de centralidad que se aplican a un grafo de conocimiento para encontrar sus nodos más importantes. La fórmula es la misma. Cambia lo que son los nodos y las flechas. En la Web, los nodos son páginas y las flechas son enlaces. En la Fig. 25, los nodos son lugares turísticos de Chile y las flechas son rutas de transporte. El navegante aleatorio se convierte en un turista que sigue rutas al azar, y San Pedro resulta el lugar donde más probablemente está.
+
+Hay un matiz. En un grafo de conocimiento las flechas son de distinto tipo (name, venue, city, bus, flight). PageRank no distingue tipos y trata todas las flechas igual. Por eso Hogan lo aplica solo al grafo de rutas de la Fig. 24, no a un grafo que mezcla nombres, fechas y ciudades. Hogan advierte que estos algoritmos se definen para grafos sin etiquetas y que, para usarlos en un grafo de conocimiento, primero hay que elegir qué relaciones cuentan.
+
+Ese es el problema de OntoRank. La ontología de Databricks también mezcla flechas de distinto tipo, como persona que usa un fragmento, persona que escribe un fragmento o fragmento que menciona una tabla. Hay que decidir cuáles cuentan y cuánto pesa cada una, y Databricks no publica esa decisión.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
