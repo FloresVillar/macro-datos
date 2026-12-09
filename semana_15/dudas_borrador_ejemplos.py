@@ -60,6 +60,20 @@ r5 = np.linalg.solve(np.eye(N5) - d * A5.T, np.full(N5, 1 - d))
 print("con PDF colgante (5 páginas), suma", round(float(r5.sum()), 4), "en vez de", N5)
 
 
+# efecto de d (sección 1.4): mismo grafo, Ec. 1, varios valores de d
+print("\n== Ej. A con distintos d ==")
+for dd in (0, 0.5, 0.85, 0.95, 0.99):
+    rd = np.linalg.solve(np.eye(N) - dd * A.T, np.full(N, 1 - dd))
+    iters = round(math.log(1e-6) / math.log(dd)) if dd > 0 else 1
+    print(dd, tabla(nombres, rd), "Wiki/Foro", round(float(rd[W] / rd[F]), 1), "iteraciones para 1e-6:", iters,
+          "enlaces seguidos en promedio:", round(dd / (1 - dd), 1))
+r1 = np.ones(N)
+for k in range(1, 5):
+    r1 = A.T @ r1
+    print("d=1, iteración", k, tabla(nombres, r1))
+print("d^k:", {k: round(0.85 ** k, 2) for k in (1, 2, 5, 14)})
+
+
 # ---------------------------------------------------------------- OntoRank (Ec. 3)
 def ontorank(Wm, es_persona, vis, p, d, c):
     Wv = Wm * vis[:, None] * vis[None, :]

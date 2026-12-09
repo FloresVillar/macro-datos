@@ -20,6 +20,8 @@ Las cifras de los ejemplos salen de `dudas_borrador_ejemplos.py` (en esta misma 
 
 **Repregunta (sobre el ejemplo de 1.3).** "¿Por qué 1−d se divide entre 4 en el ejemplo de PR? Si en la fórmula no aparece dividido entre nada." Respondida en la **Convención** de 1.2: el ejemplo de 1.3 ahora usa la Ec. 1 estándar.
 
+**Repregunta (sobre $d$).** "No detallas mucho el trabajo de $d$: es un amortiguador, pero ¿por qué?, ¿qué hace, qué evita o qué favorece?" Respondida en 1.4.
+
 **Respuesta.**
 
 ### Parte 1. PageRank
@@ -103,12 +105,61 @@ Qué se ve en el resultado:
 
 **Comprobación con el surfista.** Al simular a un surfista durante 1 000 000 de clics (85 % sigue un enlace, 15 % salta al azar), la fracción de tiempo en cada página fue 0.459, 0.450, 0.053 y 0.037. Multiplicadas por $N = 4$ dan 1.84, 1.80, 0.21 y 0.15: la tabla. Las dos lecturas de PageRank, la fórmula y el surfista, son la misma cosa.
 
-#### 1.4 Por qué hace falta el salto aleatorio
+#### 1.4 El factor $d$: qué hace, qué evita y qué favorece
 
-Hay dos problemas sin él, y los dos aparecen en el ejemplo:
+**Qué es.** $d$ es la probabilidad de que el surfista siga un enlace; $1-d$ es la de que se aburra y salte a una página cualquiera. Con $d = 0.85$, el surfista sigue en promedio unos 5.7 enlaces seguidos antes de saltar.
 
-1. **Trampas.** Wikipedia y la Municipalidad solo se enlazan entre sí. Sin salto ($d = 1$), un surfista que entra en ese par no sale nunca: el Foro y el Blog acabarían con 0, y la iteración rebotaría entre las dos para siempre sin converger. El salto garantiza que la solución exista, sea **única** y que la iteración converja.
-2. **Nodos colgantes.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las 5 puntuaciones suman 3.91 en vez de 5. Lo habitual es devolver esa masa perdida al salto aleatorio. La formulación de OntoRank del borrador hace exactamente eso (ver 2.4).
+**Qué hace: mezcla dos fuentes de importancia.** La Ec. 1 tiene dos sumandos:
+
+- $(1-d)$: una parte que **todas** las páginas reciben por igual, las enlace alguien o no;
+- $d\sum\ldots$: la parte que llega **por los enlaces**.
+
+$d$ es la perilla que decide cuánto pesa cada parte.
+
+**Por qué se llama "amortiguación".** Cada vez que un voto pasa por un enlace se multiplica por $d$, así que pierde fuerza con la distancia. Si X enlaza a Y, e Y enlaza a Z, la influencia de X sobre Z llega multiplicada por $d^2 = 0.72$. A 5 enlaces de distancia llega multiplicada por $0.44$, y a 14 enlaces por $0.10$. La influencia de una página se "apaga" a medida que se aleja, como un amortiguador apaga un golpe. Sin amortiguación ($d = 1$), un voto recorrería todo el grafo sin perder fuerza.
+
+**El ejemplo de 1.3 con distintos valores de $d$ (Ec. 1):**
+
+| $d$ | Wikipedia | Municipalidad | Blog | Foro | Wikipedia / Foro | Iteraciones para error $10^{-6}$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 1.000 | 1.000 | 1.000 | 1.000 | 1 | 1 |
+| 0.5 | 1.479 | 1.396 | 0.625 | 0.500 | 3 | 20 |
+| **0.85** | **1.835** | **1.801** | **0.214** | **0.150** | **12** | **85** |
+| 0.95 | 1.944 | 1.932 | 0.074 | 0.050 | 39 | 269 |
+| 0.99 | 1.989 | 1.986 | 0.015 | 0.010 | 199 | 1375 |
+| 1 | 1.75 ↔ 2.25 | 2.25 ↔ 1.75 | 0 | 0 | — | no converge |
+
+**Qué evita: por eso $d < 1$.**
+
+1. **Que un grupo cerrado se lo quede todo.** Wikipedia y la Municipalidad solo se enlazan entre sí. Con $d = 1$, desde la iteración 2 el Blog y el Foro valen 0 y esas dos páginas se quedan con todo; Haveliwala los llama "sumideros de rango". Una **granja de enlaces** hace lo mismo a propósito: un grupo de páginas que solo se enlazan entre ellas para acumular importancia. Con $d < 1$ el surfista siempre puede escapar del grupo, y la ventaja que este obtiene queda acotada.
+2. **Que una página sin enlaces entrantes valga 0.** Con $d < 1$, toda página tiene un piso de $1-d$. A una página nueva todavía no la enlaza nadie, pero no es invisible.
+3. **Que el cálculo no termine.** Con $d = 1$, en el ejemplo la iteración rebota para siempre entre Wikipedia y la Municipalidad (última fila). Además, si la Web estuviera partida en trozos sin enlaces entre sí, habría muchas soluciones posibles. Con $d < 1$ hay una única solución y la iteración siempre llega a ella; cuanto menor es $d$, antes llega (última columna).
+
+**Qué favorece cada valor.**
+
+- **$d$ alto, cerca de 1: manda la estructura de enlaces.**
+  - Favorece a las páginas muy enlazadas y concentra la importancia: Wikipedia pasa de valer 12 veces el Foro con $d = 0.85$ a valer 199 veces con $d = 0.99$.
+  - La influencia viaja lejos por el grafo.
+  - A cambio, el ranking es más fácil de manipular con enlaces, más sensible a cambios pequeños en el grafo y más lento de calcular.
+- **$d$ bajo: manda el piso igualitario.**
+  - El ranking se aplana; con $d = 0$ todas las páginas valen 1 y los enlaces no importan.
+  - Favorece a las páginas nuevas o poco enlazadas y se calcula rápido.
+  - A cambio, el ranking dice poco.
+- **$d = 0.85$** es el compromiso que propusieron Brin y Page y que quedó como valor habitual. Los enlaces mandan, pero ninguna página queda en 0 y el cálculo converge en unas 85 iteraciones.
+
+**La nota del borrador sobre $d$.** Brin y Page describen $d$ como "la probabilidad de aburrirse", pero en su propia ecuación $d$ es la probabilidad de **seguir** un enlace, y $1-d$ la de aburrirse. El borrador sigue la ecuación (nota al pie de la Ec. 1).
+
+**En OntoRank (Ec. 3), $d$ cumple el mismo papel, y la simulación lo muestra.** Ahí el salto ya no va a cualquier sitio: lleva la personalización (tu departamento) y, en una variante, el empujón hacia lo certificado. Entonces $d$ decide cuánto pesa **lo que fluye por los usos** frente a **lo que se inyecta en el salto**.
+
+La Tabla VI del borrador (sensibilidad de E3) lo muestra con el prior de certificación activo. El fragmento erróneo pero popular necesita estos usuarios para ganar:
+
+- 39 usuarios con $d = 0.75$;
+- 31 con $d = 0.85$;
+- solo 25 con $d = 0.95$.
+
+Cuanto más alto es $d$, más manda la popularidad y menos la certificación.
+
+**Aparte: los nodos colgantes no los resuelve $d$.** Son páginas sin enlaces salientes, por ejemplo un PDF. Al llegar ahí el surfista no tiene a dónde ir, y esa importancia "se pierde". Si al ejemplo se le añade un PDF enlazado desde el Foro y no se corrige nada, las 5 puntuaciones suman 3.91 en vez de 5. Lo habitual es devolver esa masa perdida al salto aleatorio, y la formulación de OntoRank del borrador hace exactamente eso (ver 2.4).
 
 #### 1.5 PageRank personalizado
 
