@@ -726,3 +726,15 @@ Un fragmento de Genie como "un usuario activo es un usuario distinto, sin duplic
 **Cambios en el `.tex`:** ninguno por ahora.
 
 ---
+
+## 21. Enlace de YouTube del video
+
+**Pregunta.** "¿Es este? https://www.youtube.com/watch?v=BsVfRCNI8IY", con el inicio de la transcripción de YouTube pegado, y "compara la transcripción con el txt de la transcripción que tenemos".
+
+**Respuesta.** Sí, es el mismo video. Las líneas pegadas coinciden palabra por palabra con el inicio de `transcripcion.txt`. Coinciden el título del capítulo 1 ("Introduction to new Genie"), las marcas de tiempo y el texto ("Welcome to data and AI live. I'm here with Ali today…"). Además, los metadatos públicos del enlace dan como título "DATA + AI LIVE: Context Is Just the Beginning" y como canal Databricks. La transcripción termina en 58:02, la duración que ya cita el paper.
+
+**Cambio propuesto en la bibliografía:** título exacto "DATA + AI LIVE: Context Is Just the Beginning" y URL https://www.youtube.com/watch?v=BsVfRCNI8IY en lugar del enlace al canal.
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
