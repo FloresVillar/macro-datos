@@ -778,3 +778,19 @@ Por eso el paper lo compara con OntoRank. Allí también hay dos tipos de nodo q
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 24. Organigrama y control de acceso
+
+**Pregunta.** "Organigrama y control de acceso", las dos diferencias entre OntoRank y la Web.
+
+**Respuesta.** En la sesión, Ghodsi dice que OntoRank se parece a PageRank, pero que dentro de una empresa hay dos cosas distintas.
+
+*Organigrama.* Es el mapa de quién trabaja en la empresa, en qué área, qué cargo tiene, a quién reporta y de qué es responsable. En la Web no se sabe quién escribió cada página ni qué peso tiene esa persona. En una empresa sí se sabe, porque Workday aporta el organigrama. Así el sistema puede saber de qué área viene una información, quién es el jefe responsable y a quién preguntar. También puede dar más peso a lo que usan personas con más responsabilidad, como el CFO, o a lo que usan personas cercanas al usuario dentro del organigrama. Por ejemplo, a un empleado en su primer día, Genie le muestra lo que usa su equipo.
+
+*Control de acceso.* En la Web todas las páginas son públicas, así que todos ven el mismo grafo y el mismo ranking. En una empresa no todos pueden ver todo. Hay tablas, paneles o fragmentos que solo ven ciertas personas, según los permisos de Unity Catalog. Por eso el ranking no puede ser uno solo para todos. Cada usuario debe recibir un orden calculado sobre lo que tiene permiso de ver, y lo que no ve no debería influir en ese orden.
+
+En la sesión se dice que la ontología combina ambas cosas y construye una versión personalizada para cada usuario.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
