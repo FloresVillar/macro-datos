@@ -738,3 +738,19 @@ Un fragmento de Genie como "un usuario activo es un usuario distinto, sin duplic
 **Cambios en el `.tex`:** ninguno por ahora.
 
 ---
+
+## 22. ¿Qué es "la autoridad de un autor"?
+
+**Pregunta.** En el párrafo "Lo que se sabe", "la autoridad de un autor". "¿O sea?"
+
+**Respuesta.** El autor es la persona cuyo trabajo dio origen a un fragmento. Por ejemplo, la analista que escribió la consulta SQL que une la tabla A con la tabla B, le añadió un comentario explicando qué hace y la compartió. Genie extrae de esa consulta un fragmento de lógica de negocio.
+
+La autoridad es cuánto confía el sistema en esa persona como fuente dentro de un dominio. En la sesión se cuenta que, si el fragmento se vuelve muy popular, el sistema aprende algo no solo del fragmento, sino también de su autor. Aprende su autoridad en ese dominio en particular.
+
+Ejemplo. María, de Finanzas, escribe consultas sobre ingresos que mucha gente reutiliza. Su autoridad en Finanzas sube. Cuando María escribe una nueva definición de ingresos, esta parte con más peso que la de alguien sin ese historial. Pero la autoridad de María en Ventas o Ingeniería no sube, porque se mide por dominio. Es como un investigador muy citado en biología, a quien se le cree en biología, no en economía.
+
+De ahí sale el refuerzo mutuo del párrafo. Los fragmentos populares suben la autoridad del autor, y la autoridad del autor sube la puntuación de sus fragmentos. La sesión no explica cómo se calcula esa autoridad.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
