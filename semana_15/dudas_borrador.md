@@ -751,6 +751,12 @@ Ejemplo. María, de Finanzas, escribe consultas sobre ingresos que mucha gente r
 
 De ahí sale el refuerzo mutuo del párrafo. Los fragmentos populares suben la autoridad del autor, y la autoridad del autor sube la puntuación de sus fragmentos. La sesión no explica cómo se calcula esa autoridad.
 
+**Repregunta.** "Entonces, en el ejemplo, ¿dominio es?"
+
+En el ejemplo, el dominio es Finanzas. En Databricks, un dominio es un grupo de activos (tablas, paneles, vistas de métricas) que los administradores marcan con una misma etiqueta temática, como finanzas, ventas, cadena de suministro o una región. Sirve para navegar el catálogo y para acotar la búsqueda de Genie. Ante una pregunta de finanzas, Genie va directo al dominio de finanzas en lugar de revisar todo el catálogo.
+
+Un matiz. El dominio lo definen los activos, no el departamento de la persona. Si María trabajara en Ventas pero escribiera consultas sobre tablas etiquetadas como finanzas, su autoridad crecería en el dominio de finanzas. La sesión no lo dice así de explícito, pero es lo que se sigue de definir el dominio por etiquetas de activos.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
