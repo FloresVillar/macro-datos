@@ -562,3 +562,19 @@ La diferencia es que en DILIGENT los cambios locales los hacen personas de forma
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 14. ¿OntoRank es un filtro previo para el LLM?
+
+**Pregunta.** "¿O sea, OntoRank es un filtro previo para que el LLM no tenga que probar con millones de posibles opciones de acción?"
+
+**Respuesta.** Casi. Hay que precisar dos cosas.
+
+*Lo que ordena no son acciones, sino conocimiento.* OntoRank ordena fragmentos, como definiciones de métricas, reglas de negocio o indicaciones de qué fuente es la oficial. El LLM no prueba opciones una por una. Recibe como contexto los fragmentos mejor puntuados y con ellos escribe la consulta SQL o redacta la respuesta. Las acciones salen después, a partir de ese contexto.
+
+*No solo filtra, también decide entre versiones que compiten.* OntoRank cumple dos funciones. La primera es de eficiencia. La ontología puede tener miles de millones de entradas, que no caben en el contexto del LLM, y consultar todos los sistemas en cada pregunta es caro y lento, como dice la sesión sobre MCP. OntoRank deja pasar solo lo relevante. La segunda es de calidad, y es la más importante. Si hay dos definiciones de "ingresos", OntoRank indica cuál tiene más autoridad. Si la diferencia no es clara, Genie pide una aclaración.
+
+Además, hay un filtro anterior que no es OntoRank. Los permisos de Unity Catalog quitan primero lo que el usuario no tiene permiso de ver. OntoRank ordena solo lo que queda.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
