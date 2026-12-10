@@ -495,6 +495,16 @@ Non-Parametric significa que ese conocimiento está fuera del modelo, en un índ
 
 *Frase para la diapositiva.* "El grafo de conocimiento da a OntoRank la estructura que ordena. Además explica por qué lo aprendido necesita una puntuación, ya que es conocimiento inductivo y puede fallar."
 
+**Repregunta.** "¿En MIPS no se decide nada? ¿d(z) es información local? ¿z1 son las posibles respuestas?"
+
+Sí se decide algo, y es la decisión más importante del buscador. Antes de recibir ninguna pregunta, Lewis et al. partieron toda Wikipedia en unos 21 millones de trozos de 100 palabras. Cada trozo z se convirtió en un vector d(z), una especie de huella numérica de su contenido. Todas esas huellas se guardaron en el Document Index. Ese índice es la memoria externa del sistema. Está fuera del modelo y se puede cambiar sin reentrenarlo. En ese sentido sí es información "local", porque es una copia propia de Wikipedia.
+
+Cuando llega la pregunta Define "middle ear", el Query Encoder la convierte también en una huella, q(x). MIPS compara esa huella con las 21 millones de huellas del índice y elige las pocas que más se parecen. Ahí se decide qué textos verá el generador. Todo lo que MIPS descarta no existe para el resto del proceso. En la figura se eligen 4 (en el paper, 5 o 10).
+
+Los z1 a z4 no son respuestas. Son los trozos de Wikipedia elegidos, la evidencia. Por ejemplo, un párrafo del artículo sobre el oído. La respuesta la escribe después el generador. Lee la pregunta junto con cada trozo y redacta "The middle ear includes the tympanic cavity and the three ossicles". En el paso Marginalize se combinan las respuestas que sugiere cada trozo, y pesan más los trozos que MIPS consideró más parecidos.
+
+Para OntoRank, este es el punto clave. En RAG, la decisión de qué llega al modelo se toma solo por parecido. En Genie, esa misma decisión pasa por la ontología, y OntoRank añade la autoridad.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
