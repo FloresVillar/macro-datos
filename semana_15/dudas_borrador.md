@@ -685,6 +685,6 @@ Ese registro de gasto es la fuente del caso "Gasto en tokens" de la sección IV.
 
 **Reemplazo propuesto:** "En la sesión, todas las llamadas de la empresa a modelos de lenguaje de proveedores externos, como OpenAI o Anthropic, pasan por un Unity Gateway† que registra el gasto por persona y por herramienta y aplica presupuestos por grupo, mientras que la documentación lo llama AI Gateway."
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** frase de la subsección de Unity Catalog reemplazada por la propuesta.
 
 ---

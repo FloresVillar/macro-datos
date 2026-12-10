@@ -389,9 +389,10 @@ separan la definición de una medida de las categorías por las que se agrupa, d
 la métrica se define una sola vez y se consulta igual desde SQL, paneles, agentes Genie o
 herramientas como Power BI. Admiten información adicional para los agentes, como
 sinónimos y formatos, y, en versión beta, relaciones declaradas entre vistas para que la
-IA combine las tablas correctas. En la sesión, el tráfico hacia los modelos de IA pasa
-por un \emph{Unity Gateway}\sv{} que registra el gasto por persona y por
-herramienta~\cite{video}, mientras que la documentación lo llama \emph{AI
+IA combine las tablas correctas. En la sesión, todas las llamadas de la empresa a modelos de lenguaje de
+proveedores externos, como OpenAI o Anthropic, pasan por un \emph{Unity Gateway}\sv{}
+que registra el gasto por persona y por herramienta y aplica presupuestos por
+grupo~\cite{video}, mientras que la documentación lo llama \emph{AI
 Gateway}~\cite{doc_uc}.
 
 \begin{figure}[t]
