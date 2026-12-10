@@ -523,6 +523,18 @@ Pan propone esta clasificación porque cada parte cubre la debilidad de la otra.
 
 *Frase para la diapositiva.* "Genie es el caso (a). La ontología da contexto al LLM al responder, y OntoRank decide qué parte del grafo le llega."
 
+**Repregunta.** "¿Qué ejemplo o imagen uso en el PPT para explicar por qué hace falta una puntuación?"
+
+*Imagen.* La Fig. 30 de Hogan, `papers/knowledge_graphs_files/fig30_axiomas.png`. Es el grafo que Hogan usa para explicar cómo se aprenden reglas a partir de patrones.
+
+*Cómo leerla.* Se lee igual que la Fig. 1. Las cajas grises son cosas, las flechas rojas son relaciones y la palabra azul es el nombre de la relación. En la fila del medio hay cuatro aeropuertos, IQQ (Iquique), ARI (Arica), SCL (Santiago) y LIM (Lima), unidos por vuelos (flight, domestic flight, international flight). Arriba, cada aeropuerto está cerca (nearby) de una ciudad, y cada ciudad pertenece (country) a Chile o a Perú. Santiago es la capital de Chile y Lima la de Perú (capital). Abajo, cada aeropuerto tiene un tipo (type), Domestic Airport o International Airport. El pie dice que el grafo está incompleto, es decir, faltan datos que se querrían predecir.
+
+*El patrón.* Si se sigue la ruta Chile, capital, Santiago, nearby, SCL, se llega a International Airport. La ruta Perú, capital, Lima, nearby, LIM, también llega a International Airport. En cambio, Arica e Iquique no son capitales, y sus aeropuertos son Domestic Airport. De ahí se aprende una regla inductiva, "el aeropuerto cerca de una capital suele ser internacional". En este grafo se cumple en 2 de 2 casos. En el mundo, según Hogan, se cumple en 187 de 195 capitales, una confianza de 0.959. Vaduz, capital de Liechtenstein, no tiene aeropuerto. La regla es útil, pero puede fallar, y por eso va acompañada de un número que dice cuánto confiar en ella.
+
+*Relación con OntoRank.* Genie aprende fragmentos de la misma forma, a partir de patrones de uso. Por ejemplo, "las preguntas de ingresos se responden con esta tabla", porque mucha gente lo hace así. Como la regla del aeropuerto, ese fragmento es útil pero puede fallar. En Hogan, el número que indica cuánto confiar es la confianza. En Genie es la puntuación de autoridad. Los fragmentos certificados se parecen más a una regla declarada por personas, que se da por válida.
+
+*Frase para la diapositiva.* "Lo que se aprende de patrones puede fallar, por eso lleva un grado de confianza. En Genie, ese grado es la puntuación de autoridad."
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
