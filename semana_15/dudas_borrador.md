@@ -810,3 +810,22 @@ Las dos maneras usan las mismas señales que nombran la documentación y la sesi
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 26. ¿Pasaron las fórmulas por una revisión adversarial?
+
+**Pregunta.** "¿No pasamos tus fórmulas creadas por un adversarial?"
+
+**Respuesta.** Solo la primera versión. El 9 de diciembre un revisor adversarial independiente revisó la fórmula original de OntoRank. La encontró mal planteada. La frecuencia y la antigüedad se cancelaban al normalizar, las tablas sin aristas de salida perdían puntuación y el salto no estaba normalizado. Esa fórmula es hoy la Ec. 2, la "adaptación directa y por qué falla", y E0 muestra sus defectos. El mismo revisor propuso las correcciones que dieron la Ec. 3 actual.
+
+La Ec. 3 final y el párrafo "Propiedades" no pasaron por una segunda revisión. Una comprobación propia, numérica, encontró dos imprecisiones en ese párrafo.
+
+1. Dice $\lVert dM_u\rVert_1\le d$. Esa norma suma columnas de $M_u$, y una columna puede sumar más de 1 si muchos nodos apuntan al mismo. Lo que está acotado son las filas. La condición correcta es $\lVert dM_u^{\top}\rVert_1\le d$. La conclusión, que converge, sigue siendo cierta.
+2. Dice que la puntuación de una mezcla de saltos es la misma mezcla de las puntuaciones. Con las puntuaciones normalizadas a 1 eso no se cumple, porque la masa que se pierde en los nodos colgantes depende del salto. En una prueba con 6 nodos, la diferencia fue de 0.012. Sí se cumple con los vectores sin normalizar, $(I-dM_u^{\top})^{-1}\mathbf{p}_u$, normalizando al final. El código de la simulación no depende de esto, porque resuelve cada caso por separado.
+
+**Correcciones propuestas.**
+- "porque $\lVert dM_u\rVert_1\le d<1$" pasa a "porque cada fila de $M_u$ suma como máximo 1, así que $\lVert dM_u^{\top}\rVert_1\le d<1$".
+- La frase de la mezcla pasa a "la solución sin normalizar, $(I-dM_u^{\top})^{-1}\mathbf{p}_u$, es lineal en $\mathbf{p}_u$. Por eso basta calcular por adelantado, para cada perfil de permisos, la solución sin normalizar con salto uniforme y la de cada departamento, combinarlas como hace Haveliwala y normalizar al final".
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
