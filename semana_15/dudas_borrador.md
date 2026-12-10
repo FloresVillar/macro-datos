@@ -847,6 +847,12 @@ La Ec. 3 final y el párrafo "Propiedades" no pasaron por una segunda revisión.
 
 La Ec. 3 corrige los cuatro. Usa un umbral para que la frecuencia cuente, devuelve al salto la puntuación perdida, define la personalización y pone los fragmentos como nodos.
 
+**Repregunta.** "¿O sea, es un intento de obtener la fórmula de OntoRank usando la información conocida?"
+
+Sí. Las Ec. 2 y 3 son dos intentos propios de escribir una fórmula coherente con lo que se sabe de OntoRank. Lo que se sabe es que se parece a PageRank, que usa frecuencia de uso, actualidad, autor y certificación, y que respeta permisos y organigrama. La Ec. 2 es el primer intento, el más directo, y falla. La Ec. 3 es el intento corregido.
+
+Ninguna de las dos es la fórmula real de Databricks, que no está publicada. Por eso el paper la llama "formulación interpretativa". La simulación tampoco mide cómo se comporta Genie. Mide cómo se comporta una fórmula razonable de ese tipo, por ejemplo si propagar la autoridad por el grafo protege o no frente a una definición errónea muy usada.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
