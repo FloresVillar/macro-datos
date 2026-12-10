@@ -760,3 +760,21 @@ Un matiz. El dominio lo definen los activos, no el departamento de la persona. S
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 23. Qué es HITS y qué es CFO
+
+**Pregunta.** "¿Qué es HITS? ¿Qué es CFO?"
+
+**Respuesta.**
+
+*HITS.* Es un algoritmo de ranking de páginas web de la misma época que PageRank, propuesto por Jon Kleinberg. Su nombre viene del inglés *Hyperlink-Induced Topic Search*. A diferencia de PageRank, da a cada página dos puntuaciones. La puntuación de autoridad mide si la página es una buena fuente, y es alta si la enlazan buenos directorios. La puntuación de directorio (*hub*) mide si la página es una buena guía, y es alta si enlaza a buenas fuentes. Las dos se refuerzan mutuamente y se recalculan por rondas hasta estabilizarse. Además, HITS se calcula en el momento de la consulta, solo sobre las páginas relacionadas con ella, mientras que PageRank se calcula una vez para toda la Web.
+
+Ejemplo. Para "recetas peruanas", un blog con la lista "las 10 mejores webs de recetas" es un buen directorio. Las webs de recetas a las que apunta son autoridades. Si un directorio apunta a buenas webs, sube como directorio. Si una web recibe enlaces de buenos directorios, sube como autoridad.
+
+Por eso el paper lo compara con OntoRank. Allí también hay dos tipos de nodo que se refuerzan entre sí, autores y fragmentos.
+
+*CFO.* Es la sigla en inglés de *Chief Financial Officer*, el director financiero de la empresa, responsable de sus finanzas. En la sesión se dice que el sistema sabe "cuál es el panel de finanzas que usa nuestro CFO". La idea es que ese panel es importante porque lo usa la persona con más autoridad en finanzas.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
