@@ -723,7 +723,7 @@ Un fragmento de Genie como "un usuario activo es un usuario distinto, sin duplic
 
 "Lo que se sabe. Databricks no ha publicado el algoritmo de OntoRank. La documentación indica que la puntuación de cada fragmento depende de su origen, su frecuencia de uso y su actualidad, y la sesión añade el autor y la popularidad. La sesión menciona además dos diferencias respecto a la Web, la existencia de un organigrama y el control de acceso. El único componente recursivo descrito, es decir, que depende de su propio resultado como en PageRank, es la autoridad del autor. La autoridad de un autor en un dominio crece con la popularidad de sus fragmentos y, a la vez, eleva la puntuación de esos fragmentos. Este refuerzo mutuo entre autores y fragmentos, calculado por dominio, se parece más a HITS, donde las buenas fuentes y quienes las enlazan se refuerzan entre sí, o al PageRank por temas de Haveliwala, que al PageRank global, que asigna una única puntuación a cada nodo. La sesión también afirma que, como todo acceso pasa por Unity Catalog, el sistema sabe "cuál es el panel de finanzas que usa nuestro CFO". Es la intuición de PageRank trasladada a la empresa, según la cual un activo es importante si lo usan personas importantes. Sin embargo, una suma ponderada de esas señales, sin ningún cálculo sobre el grafo, sería igual de compatible con lo documentado."
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** párrafo "Lo que se sabe" reemplazado por la propuesta, con las citas al video.
 
 ---
 

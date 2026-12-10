@@ -529,18 +529,22 @@ revisión cumple el mismo papel que el proceso de revisión de DILIGENT.
 \subsection{OntoRank, lo documentado y una formulación interpretativa}
 \label{sec:ontorank}
 
-\textbf{Lo que se sabe.} Databricks no ha publicado el algoritmo. La documentación habla
-de una puntuación basada en el origen, la frecuencia de uso y la actualidad. La sesión
-añade el autor y la popularidad, y menciona \emph{dos} diferencias con la Web, que en la
-empresa existe un organigrama y que existe control de acceso~\cite{video}. Solo se
-describe un elemento que se realimenta, como en PageRank. La autoridad de un autor en un
-dominio se aprende de la popularidad de sus fragmentos y, a su vez, influye en la
-puntuación de esos fragmentos. Eso se parece más a HITS o al PageRank por temas de
-Haveliwala que al PageRank global. En la sesión también se dice que, como todo acceso
-pasa por Unity Catalog, el sistema sabe ``cuál es el panel de finanzas que usa nuestro
-CFO''~\cite{video}. Es la idea de PageRank aplicada a la empresa, según la cual un activo
-es importante si lo usan personas importantes. Aun así, una simple suma ponderada de esas
-características explicaría igual de bien lo que está documentado.
+\textbf{Lo que se sabe.} Databricks no ha publicado el algoritmo de OntoRank. La
+documentación indica que la puntuación de cada fragmento depende de su origen, su
+frecuencia de uso y su actualidad, y la sesión añade el autor y la popularidad. La sesión
+menciona además dos diferencias respecto a la Web, la existencia de un organigrama y el
+control de acceso~\cite{video}. El único componente recursivo descrito, es decir, que
+depende de su propio resultado como en PageRank, es la autoridad del autor. La autoridad
+de un autor en un dominio crece con la popularidad de sus fragmentos y, a la vez, eleva
+la puntuación de esos fragmentos. Este refuerzo mutuo entre autores y fragmentos,
+calculado por dominio, se parece más a HITS, donde las buenas fuentes y quienes las
+enlazan se refuerzan entre sí, o al PageRank por temas de Haveliwala, que al PageRank
+global, que asigna una única puntuación a cada nodo. La sesión también afirma que, como
+todo acceso pasa por Unity Catalog, el sistema sabe ``cuál es el panel de finanzas que
+usa nuestro CFO''~\cite{video}. Es la intuición de PageRank trasladada a la empresa,
+según la cual un activo es importante si lo usan personas importantes. Sin embargo, una
+suma ponderada de esas señales, sin ningún cálculo sobre el grafo, sería igual de
+compatible con lo documentado.
 
 \textbf{Una adaptación directa y por qué falla.} Sea $G=(V,E)$ el grafo de la ontología,
 con pesos $w(s,v)\ge 0$ que aumentan con la frecuencia de uso y disminuyen con su
