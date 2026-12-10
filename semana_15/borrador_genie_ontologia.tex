@@ -207,7 +207,8 @@ su puntuación entre los enlaces que emite. El resultado equivale a modelar a un
 \emph{navegante aleatorio} que sigue enlaces y, de vez en cuando, salta a una página
 cualquiera\footnote{Brin y Page describen $d$ como la probabilidad de aburrirse y
 saltar, pero en la Ec.~\eqref{eq:pagerank} el salto tiene probabilidad $1-d$, y aquí se
-sigue la ecuación. Escrita así, las puntuaciones suman $N$, el número de páginas. Otros
+sigue la ecuación. Escrita así, y si toda página tiene al menos un enlace de salida, las
+puntuaciones suman $N$, el número de páginas. Otros
 autores, como Haveliwala~\cite{haveliwala2002}, dividen $1-d$ entre $N$ para que sumen 1,
 lo que no cambia el orden.}. Los autores proponen además \textbf{personalizar} ese
 salto, dirigiéndolo siempre a una página o a un grupo de páginas, y señalan que así se
@@ -559,13 +560,15 @@ $V_u$ y reparte la puntuación de cada nodo en proporción al peso de sus arista
 donde $W_u(s)=\sum_{(s,t)\in E,\,t\in V_u} w(s,t)$ es el peso total que sale de $s$.
 Esta versión tiene cuatro defectos. (i)~Como cada peso se divide entre el total de su
 nodo de origen, multiplicar por la misma cantidad todas las aristas que salen de un nodo
-no cambia el resultado. Por eso la frecuencia de uso no tiene efecto, ni tampoco la
-antigüedad cuando todos los usos envejecen por igual, como comprueba E0 en la
-Sec.~\ref{sec:simulacion}. (ii)~Los activos que no apuntan a ningún otro nodo
-($W_u=0$) no reparten su puntuación, que se pierde, y al quitar los nodos ocultos
-aparecen más casos así. (iii)~No se especifica la distribución del salto $p_u$.
-(iv)~La documentación puntúa fragmentos, y en esta versión los fragmentos no son
-nodos.
+no cambia el resultado. Por eso cuenta cuántos nodos usan cada activo, pero no cuántas
+veces lo usa cada uno ni la antigüedad común de sus usos, como comprueba E0 en la
+Sec.~\ref{sec:simulacion}. (ii)~Al quitar los nodos ocultos, cada nodo reparte todo su
+peso entre sus aristas visibles, así que una persona con casi toda su actividad oculta
+entrega su voto completo a lo poco que $u$ puede ver. Además, los activos que no apuntan
+a ningún otro nodo ($W_u=0$) pierden su puntuación, de modo que el total no suma 1,
+aunque esa pérdida no cambia el orden. (iii)~No se especifica la distribución del salto
+$p_u$. (iv)~No distingue entre personas, fragmentos y activos, así que no indica qué
+nodos se puntúan ni cómo llega la popularidad de un fragmento a su autor.
 
 \textbf{Formulación propuesta.} Los nodos son personas, fragmentos y activos. Una arista
 persona$\to$fragmento indica uso y tiene peso $w=\sum_k e^{-\lambda a_k}$, donde $a_k$ es
@@ -582,26 +585,34 @@ $G[V_u]$, formado solo por los nodos que $u$ tiene permiso de ver, la puntuació
 \end{gather}
 donde $c_s=c$ para personas y $0$ para el resto (con $0/0:=0$), y
 $\ell_u=\sum_s R_u(s)\bigl(1-\sum_v M_u[s,v]\bigr)$ es la puntuación que ningún nodo
-reparte y que se devuelve al salto para que no se pierda. El umbral $c$ hace que la
-frecuencia cuente en términos absolutos, ya que una persona con pocos usos, o con usos
-antiguos, transmite solo una parte de su voto. El parámetro $\beta$ fija qué parte del
-salto es uniforme y qué parte es personalizada, y el vector $\mathbf{q}_u$ dirige la parte
-personalizada hacia las personas del departamento de $u$, como aproximación a la
-cercanía en el organigrama. En una variante, la mitad de $\mathbf{q}_u$ va a los
-fragmentos certificados que $u$ puede ver, lo que da una ventaja de partida al
-conocimiento modelado.
+reparte, que se devuelve al salto para que el total sume 1 sin cambiar el orden. El
+umbral $c$ hace que la frecuencia cuente en términos absolutos, porque una persona cuyo
+peso de uso $W_u(s)$ no llega a $c$, por tener pocos usos o usos antiguos, transmite solo
+la fracción $W_u(s)/c$ de su voto. Por la misma razón, limita el voto de quien tiene casi
+toda su actividad en nodos que $u$ no puede ver. El parámetro $\beta\in[0,1]$ fija qué
+parte del salto es uniforme, $\mathbf{1}_{V_u}$ vale 1 en los nodos de $V_u$ y 0 en el
+resto, y $\mathbf{q}_u$ reparte por igual la parte personalizada entre las personas
+visibles del departamento de $u$, como aproximación a la cercanía en el organigrama. En
+una variante, la mitad de $\mathbf{q}_u$ se reparte por igual entre los fragmentos
+certificados que $u$ puede ver, lo que da una ventaja de partida al conocimiento
+modelado.
 
-\textbf{Propiedades.} Como el coeficiente del salto es un número, la solución es
-$R_u\propto(I-dM_u^{\top})^{-1}\mathbf{p}_u$, que es única y se normaliza para que
-$\sum R_u=1$. El cálculo iterativo converge, y el error se reduce en un factor $d$ en
-cada paso, porque $\lVert dM_u\rVert_1\le d<1$. Si todos los nodos son visibles,
-$\mathbf{p}_u$ es uniforme, $c=0$, todos los pesos valen 1 y no hay nodos sin aristas de
-salida, se obtiene la Ec.~\eqref{eq:pagerank} dividida por $|V|$. Además, para un mismo
-conjunto visible $V_u$, la puntuación que produce una mezcla de saltos es la misma mezcla
-de las puntuaciones. Por eso no hace falta un cálculo por usuario. Basta calcular por
-adelantado, para cada perfil de permisos, un ranking con salto uniforme y uno por
-departamento, y combinarlos como hace Haveliwala. Si los permisos se asignan por grupos,
-el coste crece con el número de perfiles distintos y no con el de usuarios. La
+\textbf{Propiedades.} Se supone que $\mathbf{q}_u$ es no negativo, suma 1 y solo da peso
+a nodos de $V_u$, de modo que $\mathbf{p}_u$ también suma 1. Cada fila de $M_u$ suma como
+mucho 1, así que $\lVert dM_u^{\top}\rVert_1\le d<1$ y la matriz $I-dM_u^{\top}$ es
+invertible. Por eso la solución es única y vale $R_u=\mathbf{x}_u/\sum_v\mathbf{x}_u(v)$,
+con $\mathbf{x}_u=(I-dM_u^{\top})^{-1}\mathbf{p}_u$. El vector $\mathbf{x}_u$ se obtiene
+iterando $\mathbf{x}\leftarrow dM_u^{\top}\mathbf{x}+\mathbf{p}_u$, y en cada paso el
+error se multiplica como mucho por $d$. Si todos los nodos son visibles, $\mathbf{p}_u$
+es uniforme, $c=0$, todos los pesos valen 1 y no hay nodos sin aristas de salida, se
+obtiene la Ec.~\eqref{eq:pagerank} dividida por $|V|$. Además, para un mismo conjunto
+visible $V_u$, el vector $\mathbf{x}_u$ depende linealmente del salto, pero $R_u$ no,
+porque la puntuación que se devuelve al salto depende del propio salto. Por eso no hace
+falta un cálculo por usuario. Basta calcular por adelantado, para cada perfil de
+permisos, el vector $\mathbf{x}$ con salto uniforme y uno por departamento, combinarlos
+con los pesos $\beta$ y $1-\beta$ como hace Haveliwala y normalizar al final. Si los
+permisos se asignan por grupos, el coste crece con el número de perfiles distintos
+multiplicado por el de departamentos, y no con el de usuarios. La
 alternativa más barata consiste en calcular un único ranking con todos los datos y
 ocultar después lo que cada usuario no tiene permiso de ver, pero esa opción permite
 adivinar algo de lo oculto, como mide E2.
@@ -689,30 +700,33 @@ reportan la mediana y los percentiles 25 y 75.
 
 \subsection{E0. Control negativo}
 
-En un grafo mínimo, la consulta $q_A$ usa la tabla $t_A$ y la consulta $q_B$ usa la
-tabla $t_B$, y se varía cuántas veces se usa cada consulta y con qué antigüedad. La
-Tabla~\ref{tab:e0} muestra que la Ec.~\eqref{eq:ingenua} asigna a ambas tablas la misma
-autoridad aunque cambien la frecuencia o la antigüedad, y que además pierde parte de la
-puntuación total, que suma 0.21 en lugar de 1. La Ec.~\eqref{eq:ontorank}, en cambio, sí
-reacciona. La tabla de la consulta usada 1000 veces queda por delante, y la diferencia
-crece cuando todos los usos son antiguos, porque la consulta con un solo uso antiguo
-transmite casi nada.
+En un grafo mínimo, la persona $a$ usa el fragmento $f_A$ y la persona $b$ usa el
+fragmento $f_B$, que no apuntan a ningún otro nodo. Se varía cuántas veces se usa cada
+fragmento y con qué antigüedad, y el salto es uniforme. La Tabla~\ref{tab:e0} muestra
+que la Ec.~\eqref{eq:ingenua} asigna a ambos fragmentos la misma autoridad aunque cambien
+la frecuencia o la antigüedad, y que además pierde parte de la puntuación total, que suma
+0.21 en lugar de 1, aunque esa pérdida no altera el orden. La Ec.~\eqref{eq:ontorank}, en
+cambio, sí reacciona. El fragmento usado 1000 veces queda por delante, y la diferencia
+crece cuando todos los usos son antiguos, porque la persona con un solo uso antiguo
+transmite casi nada. Como $c=5$, el resultado sería el mismo con 5 usos que con 1000, y
+con 1000 usos frente a 5 ambos fragmentos empatarían.
 
 \begin{table}[t]
 \centering
-\caption{E0. Autoridad relativa de las tablas $t_A$ y $t_B$ en un grafo mínimo.}
+\caption{E0. Autoridad relativa de los fragmentos $f_A$ y $f_B$ en un grafo mínimo.}
 \label{tab:e0}
 \renewcommand{\arraystretch}{1.1}
 \small
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 & \multicolumn{2}{c}{Ec.~\eqref{eq:ingenua}} & Ec.~\eqref{eq:ontorank} \\
 \cmidrule(lr){2-3}\cmidrule(l){4-4}
-Usos de $q_A$ y $q_B$ & $R(t_A)/R(t_B)$ & $\sum R$ & $R(t_A)/R(t_B)$ \\
+Usos de $f_A$ y $f_B$ & $R(f_A)/R(f_B)$ & $\sum R$ & $R(f_A)/R(f_B)$ \\
 \midrule
 1 y 1 & 1.00 & 0.21 & 1.00 \\
 1000 y 1 & 1.00 & 0.21 & 1.58 \\
-1000 y 1, edad 180 d & 1.00 & 0.21 & 1.81 \\
+1000 y 1, edad 180 días & 1.00 & 0.21 & 1.81 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -755,13 +769,16 @@ $\beta$ & Jaccard top-10 \\
 Para un empleado de Ingeniería, que no tiene permiso de ver Finanzas, se comparan dos
 estrategias. La estrategia (a) calcula un único ranking con todos los datos y oculta
 después lo que el usuario no tiene permiso de ver. La estrategia (b) aplica la
-Ec.~\eqref{eq:ontorank} solo sobre lo que el usuario puede ver, $G[V_u]$. Al principio,
+Ec.~\eqref{eq:ontorank} solo sobre lo que el usuario puede ver, $G[V_u]$. En ambas el
+salto es uniforme ($\beta=1$). Al principio,
 los 10 primeros resultados visibles casi coinciden (Jaccard $0.96\pm0.07$). Luego se
 modifica \emph{solo} la parte oculta, triplicando los usos de la mitad del personal de
 Finanzas sobre sus fragmentos y cambiando los autores dentro de Finanzas. Con (b), las
 puntuaciones visibles no cambian, como cabe esperar por construcción (distancia $L_1$
 igual a 0). Con (a), cambian en $0.066\pm0.012$ ($L_1$), y los 10 primeros resultados
-visibles cambian en el 37\,\% de las repeticiones. Así, un usuario sin acceso a Finanzas
+visibles cambian en el 37\,\% de las repeticiones. Con el valor base $\beta=0.5$, la fuga
+es menor ($0.024\pm0.004$) y los 10 primeros cambian en el 7\,\% de las repeticiones.
+Así, un usuario sin acceso a Finanzas
 podría deducir algo de la actividad de ese departamento solo con observar sus propias
 puntuaciones. Calcular un ranking por cada perfil de permisos evita esa fuga y, gracias a
 la propiedad descrita en la Sec.~\ref{sec:ontorank}, el coste crece con el número de
@@ -870,7 +887,9 @@ La Tabla~\ref{tab:e3} y la Fig.~\ref{fig:e3} muestran cuatro resultados.
 
 \begin{table}[t]
 \centering
-\caption{E3. Sensibilidad de $n^*$ (mediana y percentiles 25--75) al cambiar un parámetro cada vez.}
+\caption{E3. Sensibilidad de $n^*$ (mediana y percentiles 25--75) al cambiar un parámetro cada vez.
+Las dos primeras columnas no restan peso a los usos antiguos ($\lambda=0$), por lo que la
+vida media no las afecta.}
 \label{tab:sens}
 \renewcommand{\arraystretch}{1.1}
 \footnotesize
@@ -885,8 +904,8 @@ $\beta = 0.2$ & 4 (3--4) & $>40$ & $>40$ \\
 $\beta = 0.8$ & 4 (3--5) & 14 (13--16) & $>40$ \\
 $c = 2$ & 4 (3--4) & 29 (24--31) & $>40$ \\
 $c = 10$ & 4 (3--4) & 34 (32--39) & $>40$ \\
-vida media $= 30$ d & 4 (3--4) & 31 (28--35) & $>40$ \\
-vida media $= 120$ d & 4 (3--4) & 31 (28--35) & $>40$ \\
+vida media $= 30$ días & 4 (3--4) & 31 (28--35) & $>40$ \\
+vida media $= 120$ días & 4 (3--4) & 31 (28--35) & $>40$ \\
 \bottomrule
 \end{tabular}
 \end{table}
