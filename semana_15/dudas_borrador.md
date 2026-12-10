@@ -794,3 +794,19 @@ En la sesión se dice que la ontología combina ambas cosas y construye una vers
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 25. "Una suma ponderada sería igual de compatible"
+
+**Pregunta.** Final del párrafo "Lo que se sabe". "Es la intuición de PageRank trasladada a la empresa… Sin embargo, una suma ponderada de esas señales, sin ningún cálculo sobre el grafo, sería igual de compatible con lo documentado." "¿?"
+
+**Respuesta.** La frase dice que, con lo publicado, hay dos maneras de calcular la puntuación y no se puede saber cuál usa Databricks.
+
+*Manera 1, sobre el grafo, como PageRank.* La importancia viaja por las flechas. El panel del CFO es importante porque lo usa el CFO, y el CFO es importante porque lo que él usa y escribe es importante. Es circular, y se resuelve calculando por rondas sobre todo el grafo, como en la Fig. 25 de Hogan.
+
+*Manera 2, suma ponderada.* Cada fragmento recibe puntos por sus propias características, con una fórmula fija, por ejemplo puntuación = a·(certificado) + b·(número de usos) + c·(actualidad) + d·(cargo del autor). No viaja nada por el grafo ni hay rondas. El panel del CFO sube porque el organigrama dice que su usuario es el CFO, y ese cargo suma puntos.
+
+Las dos maneras usan las mismas señales que nombran la documentación y la sesión (autor, popularidad, uso, actualidad). Las dos ponen arriba el panel del CFO. La documentación solo enumera las señales y no dice si la importancia se propaga. Por eso, desde fuera, no se puede distinguir una de otra. Ghodsi dice que OntoRank es "similar" a PageRank, y es plausible, pero lo publicado no lo demuestra.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
