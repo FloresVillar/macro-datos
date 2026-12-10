@@ -508,3 +508,21 @@ Para OntoRank, este es el punto clave. En RAG, la decisión de qué llega al mod
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 12. Qué parte de RAG usa Genie
+
+**Pregunta.** En el resumen, "Genie adopta el principio de RAG en sentido amplio, con el texto a SQL como vía principal". "No logro ver qué parte de RAG se usa en esa aseveración."
+
+**Respuesta.** La frase mezcla dos cosas.
+
+*Lo que Genie toma de RAG.* La idea central de RAG es buscar información fuera del modelo antes de responder y dársela como contexto. Así el conocimiento se actualiza cambiando esa memoria externa, sin reentrenar, y la respuesta puede mostrar sus fuentes. Genie hace eso. Antes de responder busca en la ontología los fragmentos y definiciones relevantes, los ordena por autoridad y se los pasa al modelo. Eso es "el principio de RAG en sentido amplio".
+
+*Lo que no toma.* No usa la arquitectura de Lewis. No hay recuperador y generador entrenados juntos, ni búsqueda MIPS sobre pasajes, ni paso Marginalize.
+
+*Dónde entra el texto a SQL.* En RAG lo recuperado son trozos de texto que ya contienen la respuesta. En Genie, para datos en tablas, lo recuperado no basta. Con las definiciones recuperadas, el modelo escribe una consulta SQL, la ejecuta sobre los datos actuales y responde con el resultado. Por ejemplo, ante "¿cuántos usuarios activos hubo esta semana?", la ontología dice qué es un usuario activo y en qué tabla está, y el SQL trae el número. Solo para documentos de Drive, Jira o Confluence, Genie Search funciona como el RAG clásico y recupera trozos de texto.
+
+**Reemplazo propuesto para el resumen:** "…y que Genie aplica la idea central de RAG, que consiste en buscar información fuera del modelo antes de responder, aunque lo que recupera son sobre todo definiciones con las que después escribe consultas SQL sobre los datos de la empresa."
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
