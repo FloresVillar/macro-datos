@@ -688,3 +688,17 @@ Ese registro de gasto es la fuente del caso "Gasto en tokens" de la sección IV.
 **Cambios en el `.tex`:** frase de la subsección de Unity Catalog reemplazada por la propuesta.
 
 ---
+
+## 19. ¿Qué significa que una ontología es formal?
+
+**Pregunta.** En la sección "Qué tipo de objeto es la ontología", "para Hogan et al., una ontología es formal". "¿O sea, sigue formalismos matemáticos o qué?"
+
+**Respuesta.** Sí, en el sentido de la lógica formal, que es una rama de la matemática. No se trata de ecuaciones. Significa que la ontología se escribe en un lenguaje con reglas precisas, donde cada enunciado tiene un único significado y está definido qué se puede concluir de él. Hogan cita como estándar el Web Ontology Language (OWL), basado en las lógicas de descripción.
+
+Gracias a eso, una computadora puede deducir hechos nuevos sin intervención humana. Por ejemplo, si la ontología contiene el axioma "Food Festival es una subclase de Festival", y el grafo dice que EID15 es un Food Festival, la máquina concluye con certeza que EID15 es un Festival.
+
+Un fragmento de Genie como "un usuario activo es un usuario distinto, sin duplicados en todas las plataformas" está en lenguaje natural. Una persona o un LLM lo entienden, pero no hay reglas que permitan a la máquina deducir de él nuevos hechos con certeza. Esa es la diferencia que marca el paper.
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
