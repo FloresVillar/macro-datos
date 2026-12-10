@@ -702,3 +702,27 @@ Un fragmento de Genie como "un usuario activo es un usuario distinto, sin duplic
 **Cambios en el `.tex`:** la frase pasa a "Para Hogan et al., una ontología se escribe en un lenguaje lógico formal, como OWL, y sus axiomas permiten inferir hechos nuevos de forma automática."
 
 ---
+
+## 20. "Lo que se sabe" de OntoRank, en palabras más simples
+
+**Pregunta.** El párrafo "Lo que se sabe" de la subsección de OntoRank, "en palabras más simples pero sin dejar de ser técnicos".
+
+**Respuesta.** El párrafo dice cinco cosas.
+
+*No hay algoritmo publicado.* Solo se conocen las señales. La documentación nombra origen, frecuencia de uso y actualidad. La sesión añade autor y popularidad, y dos diferencias con la Web, el organigrama y el control de acceso.
+
+*Hay una sola pieza recursiva.* Recursiva significa que su resultado depende de sí misma, como en PageRank, donde una página es importante si la enlazan páginas importantes. En OntoRank esa pieza es la autoridad del autor. Si los fragmentos de un autor se usan mucho, sube su autoridad en ese dominio. Y si su autoridad sube, sube la puntuación de sus fragmentos. Autores y fragmentos se refuerzan mutuamente.
+
+*Se parece más a HITS o a Haveliwala que al PageRank global.* En HITS también hay dos tipos de nodo que se refuerzan entre sí, las páginas que son buenas fuentes y las que enlazan a buenas fuentes. Aquí son autores y fragmentos. Además, la autoridad se calcula por dominio, como el PageRank por temas de Haveliwala. El PageRank global, en cambio, da una sola puntuación por nodo para todo.
+
+*El ejemplo del CFO.* El panel que usa el CFO es importante porque lo usa una persona importante. Es la idea de PageRank llevada a la empresa.
+
+*La advertencia final.* Con lo publicado no se puede distinguir un algoritmo sobre el grafo de una simple suma ponderada, del tipo puntuación = a·origen + b·frecuencia + c·actualidad + d·autor. Las dos explicarían igual lo documentado. Por eso la analogía con PageRank es plausible, pero no está demostrada.
+
+**Reemplazo propuesto para el párrafo:**
+
+"Lo que se sabe. Databricks no ha publicado el algoritmo de OntoRank. La documentación indica que la puntuación de cada fragmento depende de su origen, su frecuencia de uso y su actualidad, y la sesión añade el autor y la popularidad. La sesión menciona además dos diferencias respecto a la Web, la existencia de un organigrama y el control de acceso. El único componente recursivo descrito, es decir, que depende de su propio resultado como en PageRank, es la autoridad del autor. La autoridad de un autor en un dominio crece con la popularidad de sus fragmentos y, a la vez, eleva la puntuación de esos fragmentos. Este refuerzo mutuo entre autores y fragmentos, calculado por dominio, se parece más a HITS, donde las buenas fuentes y quienes las enlazan se refuerzan entre sí, o al PageRank por temas de Haveliwala, que al PageRank global, que asigna una única puntuación a cada nodo. La sesión también afirma que, como todo acceso pasa por Unity Catalog, el sistema sabe "cuál es el panel de finanzas que usa nuestro CFO". Es la intuición de PageRank trasladada a la empresa, según la cual un activo es importante si lo usan personas importantes. Sin embargo, una suma ponderada de esas señales, sin ningún cálculo sobre el grafo, sería igual de compatible con lo documentado."
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
