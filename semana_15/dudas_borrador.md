@@ -699,6 +699,6 @@ Gracias a eso, una computadora puede deducir hechos nuevos sin intervención hum
 
 Un fragmento de Genie como "un usuario activo es un usuario distinto, sin duplicados en todas las plataformas" está en lenguaje natural. Una persona o un LLM lo entienden, pero no hay reglas que permitan a la máquina deducir de él nuevos hechos con certeza. Esa es la diferencia que marca el paper.
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** la frase pasa a "Para Hogan et al., una ontología se escribe en un lenguaje lógico formal, como OWL, y sus axiomas permiten inferir hechos nuevos de forma automática."
 
 ---
