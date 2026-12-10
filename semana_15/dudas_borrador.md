@@ -535,6 +535,16 @@ Pan propone esta clasificación porque cada parte cubre la debilidad de la otra.
 
 *Frase para la diapositiva.* "Lo que se aprende de patrones puede fallar, por eso lleva un grado de confianza. En Genie, ese grado es la puntuación de autoridad."
 
+**Repregunta.** El usuario muestra su diapositiva con las Fig. 1 y 25 de Hogan lado a lado y pide la explicación de "por qué hace falta una puntuación" para esa diapositiva, no con otra imagen.
+
+*Hilo de la diapositiva.* La Fig. 1 muestra por qué hace falta una puntuación. La Fig. 25 muestra cómo se calcula una puntuación sobre un grafo. OntoRank junta las dos ideas.
+
+*Fig. 1, por qué hace falta una puntuación.* En la Fig. 1, los dos eventos, EID15 y EID16, tienen a la vez el tipo Food Festival y el tipo Open Market. Del grafo se podría aprender la regla "todo Food Festival es también Open Market". Se cumple en 2 de 2 casos, pero nada garantiza que se cumpla en el próximo evento. Es conocimiento inductivo, aprendido de un patrón, útil pero falible. Hogan da un ejemplo con cifras. La regla "toda capital tiene aeropuerto internacional" se cumple en 187 de 195 capitales, una confianza de 0.959, y falla en Vaduz. Por eso lo aprendido necesita un número que diga cuánto confiar en ello. Los fragmentos que Genie aprende del uso están en la misma situación. (El ejemplo del Food Festival es propio, construido sobre la figura. El de las capitales es de Hogan.)
+
+*Fig. 25, cómo se calcula una puntuación sobre el grafo.* PageRank da a cada nodo un número a partir de la estructura. San Pedro termina con la puntuación más alta porque a él llegan más rutas. OntoRank aplica la misma idea a la empresa. Un fragmento gana autoridad si lo usan muchas personas, y más aún si son personas con autoridad en ese dominio.
+
+*Frase para la diapositiva.* "Lo que se aprende de un grafo puede fallar, por eso necesita una puntuación (Fig. 1). PageRank muestra cómo calcularla a partir de quién apunta a quién (Fig. 25). OntoRank combina ambas ideas."
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
