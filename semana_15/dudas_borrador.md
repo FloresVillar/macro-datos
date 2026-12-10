@@ -826,6 +826,25 @@ La Ec. 3 final y el párrafo "Propiedades" no pasaron por una segunda revisión.
 - "porque $\lVert dM_u\rVert_1\le d<1$" pasa a "porque cada fila de $M_u$ suma como máximo 1, así que $\lVert dM_u^{\top}\rVert_1\le d<1$".
 - La frase de la mezcla pasa a "la solución sin normalizar, $(I-dM_u^{\top})^{-1}\mathbf{p}_u$, es lineal en $\mathbf{p}_u$. Por eso basta calcular por adelantado, para cada perfil de permisos, la solución sin normalizar con salto uniforme y la de cada departamento, combinarlas como hace Haveliwala y normalizar al final".
 
+**Repregunta.** "Para la fórmula 2 y 3" (lanzar el revisor adversarial).
+
+*Resultado.* Un revisor independiente, sin el contexto de la conversación, revisó las Ec. 2 y 3, el párrafo "Propiedades" y el código. Se volvieron a correr sus scripts y las cifras coinciden. Ningún hallazgo invalida las cifras de E0, E1 ni E3. El código implementa la Ec. 3 tal como está escrita, y E0 y E2 se reproducen exactamente.
+
+*Lo que encontró, de más a menos grave.*
+1. La mezcla de saltos solo es exacta para el vector sin normalizar. Con la puntuación normalizada, el top 10 cambia en el 37 % de las repeticiones. Confirma la sospecha de la duda 26.
+2. La norma está mal escrita. Debe ser $\lVert dM_u^{\top}\rVert_1$. En la empresa simulada, $\lVert dM_u\rVert_1$ vale 2.97. La convergencia sí es cierta. Confirma la otra sospecha.
+3. E2 usa un salto uniforme ($\beta=1$) sin decirlo, aunque el valor base es 0.5. Con $\beta=0.5$ la fuga baja de 0.066 a 0.024 y el top 10 cambia en el 7 % de las repeticiones, no en el 37 %. La conclusión se mantiene, pero la cifra depende de ese supuesto.
+4. E0 describe un grafo distinto del que se ejecuta. El texto habla de consultas que usan tablas, pero el código trata a $q_A$ y $q_B$ como personas. Leído al pie de la letra, con consultas como fragmentos, la Ec. 3 daría 1.00 en todas las filas. Las cifras son correctas si se describe como dos personas que usan dos fragmentos. Además, con $c=5$, 5 usos dan lo mismo que 1000.
+5. La puntuación que pierde la Ec. 2 no cambia el orden. La Ec. 2 normalizada coincide exactamente con la Ec. 3 con $c=0$. La diferencia real entre ambas es el umbral $c$, el grafo con tipos de nodo y la definición del salto. El efecto más grave de quitar nodos ocultos es otro. Una persona con casi toda su actividad oculta entrega su voto completo a lo poco que el usuario ve.
+6. El defecto (i) está exagerado. En la Ec. 2 sí cuenta cuántos nodos distintos usan algo. Lo que se cancela es el total de usos de cada nodo de origen.
+7. El defecto (iv) contradice al propio paper, que describe el grafo de la ontología con usuarios, activos y fragmentos como nodos.
+8. Faltan supuestos sobre $\mathbf{p}_u$ y $\mathbf{q}_u$, como que suman 1 y que reparten por igual.
+9. La nota sobre la Ec. 1 dice que las puntuaciones suman $N$, y eso solo vale si toda página tiene enlaces de salida.
+10. Las variantes V1 a V3 de E3 no restan peso a lo antiguo ($\lambda=0$), y el texto no lo dice. Por eso la vida media no mueve las dos primeras columnas de la tabla de sensibilidad.
+11. Hay choques de notación. Son $q_A$ frente a $\mathbf{q}_u$, y "d" como amortiguación y como días.
+
+*Corrección a las dudas 27 a 29.* Lo explicado ahí necesita tres matices. La puntuación que se pierde en la Ec. 2 hace que no sume 1, pero no cambia el orden. La Ec. 2 no dice que las personas no sean nodos, y si lo son, el número de usuarios distintos sí cuenta. En E3, V1 es la Ec. 3 sin restar peso a los usos antiguos.
+
 **Cambios en el `.tex`:** ninguno por ahora.
 
 ---
