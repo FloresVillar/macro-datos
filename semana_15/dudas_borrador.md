@@ -575,6 +575,10 @@ La diferencia es que en DILIGENT los cambios locales los hacen personas de forma
 
 Además, hay un filtro anterior que no es OntoRank. Los permisos de Unity Catalog quitan primero lo que el usuario no tiene permiso de ver. OntoRank ordena solo lo que queda.
 
+**Repregunta.** "Eso, conocimiento. La acción ya la hace el LLM."
+
+Exacto. OntoRank elige qué conocimiento recibe el LLM, y el LLM decide qué hacer con él, como escribir la consulta SQL, redactar la respuesta o pedir una aclaración. Frase para la diapositiva: "OntoRank elige el conocimiento. El LLM actúa con él."
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
