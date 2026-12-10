@@ -507,7 +507,9 @@ Para OntoRank, este es el punto clave. En RAG, la decisión de qué llega al mod
 
 **Repregunta.** "Ahora explica la figura de Pan para el PPT."
 
-*Cómo leerla.* La figura tiene tres paneles, (a), (b) y (c). En los tres, la caja amarilla es el LLM y la caja azul es el grafo de conocimiento (KGs). Las flechas huecas indican qué pasa de una caja a otra.
+*Siglas.* KG es la sigla en inglés de *Knowledge Graph*, grafo de conocimiento, y KGs es su plural. Es lo mismo que la Fig. 1 de Hogan, un grafo donde los nodos son cosas y las flechas son relaciones entre ellas. LLM es la sigla de *Large Language Model*, modelo de lenguaje grande, como ChatGPT o GPT-4.
+
+*Cómo leerla.* La figura tiene tres paneles, (a), (b) y (c). En los tres, la caja amarilla es el LLM y la caja azul es el grafo de conocimiento (KG). Las flechas huecas indican qué pasa de una caja a otra.
 
 En el panel (a), KG-enhanced LLMs, el grafo está arriba y el LLM abajo. La flecha que baja lleva hechos estructurados (Structural Fact), conocimiento de un dominio (Domain-specific Knowledge) y razonamiento simbólico (Symbolic-reasoning). Abajo, el texto entra al LLM y el LLM produce la salida. El protagonista es el LLM, y el grafo le da conocimiento fiable. Pan distingue dos momentos para hacerlo, al entrenar el modelo o al responder. Si se hace al responder, el modelo accede a conocimiento actualizado sin reentrenarse. Pan incluye a RAG en este grupo.
 
