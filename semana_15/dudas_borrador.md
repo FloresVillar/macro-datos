@@ -523,6 +523,24 @@ Para OntoRank, este es el punto clave. En RAG, la decisión de qué llega al mod
 
 **Reemplazo propuesto para el resumen:** "…y que Genie aplica la idea central de RAG, que consiste en buscar información fuera del modelo antes de responder, aunque lo que recupera son sobre todo definiciones con las que después escribe consultas SQL sobre los datos de la empresa."
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** frase del resumen reemplazada por la propuesta y conclusión 4 ajustada con la misma idea.
+
+---
+
+## 13. Qué es DILIGENT
+
+**Pregunta.** "¿Qué es DILIGENT?"
+
+**Respuesta.** DILIGENT es una metodología para construir y mantener una ontología entre muchos equipos a la vez. Hogan la cita como uno de los primeros métodos ágiles de ingeniería de ontologías. El nombre es una sigla en inglés de "ingeniería de ontologías distribuida, poco controlada y en evolución".
+
+Su idea es separar dos niveles. Hay una parte central, compartida por toda la organización. Además, cada equipo mantiene sus propios cambios locales, adaptados a lo que necesita. Un proceso de revisión decide qué cambios locales merecen subir a la parte central. Así la ontología común crece sin que cada equipo la modifique por su cuenta.
+
+Hogan da el ejemplo de SNOMED CT, una terminología médica de referencia. Hay un núcleo internacional y extensiones de cada país. Un grupo de autores decide qué extensiones nacionales pasan al núcleo.
+
+*Relación con Genie.* La parte central es el conocimiento modelado y certificado. El nivel local son los fragmentos que Genie aprende del uso de cada equipo. El proceso de revisión es la cola de revisión, que propone a los administradores certificar lo que se usa mucho y está bien valorado. Por ejemplo, si Ventas usa una definición propia de "cliente activo" y muchos la valoran bien, la cola la propone y un administrador decide si pasa a ser la definición oficial de toda la empresa.
+
+La diferencia es que en DILIGENT los cambios locales los hacen personas de forma deliberada. En Genie el nivel local se aprende solo, observando el uso.
+
+**Cambios en el `.tex`:** ninguno.
 
 ---

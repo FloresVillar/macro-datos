@@ -64,8 +64,9 @@ ontología es, en la práctica, un glosario oficial definido por la empresa más
 de fragmentos que Genie aprende solo observando cómo trabaja la gente, organizados como un
 mapa de quién usa qué y no como un sistema de reglas lógicas capaz de deducir hechos
 nuevos; que la analogía con PageRank es plausible, pero la documentación solo describe
-atributos de nodo; y que Genie adopta el principio de RAG en sentido amplio, con el texto
-a SQL como vía principal. Además, se simula una formulación interpretativa de OntoRank sobre una empresa
+atributos de nodo; y que Genie aplica la idea central de RAG, que consiste en buscar información fuera
+del modelo antes de responder, aunque lo que recupera son sobre todo definiciones con
+las que después escribe consultas SQL sobre los datos de la empresa. Además, se simula una formulación interpretativa de OntoRank sobre una empresa
 ficticia, solo para ilustrar su comportamiento. En esa simulación, si solo se mira la
 popularidad de cada fragmento, una definición equivocada pero muy usada termina ganándole
 a la correcta, aunque la autoridad pase de quien usa a lo usado como en PageRank. Dar
@@ -957,9 +958,11 @@ cifra en 10 dólares\sv{}~\cite{video}.
         propios de cada fragmento. El único elemento que se realimenta, la autoridad del
         autor en cada dominio, se parece más a HITS o al PageRank por temas. Sin el
         algoritmo publicado no se puede afirmar más.
-  \item Genie aplica el principio de RAG en sentido amplio, como un agente que usa
-        herramientas y que, para datos en tablas, traduce las preguntas a SQL. Además,
-        separa un índice de metadatos, la ontología, de uno de contenido, Genie Search.
+  \item Genie aplica la idea central de RAG, que consiste en buscar información fuera
+        del modelo antes de responder, pero no su arquitectura. Lo que recupera son sobre
+        todo definiciones de la ontología, con las que después escribe consultas SQL
+        sobre los datos de la empresa. Además, separa un índice de metadatos, la
+        ontología, de uno de contenido, Genie Search.
   \item En la simulación, que la autoridad pase de quien usa a lo usado no impide que
         una definición errónea muy usada supere a la correcta. La protección proviene de
         dar ventaja a lo certificado y restar peso a lo antiguo, y su eficacia depende de
