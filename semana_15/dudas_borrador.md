@@ -638,3 +638,17 @@ La misma idea con "glosario" aparece en el cuerpo (tabla de correspondencias, se
 **Cambios en el `.tex`:** frase del resumen reemplazada por la propuesta. La misma idea se alineó en la tabla de correspondencias, en la sección sobre qué tipo de objeto es la ontología y en la conclusión 2. Ya no queda "glosario" en el paper.
 
 ---
+
+## 16. ¿Los fragmentos son lógica de negocio y no datos?
+
+**Pregunta.** "Estamos en la sección IV. Según la Tabla 1, los fragmentos son lógica de negocio, ¿no? Más que datos."
+
+**Respuesta.** Sí. Los fragmentos son conocimiento sobre los datos, no los datos mismos. La Tabla 1 da tres tipos. Hay definiciones de métricas, como "un usuario activo es un usuario distinto, sin duplicados en todas las plataformas". Hay indicaciones de qué fuente usar, como "las preguntas sobre ingresos se responden con el agente Finance Genie". Y hay reglas de negocio.
+
+Los datos siguen en las tablas de Unity Catalog. Genie los obtiene ejecutando SQL. Por ejemplo, un fragmento dice cómo se calculan los ingresos y en qué tabla están. El monto de ingresos de esta semana sale de la consulta SQL sobre esa tabla, no del fragmento.
+
+Por eso el resumen habla de "grafo de metadatos" y de "fragmentos de lógica de negocio". Y por eso importa tanto qué fragmento gana en OntoRank. Una definición equivocada no es un dato erróneo aislado. Es una regla de cálculo que contamina todas las respuestas que la usan.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
