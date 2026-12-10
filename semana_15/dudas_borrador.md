@@ -829,3 +829,24 @@ La Ec. 3 final y el párrafo "Propiedades" no pasaron por una segunda revisión.
 **Cambios en el `.tex`:** ninguno por ahora.
 
 ---
+
+## 27. ¿Qué es "Una adaptación directa y por qué falla"?
+
+**Pregunta.** "'Una adaptación directa y por qué falla', ¿qué es?"
+
+**Respuesta.** Es la forma más obvia de llevar PageRank (Ec. 1) a la ontología de Genie, escrita como Ec. 2. El paper la presenta para mostrar que no basta y para justificar la Ec. 3. Fue además la primera versión de nuestra fórmula, la que el revisor adversarial encontró defectuosa.
+
+*Qué hace.* Toma el grafo de la ontología y pone un peso a cada flecha según el uso, mayor cuanto más se usa y cuanto más reciente es. Deja solo los nodos que el usuario tiene permiso de ver. Luego aplica PageRank. Cada nodo reparte su puntuación entre sus flechas de salida, en proporción al peso de cada una.
+
+*Por qué falla.* Tiene cuatro defectos.
+
+1. Repartir en proporción borra la frecuencia. Si una consulta se usó 1000 veces y apunta a una tabla, envía el 100 % de su puntuación a esa tabla. Si otra consulta se usó una sola vez, también envía el 100 % a la suya. Al dividir entre el total, el "cuánto se usó" desaparece. Pasa lo mismo con la antigüedad cuando todos los usos son igual de viejos. En E0 las dos tablas quedan empatadas (cociente 1.00).
+2. Las tablas no apuntan a nada, así que la puntuación que reciben no tiene adónde ir y se pierde. En E0 la puntuación total suma 0.21 en lugar de 1. Además, al ocultar nodos por permisos aparecen más casos así.
+3. No dice adónde va el salto aleatorio, es decir, no especifica la personalización.
+4. Ordena tablas y activos, pero lo que Genie puntúa son fragmentos, y en esta versión los fragmentos no son nodos.
+
+La Ec. 3 corrige los cuatro. Usa un umbral para que la frecuencia cuente, devuelve al salto la puntuación perdida, define la personalización y pone los fragmentos como nodos.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
