@@ -652,3 +652,23 @@ Por eso el resumen habla de "grafo de metadatos" y de "fragmentos de lógica de 
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 17. Figura 2 del paper
+
+**Pregunta.** "Explica la figura 2." Es el esquema de Genie Ontology de la sección IV.
+
+**Respuesta.** La figura se lee de arriba abajo, en tres filas. Arriba están las fuentes que alimentan la ontología. En el medio está la ontología. Abajo están quienes la consultan.
+
+*Fila de arriba.* La caja Unity Catalog aporta lo modelado, es decir, las tablas, las vistas de métricas con las definiciones oficiales y los permisos. La caja Uso reúne consultas SQL, paneles, agentes y dbt. De ahí Genie extrae los fragmentos aprendidos, la lógica de negocio que la gente ya escribió al trabajar. La caja Externas reúne Drive, Jira, Power BI y Workday, que aportan documentos, definiciones de herramientas de BI y el organigrama.
+
+*Caja del medio.* Genie Ontology junta lo modelado y los fragmentos aprendidos, y da a cada fragmento una puntuación de autoridad. La marca † junto a OntoRank indica que ese nombre solo aparece en la sesión, no en la documentación. OntoRank está dentro de esta caja. Es el paso que ordena los fragmentos antes de pasarlos hacia abajo.
+
+*Fila de abajo.* Genie One es la interfaz para usuarios de negocio. Genie Code es el agente de programación. Agentes externos vía MCP son agentes de otras plataformas. Los tres consultan la misma ontología.
+
+*Pie de la figura.* Los permisos de Unity Catalog limitan lo que ve cada usuario. La excepción documentada son los fragmentos de fuentes externas, por ejemplo una definición de Power BI, que quedan visibles para toda la cuenta.
+
+*Lo que la figura no muestra.* Los datos mismos no pasan por la ontología. La ontología guarda lógica de negocio. Cuando Genie necesita una cifra, escribe SQL y consulta directamente las tablas.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
