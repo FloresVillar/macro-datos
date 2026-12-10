@@ -555,6 +555,16 @@ Pan propone esta clasificación porque cada parte cubre la debilidad de la otra.
 
 *Frase para la diapositiva.* "Deductivo (Fig. 1). Con una regla declarada se concluye, con certeza, que EID15 está en Santiago. Inductivo (Fig. 25). Del patrón de rutas se estima que San Pedro es el centro, y la estimación puede fallar. OntoRank es inductivo, por eso lo certificado prevalece."
 
+**Repregunta.** "¿Cuál Vaduz?", mirando la Fig. 30 de Hogan.
+
+Vaduz no está en la figura. Es un dato del texto de Hogan, al inicio de su capítulo de conocimiento inductivo, donde cuenta que la regla de las capitales se cumple en 187 de 195 capitales del mundo. En la diapositiva conviene usar solo lo que se ve en la imagen.
+
+*Deductivo en la Fig. 30.* Se declara la regla "un vuelo entre dos aeropuertos del mismo país es doméstico". IQQ apunta con country a Chile, y ARI también. Entonces el vuelo IQQ–ARI es doméstico, con certeza. Es la flecha domestic flight que se ve entre ambos.
+
+*Inductivo en la Fig. 30.* Siguiendo las flechas, Santiago es capital y su aeropuerto SCL es International Airport. Lima es capital y su aeropuerto LIM también es International Airport. De ahí se aprende el patrón "el aeropuerto cerca de una capital es internacional", que se cumple en 2 de 2 casos. Es un patrón, no una regla declarada.
+
+*Un fallo visible en la misma figura.* Si se mira solo los vuelos, IQQ–ARI es doméstico, ARI–SCL es doméstico y SCL–LIM es internacional. El patrón "todo vuelo es doméstico" se cumple en 2 de 3 casos, una confianza de 0.67. Falla en SCL–LIM. Por eso lo inductivo lleva un grado de confianza.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
