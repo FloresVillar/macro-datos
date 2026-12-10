@@ -59,11 +59,12 @@ se ordenan con una puntuación de autoridad llamada OntoRank, descrita como ``si
 PageRank ``pero un poco distinta''. Este artículo contrasta esa propuesta con cinco trabajos
 académicos (grafos de conocimiento, PageRank, su variante personalizada por temas,
 generación aumentada por recuperación e integración de LLM con grafos de conocimiento) y
-con la documentación oficial del producto. Se argumenta que lo que Databricks llama
-ontología es, en la práctica, un glosario oficial definido por la empresa más un conjunto
-de fragmentos que Genie aprende solo observando cómo trabaja la gente, organizados como un
-mapa de quién usa qué y no como un sistema de reglas lógicas capaz de deducir hechos
-nuevos; que la analogía con PageRank es plausible, pero la documentación solo describe
+con la documentación oficial del producto. Se argumenta que lo que Databricks denomina
+ontología es, en la práctica, una capa semántica gobernada por la organización (métricas,
+dominios y conceptos certificados), ampliada con fragmentos de lógica de negocio que Genie
+extrae automáticamente de los registros de uso, y estructurada como un grafo de metadatos
+que relaciona usuarios, activos y fragmentos, no como una ontología formal con axiomas que
+permitan inferir hechos nuevos; que la analogía con PageRank es plausible, pero la documentación solo describe
 atributos de nodo; y que Genie aplica la idea central de RAG, que consiste en buscar información fuera
 del modelo antes de responder, aunque lo que recupera son sobre todo definiciones con
 las que después escribe consultas SQL sobre los datos de la empresa. Además, se simula una formulación interpretativa de OntoRank sobre una empresa
@@ -464,8 +465,9 @@ literatura. Las subsecciones siguientes desarrollan los puntos más discutibles.
 Genie Ontology & Grafo de conocimiento empresarial ligero~\cite{hogan2021} &
 Según el fabricante, cumple las tendencias que describen Hogan et~al., con fuentes
 diversas, gran escala\sv, actualización continua y un esquema sencillo (dominios,
-métricas y páginas). Es un glosario oficial más fragmentos aprendidos del uso, no una
-ontología formal, porque no tiene reglas lógicas que permitan deducir hechos nuevos. \\
+métricas y páginas). Es una capa semántica gobernada, ampliada con fragmentos extraídos de los
+registros de uso y estructurada como grafo de metadatos. No es una ontología formal,
+porque carece de axiomas que permitan inferir hechos nuevos. \\
 Conocimiento modelado & Ingeniería de ontologías~\cite[§6.5.1]{hogan2021} &
 Lo revisan y certifican personas, y fija el significado de términos como ``ingresos''. \\
 Conocimiento aprendido & Aprendizaje de ontologías y extracción~\cite[§6.5.2]{hogan2021} &
@@ -503,14 +505,15 @@ toda la cuenta. \\
 
 \subsection{Qué tipo de objeto es la ``ontología''}
 
-Para Hogan et~al., una ontología es formal y permite deducir hechos nuevos de forma
-automática. Los fragmentos aprendidos, en cambio, son frases en lenguaje natural, como
+Para Hogan et~al., una ontología es formal y sus axiomas permiten inferir hechos nuevos
+de forma automática. Los fragmentos aprendidos, en cambio, son frases en lenguaje natural, como
 ``Un `usuario activo' es un usuario distinto, sin duplicados en todas las
-plataformas''~\cite{doc_ontology}, y el sistema no razona lógicamente sobre ellas. Lo más
+plataformas''~\cite{doc_ontology}, y el sistema no aplica inferencia lógica sobre ellas. Lo más
 formal son las vistas de métricas, que fijan cómo se calcula cada medida. Por eso Genie
-Ontology se describe mejor como un glosario oficial definido por la empresa (lo que la
-industria llama capa semántica) más un conjunto de fragmentos aprendidos del uso. Esa
-estructura coincide con la tendencia empresarial a usar ontologías ligeras, pero no con
+Ontology se describe mejor como una capa semántica gobernada por la organización
+(métricas, dominios y conceptos que la empresa define y certifica), ampliada con
+fragmentos de lógica de negocio extraídos de los registros de uso y estructurada como un
+grafo de metadatos que relaciona usuarios, activos y fragmentos. Esa estructura coincide con la tendencia empresarial a usar ontologías ligeras, pero no con
 la noción formal de ontología.
 
 La distinción entre conocimiento modelado y aprendido tampoco equivale a la distinción
@@ -951,8 +954,9 @@ cifra en 10 dólares\sv{}~\cite{video}.
         \emph{contexto} y no la capacidad del modelo. Los resultados de Lewis et~al.\ son
         coherentes con esa idea en preguntas de conocimiento general, pero no hay
         evidencia independiente para el ámbito empresarial.
-  \item Genie Ontology es un glosario oficial definido por la empresa más un conjunto de
-        fragmentos aprendidos del uso, no una ontología formal. Combina la ingeniería y
+  \item Genie Ontology es una capa semántica gobernada por la organización, ampliada con
+        fragmentos de lógica de negocio extraídos de los registros de uso y estructurada
+        como un grafo de metadatos, no una ontología formal con axiomas. Combina la ingeniería y
         el aprendizaje de ontologías con un proceso de revisión similar a DILIGENT.
   \item La analogía con PageRank es plausible, pero la documentación solo describe datos
         propios de cada fragmento. El único elemento que se realimenta, la autoridad del

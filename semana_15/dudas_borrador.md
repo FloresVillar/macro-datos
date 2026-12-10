@@ -593,6 +593,6 @@ Exacto. OntoRank elige qué conocimiento recibe el LLM, y el LLM decide qué hac
 
 La misma idea con "glosario" aparece en el cuerpo (tabla de correspondencias, sección sobre qué tipo de objeto es la ontología y conclusión 2). Conviene alinearla.
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** frase del resumen reemplazada por la propuesta. La misma idea se alineó en la tabla de correspondencias, en la sección sobre qué tipo de objeto es la ontología y en la conclusión 2. Ya no queda "glosario" en el paper.
 
 ---
