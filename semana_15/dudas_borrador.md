@@ -845,6 +845,12 @@ La Ec. 3 final y el párrafo "Propiedades" no pasaron por una segunda revisión.
 
 *Corrección a las dudas 27 a 29.* Lo explicado ahí necesita tres matices. La puntuación que se pierde en la Ec. 2 hace que no sume 1, pero no cambia el orden. La Ec. 2 no dice que las personas no sean nodos, y si lo son, el número de usuarios distintos sí cuenta. En E3, V1 es la Ec. 3 sin restar peso a los usos antiguos.
 
+**Repregunta.** "¿Y $t_A$ y $t_B$?"
+
+En el texto actual de E0, $t_A$ y $t_B$ son dos tablas y $q_A$ y $q_B$ son dos consultas que las usan. El código no ejecuta eso. Trata a $q_A$ y $q_B$ como personas, porque solo así se les aplica el umbral $c$, y a $t_A$ y $t_B$ como dos nodos que reciben el uso y no apuntan a nada. En la Ec. 3, lo que una persona usa es un fragmento, no una tabla. Por eso la propuesta renombra $t_A$ y $t_B$ como fragmentos $f_A$ y $f_B$, y las cifras no cambian.
+
+Para conservar las tablas, el grafo tendría que ser persona → consulta → tabla, con seis nodos. Eso obliga a cambiar el código y la tabla E0. Con la Ec. 3, el cociente entre tablas pasa de 1.58 a 1.29 y de 1.81 a 1.38, y la suma de la Ec. 2 pasa de 0.21 a 0.27. La conclusión es la misma. La recomendación es renombrar, porque no toca código ni cifras.
+
 **Cambios en el `.tex`:** ninguno por ahora.
 
 ---
