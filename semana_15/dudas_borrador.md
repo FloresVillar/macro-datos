@@ -545,6 +545,16 @@ Pan propone esta clasificación porque cada parte cubre la debilidad de la otra.
 
 *Frase para la diapositiva.* "Lo que se aprende de un grafo puede fallar, por eso necesita una puntuación (Fig. 1). PageRank muestra cómo calcularla a partir de quién apunta a quién (Fig. 25). OntoRank combina ambas ideas."
 
+**Repregunta.** "Me refiero a los conocimientos deductivo e inductivo", explicados con las Fig. 1 y 25 de la diapositiva.
+
+*Deductivo, con la Fig. 1.* Es el ejemplo que da el propio Hogan. En la Fig. 1 no hay ninguna flecha que diga que EID15 está en Santiago. Pero si se declara de antemano una regla general, "si un evento se realiza en un lugar y ese lugar está en una ciudad, el evento está en esa ciudad", se sigue la ruta EID15, venue, Santa Lucía, city, Santiago y se deduce que EID15 está en Santiago. Del mismo modo, con la regla "todo Food Festival es un Festival", se deduce que EID15 es un festival. La conclusión es segura. Si la regla y los datos son correctos, el resultado también lo es, y no hace falta ninguna puntuación.
+
+*Inductivo, con la Fig. 25.* Hogan coloca PageRank en su capítulo de conocimiento inductivo. PageRank no aplica una regla declarada. Extrae un patrón de la estructura, qué lugares reciben más rutas, y concluye que San Pedro es el lugar más central, por ejemplo un posible centro de transporte. Es una estimación útil, pero no una certeza, porque depende de que el grafo esté completo y de los parámetros elegidos. Otro ejemplo de Hogan es la regla "toda capital tiene aeropuerto internacional", que se cumple en 187 de 195 capitales (confianza 0.959) y falla en Vaduz. Lo inductivo puede fallar, y por eso va con un grado de confianza.
+
+*Relación con Genie y OntoRank.* Lo modelado y certificado funciona como el lado deductivo. Lo declaran personas y se da por válido. Los fragmentos aprendidos del uso y su puntuación de autoridad son el lado inductivo. Salen de patrones, pueden fallar y por eso necesitan una puntuación. Esto explica por qué, en caso de conflicto, lo certificado suele prevalecer sobre lo aprendido.
+
+*Frase para la diapositiva.* "Deductivo (Fig. 1). Con una regla declarada se concluye, con certeza, que EID15 está en Santiago. Inductivo (Fig. 25). Del patrón de rutas se estima que San Pedro es el centro, y la estimación puede fallar. OntoRank es inductivo, por eso lo certificado prevalece."
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
