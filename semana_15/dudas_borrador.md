@@ -900,3 +900,42 @@ La Ec. 3 ataca cada causa. Pone a las personas como nodos, para que más usuario
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 29. Explicación de la fórmula 3 y por qué no falla
+
+**Pregunta.** "Explícame la fórmula 3 y por qué no falla."
+
+**Respuesta.**
+
+*El grafo.* Los nodos son personas, fragmentos y activos (tablas, paneles). Hay tres tipos de flecha. Persona → fragmento indica uso, con peso w = Σ e^(−λ·a), donde a es la antigüedad en días de cada uso. Fragmento → activo indica que el fragmento menciona esa tabla, con peso 1. Fragmento ↔ autor da crédito al autor y respaldo al fragmento, con peso 1. Antes de calcular se quitan los nodos que el usuario u no tiene permiso de ver.
+
+*La fórmula.*
+
+R_u = d·M_uᵀ·R_u + (1 − d + d·ℓ_u)·p_u, con M_u[s,v] = w(s,v) / max{W_u(s), c_s} y p_u = β·uniforme + (1 − β)·q_u.
+
+*Cada pieza.*
+- R_u es la lista de puntuaciones de todos los nodos visibles para u. Suma 1.
+- d·M_uᵀ·R_u es lo que cada nodo recibe de quienes lo apuntan. Es la misma suma de la Ec. 2, escrita como matriz. M_u[s,v] es la fracción de la puntuación de s que va a v.
+- El peso w(s,v) da a cada uso un valor que se reduce a la mitad cada vida media (60 días). Un uso de hoy vale 1, uno de hace 60 días vale 0.5 y uno de hace 180 días vale 0.125.
+- max{W_u(s), c_s} es el cambio clave. Para las personas, si la suma de sus usos W no llega al umbral c = 5, se divide entre 5 en lugar de entre W. Una persona con un solo uso reciente manda 1/5 de su voto. Una con 5 usos o más manda el voto completo. Así el número absoluto de usos sí cuenta. Para los demás nodos, c_s = 0 y el reparto es como en la Ec. 2.
+- ℓ_u es la puntuación que no se reparte. Es la parte del voto que las personas no mandan por no llegar al umbral, más todo lo que reciben las tablas, que no apuntan a nada.
+- (1 − d + d·ℓ_u)·p_u es el salto. Además del (1 − d) de siempre, devuelve ℓ_u al salto, así que no se pierde nada y el total sigue sumando 1.
+- p_u define adónde va el salto. Con β = 0.5, la mitad va a todos los nodos visibles por igual. La otra mitad, q_u, va a las personas del departamento de u, como aproximación a la cercanía en el organigrama. En una variante, la mitad de q_u va a los fragmentos certificados, lo que les da ventaja de partida.
+
+*Ejemplo, el mismo grafo de E0.* En E0 las consultas hacen el papel de quien usa. q_A apunta a t_A con 1000 usos y q_B apunta a t_B con 1 uso. El salto es uniforme.
+- q_A tiene peso 1000, mayor que 5, y manda el 100 % de su voto. q_B tiene peso 1, menor que 5, y manda solo 1/5, es decir el 20 %. El resto vuelve al salto.
+- Resultado. t_A recibe 0.369 y t_B 0.233. t_A queda 1.58 veces por delante, y el total suma 1.
+- Si todos los usos tienen 180 días, el uso de q_B vale 0.125 y manda solo 0.125/5, el 2.5 %. q_A, con 1000 × 0.125 = 125, sigue mandando el 100 %. t_A queda 1.81 veces por delante.
+
+*Por qué no falla donde fallaba la Ec. 2.*
+1. La frecuencia cuenta, por el umbral c. En E0, 1000 usos frente a 1 ya no empatan.
+2. La antigüedad cuenta, por el peso que se reduce con el tiempo y el mismo umbral.
+3. No se pierde puntuación, porque ℓ_u vuelve al salto. La suma es 1, no 0.21.
+4. El salto está definido, con p_u, β y q_u.
+5. Los fragmentos son nodos, que es lo que Genie puntúa.
+
+*Lo que no resuelve.* Que corrija esos defectos no la convierte en la fórmula real de Databricks, ni en una fórmula correcta en absoluto. Por sí sola tampoco protege frente a una definición errónea muy usada. En E3 la errónea gana con unos 4 usuarios. Por eso hacen falta la ventaja para lo certificado y el menor peso de lo antiguo. Además, el revisor adversarial está comprobando ahora el párrafo "Propiedades", donde ya se detectaron dos imprecisiones (duda 26).
+
+**Cambios en el `.tex`:** ninguno.
+
+---
