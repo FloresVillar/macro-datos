@@ -856,3 +856,35 @@ Ninguna de las dos es la fórmula real de Databricks, que no está publicada. Po
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 28. Explicación de la fórmula 2
+
+**Pregunta.** "Explícame la fórmula 2."
+
+**Respuesta.** La Ec. 2 es
+
+R_u(v) = (1−d)·p_u(v) + d · Σ R_u(s) · w(s,v) / W_u(s),
+
+donde la suma recorre los nodos s que el usuario puede ver y que apuntan a v, y W_u(s) es la suma de los pesos de todas las flechas que salen de s hacia nodos visibles.
+
+*Cada pieza.*
+- R_u(v) es la puntuación del nodo v para el usuario u. Cada usuario tiene su propio ranking.
+- V_u son los nodos que u tiene permiso de ver. Los demás se quitan del grafo antes de calcular.
+- w(s,v) es el peso de la flecha de s a v. Crece con el número de usos y baja con su antigüedad.
+- w(s,v)/W_u(s) es la fracción de la puntuación de s que va a v. Si s tiene dos flechas con pesos 3 y 1, manda 3/4 por la primera y 1/4 por la segunda.
+- d = 0.85 es el factor de amortiguación, igual que en PageRank.
+- (1−d)·p_u(v) es el salto aleatorio. p_u dice a qué nodos se salta, pero la Ec. 2 no lo define.
+
+*Relación con la Ec. 1.* En PageRank, cada página reparte su puntuación en partes iguales entre sus C enlaces (1/C). En la Ec. 2 el reparto es proporcional al peso (w/W). Si todos los pesos son iguales, w/W vale 1/C y, con p_u = 1, se recupera la Ec. 1.
+
+*Ejemplo, el grafo de E0.* Hay cuatro nodos. La consulta q_A apunta a la tabla t_A con peso 1000, porque se usó 1000 veces. La consulta q_B apunta a t_B con peso 1. El salto es uniforme, p = 1/4.
+- q_A tiene una sola flecha, así que manda 1000/1000 = 100 % a t_A. q_B también manda 1/1 = 100 % a t_B. Las 1000 veces no cuentan.
+- Nadie apunta a las consultas, así que cada una solo recibe el salto, 0.15 × 1/4 = 0.0375.
+- Cada tabla recibe el salto más lo que le manda su consulta, 0.0375 + 0.85 × 0.0375 = 0.069. Las dos tablas empatan.
+- Las tablas no apuntan a nada, así que lo que reciben no se reparte y se pierde. El total es 2 × 0.0375 + 2 × 0.069 = 0.21, en lugar de 1.
+
+Son las cifras de la tabla E0 para la Ec. 2, con cociente 1.00 y suma 0.21. Muestran los dos primeros defectos, la frecuencia borrada y la puntuación perdida.
+
+**Cambios en el `.tex`:** ninguno.
+
+---
