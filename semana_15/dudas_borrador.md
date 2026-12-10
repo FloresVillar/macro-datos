@@ -672,3 +672,19 @@ Por eso el resumen habla de "grafo de metadatos" y de "fragmentos de lógica de 
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 18. ¿Tráfico hacia qué modelos pasa por Unity Gateway?
+
+**Pregunta.** En el paper, "en la sesión, el tráfico hacia los modelos de IA pasa por un Unity Gateway". "¿Hacia Genie? ¿O cuál?"
+
+**Respuesta.** No es el tráfico hacia Genie. Son las llamadas que hace toda la empresa a modelos de lenguaje de proveedores externos, como OpenAI o Anthropic. Por ejemplo, las de las herramientas de programación que usan los ingenieros. En la sesión se explica que todos esos tokens pasan por Unity Gateway, que funciona como una puerta única de salida.
+
+Al pasar todo por ahí, Unity Gateway registra el gasto por persona y por herramienta. También aplica presupuestos por grupo y puede desviar las llamadas a modelos más baratos cuando un grupo se acerca a su límite. Además controla qué conectores MCP puede usar cada persona y registra cada acción de Genie, como qué activos consultó o qué herramientas llamó.
+
+Ese registro de gasto es la fuente del caso "Gasto en tokens" de la sección IV. Genie lo consultó para responder que las herramientas de programación son el 72 % de la factura.
+
+**Reemplazo propuesto:** "En la sesión, todas las llamadas de la empresa a modelos de lenguaje de proveedores externos, como OpenAI o Anthropic, pasan por un Unity Gateway† que registra el gasto por persona y por herramienta y aplica presupuestos por grupo, mientras que la documentación lo llama AI Gateway."
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
