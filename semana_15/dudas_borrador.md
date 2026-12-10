@@ -505,6 +505,22 @@ Los z1 a z4 no son respuestas. Son los trozos de Wikipedia elegidos, la evidenci
 
 Para OntoRank, este es el punto clave. En RAG, la decisión de qué llega al modelo se toma solo por parecido. En Genie, esa misma decisión pasa por la ontología, y OntoRank añade la autoridad.
 
+**Repregunta.** "Ahora explica la figura de Pan para el PPT."
+
+*Cómo leerla.* La figura tiene tres paneles, (a), (b) y (c). En los tres, la caja amarilla es el LLM y la caja azul es el grafo de conocimiento (KGs). Las flechas huecas indican qué pasa de una caja a otra.
+
+En el panel (a), KG-enhanced LLMs, el grafo está arriba y el LLM abajo. La flecha que baja lleva hechos estructurados (Structural Fact), conocimiento de un dominio (Domain-specific Knowledge) y razonamiento simbólico (Symbolic-reasoning). Abajo, el texto entra al LLM y el LLM produce la salida. El protagonista es el LLM, y el grafo le da conocimiento fiable. Pan distingue dos momentos para hacerlo, al entrenar el modelo o al responder. Si se hace al responder, el modelo accede a conocimiento actualizado sin reentrenarse. Pan incluye a RAG en este grupo.
+
+El panel (b), LLM-augmented KGs, es el inverso. El LLM está arriba y aporta conocimiento general, manejo del lenguaje y capacidad de generalizar. El protagonista es ahora el grafo, que recibe tareas propias de un grafo, como construirlo, completarlo o consultarlo. El LLM ayuda, por ejemplo, a extraer entidades y relaciones de un texto.
+
+En el panel (c), Synergized LLMs + KGs, las dos cajas están al mismo nivel y forman un ciclo. La flecha azul de arriba lleva hechos del grafo al LLM (Factual Knowledge). La flecha naranja de abajo lleva representaciones del LLM al grafo (Knowledge Representation). Cada uno mejora al otro.
+
+Pan propone esta clasificación porque cada parte cubre la debilidad de la otra. El LLM es una caja negra que inventa datos y es difícil de actualizar. El grafo es explícito y fiable, pero caro de construir y de mantener al día.
+
+*Qué aporta respecto a OntoRank.* Genie encaja en el panel (a), con el grafo usado en el momento de responder. La ontología da contexto al LLM sin reentrenarlo. Pero la figura de Pan no dice qué parte del grafo baja por la flecha. En una empresa, el grafo es enorme, y no todo cabe en el contexto del LLM. Alguien tiene que elegir qué fragmentos pasan. Ese es el papel de OntoRank, ordenar los fragmentos para que lleguen al LLM los de mayor autoridad.
+
+*Frase para la diapositiva.* "Genie es el caso (a). La ontología da contexto al LLM al responder, y OntoRank decide qué parte del grafo le llega."
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
