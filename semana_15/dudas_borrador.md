@@ -582,3 +582,17 @@ Exacto. OntoRank elige qué conocimiento recibe el LLM, y el LLM decide qué hac
 **Cambios en el `.tex`:** ninguno.
 
 ---
+
+## 15. Frase de la ontología en el resumen, más técnica
+
+**Pregunta.** La frase "lo que Databricks llama ontología es, en la práctica, un glosario oficial definido por la empresa más un conjunto de fragmentos que Genie aprende solo observando cómo trabaja la gente" "es demasiado coloquial y confusa, un poco más técnica".
+
+**Respuesta.** "Glosario" y "observando cómo trabaja la gente" simplifican demasiado. La versión técnica usa los términos exactos. Capa semántica es lo modelado y certificado. Fragmentos de lógica de negocio extraídos de los registros de uso es lo aprendido. Grafo de metadatos es como Databricks describe la estructura. Ontología formal con axiomas es lo que no es.
+
+**Reemplazo propuesto para el resumen:** "Se argumenta que lo que Databricks denomina ontología es, en la práctica, una capa semántica gobernada por la organización (métricas, dominios y conceptos certificados), ampliada con fragmentos de lógica de negocio que Genie extrae automáticamente de los registros de uso, y estructurada como un grafo de metadatos que relaciona usuarios, activos y fragmentos, no como una ontología formal con axiomas que permitan inferir hechos nuevos;"
+
+La misma idea con "glosario" aparece en el cuerpo (tabla de correspondencias, sección sobre qué tipo de objeto es la ontología y conclusión 2). Conviene alinearla.
+
+**Cambios en el `.tex`:** ninguno por ahora.
+
+---
