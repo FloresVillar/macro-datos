@@ -885,6 +885,18 @@ donde la suma recorre los nodos s que el usuario puede ver y que apuntan a v, y 
 
 Son las cifras de la tabla E0 para la Ec. 2, con cociente 1.00 y suma 0.21. Muestran los dos primeros defectos, la frecuencia borrada y la puntuación perdida.
 
+**Repregunta.** "¿Por qué falla?"
+
+La causa de fondo es que la Ec. 2 copia la mecánica de PageRank, pensada para la Web, en un entorno donde las señales son distintas.
+
+*Primera causa, el voto tiene tamaño fijo.* En PageRank cada nodo vota con toda su puntuación, y los pesos solo deciden cómo se reparte ese voto entre los destinos. El peso no agranda el voto. En la Web eso funciona, porque un enlace existe o no existe, y nadie enlaza 1000 veces. En la empresa, la señal de popularidad es justamente cuántas veces y hace cuánto se usó algo. Al dividir w entre W, el número absoluto de usos desaparece y solo queda la proporción. Además, en la Ec. 2 las personas que usan no son nodos, así que no hay votos de usuarios que sumar.
+
+*Segunda causa, las tablas son puntos finales.* PageRank supone que cada nodo pasa su puntuación a otros. En la ontología, las tablas reciben flechas pero no apuntan a nada, porque nadie "usa" algo desde una tabla. Su puntuación no sale y se pierde en cada ronda. Al ocultar nodos por permisos aparecen más puntos finales.
+
+*Los otros dos defectos son omisiones.* No define adónde va el salto, y no incluye los fragmentos, que es lo que Genie puntúa.
+
+La Ec. 3 ataca cada causa. Pone a las personas como nodos, para que más usuarios signifiquen más votos. Añade el umbral c, para que una persona con pocos usos o usos antiguos mande solo parte de su voto. Devuelve al salto la puntuación de los puntos finales. Define el salto y pone los fragmentos como nodos.
+
 **Cambios en el `.tex`:** ninguno.
 
 ---
