@@ -851,7 +851,7 @@ En el texto actual de E0, $t_A$ y $t_B$ son dos tablas y $q_A$ y $q_B$ son dos c
 
 Para conservar las tablas, el grafo tendría que ser persona → consulta → tabla, con seis nodos. Eso obliga a cambiar el código y la tabla E0. Con la Ec. 3, el cociente entre tablas pasa de 1.58 a 1.29 y de 1.81 a 1.38, y la suma de la Ec. 2 pasa de 0.21 a 0.27. La conclusión es la misma. La recomendación es renombrar, porque no toca código ni cifras.
 
-**Cambios en el `.tex`:** ninguno por ahora.
+**Cambios en el `.tex`:** se aplicaron las correcciones de la revisión (47158aa). Se reformularon los cuatro defectos de la Ec. 2. Se precisó el final de "Formulación propuesta" con el umbral, $\beta$, $\mathbf{1}_{V_u}$ y $\mathbf{q}_u$. Se reescribió "Propiedades" con los supuestos, la norma $\lVert dM_u^{\top}\rVert_1$ y la linealidad del vector sin normalizar. E0 pasa a describir dos personas que usan los fragmentos $f_A$ y $f_B$, con las mismas cifras. E2 declara $\beta=1$ y da las cifras con $\beta=0.5$. La tabla de sensibilidad aclara que sus dos primeras columnas usan $\lambda=0$, y "d" pasa a "días". La nota de la Ec. 1 aclara cuándo las puntuaciones suman $N$.
 
 ---
 
