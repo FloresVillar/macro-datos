@@ -287,6 +287,53 @@ La diapositiva propone separar tres capas [ML p.19]: un flujo de Kafka (producto
 
 En Uber, datos y ML son "la columna vertebral": ETA (Estimated Time of Arrival, tiempo estimado de llegada), Uber Eats, autos autónomos [UBER p.2-7]. Su **pila de datos**, de abajo arriba [UBER p.8-12]: eventos que entran por **Kafka**; un *data lake* en niveles (en memoria con Pinot y AresDB, caliente y templado en HDFS, archivo en la nube); una capa de recursos con YARN, Mesos y Peloton (gestores de recursos de clúster); motores de proceso (Flink para flujos; Spark, Tez y MapReduce para lotes); motores de consulta (AthenaX en tiempo real, Presto y Vertica interactivos, Hive para lotes); y BI encima. **Michelangelo**, su plataforma de ML, encadena preparación, prototipo (Jupyter: cuadernos interactivos), entrenamiento (TensorFlow, PyTorch, XGBoost, SparkML: bibliotecas de ML) e inferencia en línea o por lotes, con almacenes de características, modelos y métricas [UBER p.13-15]. Más del **95 % de las cargas por lotes y de ML corren en Spark** [UBER p.16].
 
+**Pila de datos de Uber**, de abajo arriba [UBER p.8-12]:
+
+```mermaid
+flowchart BT
+    F["Fuentes de eventos: apps móviles, telemetría, microservicios, bases de datos, terceros y cargas masivas"]
+    K["Kafka: entrada de todos los eventos"]
+    subgraph DL["Data lake en niveles (ingesta incremental desde Kafka)"]
+        DL1["En memoria: Pinot y AresDB"]
+        DL2["Caliente (hot): HDFS"]
+        DL3["Templado (warm): HDFS"]
+        DL4["Archivo: nube"]
+    end
+    CF["Capa de recursos (Compute Fabric): YARN, Mesos y Peloton, gestores de recursos del clúster"]
+    subgraph PR["Motores de proceso"]
+        PR1["Flujos (streaming): Flink"]
+        PR2["Lotes (batch): Spark, Tez y MapReduce"]
+    end
+    subgraph QE["Motores de consulta"]
+        QE1["Tiempo real, preagregado: AthenaX"]
+        QE2["Interactivo, ad hoc: Presto y Vertica"]
+        QE3["Complejo, por lotes: Hive"]
+    end
+    BI["Herramientas de análisis y BI: preparación de datos, dashboards, consultas ad hoc y BI"]
+    F --> K --> DL --> CF --> PR --> QE --> BI
+```
+
+**Michelangelo, la plataforma de ML**, de izquierda a derecha [UBER p.13-15]:
+
+```mermaid
+flowchart LR
+    K["Kafka"] --> P
+    HD[("Data lake en HDFS")] --> P
+    subgraph P["1. Preparación de datos"]
+        P1["Flujos: Flink"]
+        P2["Lotes: Hive, Spark y Tez"]
+    end
+    P --> PT["2. Prototipo: Jupyter Notebook y Spark Magic"]
+    PT --> T["3. Entrenamiento: TensorFlow, PyTorch, XGBoost y SparkML"]
+    T --> I["4. Inferencia: servicio de predicción en tiempo real y trabajos de predicción por lotes"]
+    S[("Almacenes: de características (Feature Store), de modelos (Model Store) y de métricas (Metrics Store)")]
+    P -.-> S
+    T -.-> S
+    I -.-> S
+```
+
+Las flechas punteadas indican que cada etapa lee o guarda en los almacenes; la fuente dibuja los almacenes debajo del flujo, sin precisar qué etapa usa cada uno.
+
 ### 7.2 El shuffle nativo y sus problemas
 
 **Escritura** [UBER p.20-22]: cada *map task* (tarea de la fase map) llena un búfer (zona temporal) de memoria. Cuando se llena hace *spill* (vuelca a archivos temporales en el SSD local; SSD = Solid-State Drive, disco de estado sólido). Al final fusiona los *spills* en un **archivo de datos** y un **archivo de índice**. Los mismos datos se escriben y leen varias veces.
