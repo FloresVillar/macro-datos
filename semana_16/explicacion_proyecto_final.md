@@ -813,32 +813,32 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 
 ## 8. Riesgos
 
-> **Actualizada el 16-12-2026.** Solo cubre **tus diapositivas, de la 11 a la 18** (modelos, métricas, benchmarking, demo y conclusiones), y el código y el README que las respaldan. Lo de Montalvo (diapositivas 2 a 10) quedó fuera. Se basa en el README de los commits de hoy del grupo (`36afd0f`); el código y `outputs/` no cambiaron. Las **imágenes de las diapositivas 15 y 16** seguían sin corregir al escribir esto.
+> **Actualizada el 16-12-2026.** Solo cubre **tus diapositivas, de la 12 a la 19** (modelos, métricas, benchmarking, demo y conclusiones), y el código y el README que las respaldan. Lo de Montalvo (diapositivas 2 a 11) quedó fuera. Desde las 16:30 la presentación tiene 19 diapositivas: alguien del grupo insertó una nueva en la posición 7 (diagrama del flujo de extracción) y todo se corrió una posición. Ojo: ese diagrama muestra el logo de Spark en `step1_scraper_covid.py`, pero el script es Python puro y no usa Spark. Se basa en el README de los commits de hoy del grupo (`36afd0f`); el código y `outputs/` no cambiaron. Las **imágenes de las diapositivas 16 y 17** seguían sin corregir al escribir esto.
 
 ### 8.1 Riesgos ordenados por gravedad
 
-1. **Métricas de un nodo que no son las de los logs.** La imagen de la diapositiva 16 dice «Métricas Predictivas Idénticas», y la tabla D que hoy se agregó al README repite las cifras del clúster en las filas de un nodo. Los logs dicen otra cosa: Random Forest tiene exactitud 0.6856 en el clúster y 0.6768 en un nodo; `LinearSVC`, 0.6479 y 0.6460; KNN, RMSE 16.41 y 17.13.
-2. **CPU y RAM sin respaldo.** La imagen de la diapositiva 16 y la tabla C del README dan valores con «~». No hay log ni captura que los muestre. La única captura de `htop` es de otro dataset.
-3. **Modelos sustituidos.** La regresión «MLP» es `LinearRegression` *elastic net* y la «SVR» es `LinearRegression` Huber. El enunciado pide regresión con MLP y SVM. Las diapositivas 11, 12 y 14 ya lo dicen; la imagen de la 15 y el README todavía los llaman MLP y SVR.
+1. **Métricas de un nodo que no son las de los logs.** La imagen de la diapositiva 17 dice «Métricas Predictivas Idénticas», y la tabla D que hoy se agregó al README repite las cifras del clúster en las filas de un nodo. Los logs dicen otra cosa: Random Forest tiene exactitud 0.6856 en el clúster y 0.6768 en un nodo; `LinearSVC`, 0.6479 y 0.6460; KNN, RMSE 16.41 y 17.13.
+2. **CPU y RAM sin respaldo.** La imagen de la diapositiva 17 y la tabla C del README dan valores con «~». No hay log ni captura que los muestre. La única captura de `htop` es de otro dataset.
+3. **Modelos sustituidos.** La regresión «MLP» es `LinearRegression` *elastic net* y la «SVR» es `LinearRegression` Huber. El enunciado pide regresión con MLP y SVM. Las diapositivas 12, 13 y 15 ya lo dicen; la imagen de la 16 y el README todavía los llaman MLP y SVR.
 4. **Modelos que no aprenden.** El MLP clasificador predice siempre la clase mayoritaria (prueba en 5.3), y en regresión todos los modelos tienen R² (coeficiente de determinación) de 0.02 o menos.
 5. **Evidencias de otro dataset.** Las capturas `150204` y `150335`, que el README presenta como entrenamiento y trabajo nodo por nodo, muestran `salud_pnda_2026` con 5,034,885 registros (un trabajo previo con nacidos vivos).
-6. **Comparación clúster frente a nodo incompleta.** El *speedup* (tiempo de un nodo dividido entre tiempo del clúster) es menor que 1 y la causa no se midió. La única captura de la corrida de un nodo muestra `hadoop@master`, no la VM «PC4» que nombran las diapositivas 16 y 17.
-7. **Curvas mal rotuladas (diapositiva 15).** Son de la corrida de un nodo, mientras que las tablas son del clúster. La curva «MLP» es la regresión lineal. RF y KNN muestran error de prueba, no pérdida de entrenamiento.
-8. **KNN «distribuido»** (diapositivas 13 y 14): en la práctica corre en una sola tarea y se evalúa con 1,500 filas, no con unas 44 mil como los demás.
-9. **Demo en vivo (diapositiva 17):** Step3 tarda unos 6.8 minutos en el clúster y 5.1 en un nodo, y tu parte dura 6.
+6. **Comparación clúster frente a nodo incompleta.** El *speedup* (tiempo de un nodo dividido entre tiempo del clúster) es menor que 1 y la causa no se midió. La única captura de la corrida de un nodo muestra `hadoop@master`, no la VM «PC4» que nombran las diapositivas 17 y 18.
+7. **Curvas mal rotuladas (diapositiva 16).** Son de la corrida de un nodo, mientras que las tablas son del clúster. La curva «MLP» es la regresión lineal. RF y KNN muestran error de prueba, no pérdida de entrenamiento.
+8. **KNN «distribuido»** (diapositivas 14 y 15): en la práctica corre en una sola tarea y se evalúa con 1,500 filas, no con unas 44 mil como los demás.
+9. **Demo en vivo (diapositiva 18):** Step3 tarda unos 6.8 minutos en el clúster y 5.1 en un nodo, y tu parte dura 6.
 10. **Afirmaciones del README que no coinciden con el código:** profundidad de RF 8 (es 6), «votación ponderada» en KNN (es mayoría simple) y «escalador ajustado solo con entrenamiento» (se ajusta con todo).
 
 ### 8.2 Inconsistencias en tus diapositivas y en el README que las respalda
 
 | Afirmación | Dónde está hoy | Realidad (código o logs) |
 | :--- | :--- | :--- |
-| Métricas idénticas en clúster y un nodo | diapositiva 16 (imagen); README, tabla D | Difieren (ver 8.1, punto 1) |
-| Uso de CPU y RAM por modelo | diapositiva 16 (imagen); README, tabla C | No hay medición registrada |
-| «MLP [N,16,8,2]» en la barra de tiempos | diapositiva 16 (imagen) | Ese bloque incluye la regresión lineal y el MLP clasificador |
-| SVR converge en la iteración 16; «sin sobreajuste» | diapositiva 15 (imagen) | En la 16 vale 19.04 y llega a 14.70 en la 19–20. No hay pérdida de validación |
-| RF baja de 15.7750 a 15.7701 con 25 árboles | diapositiva 15 (imagen); README §5.4 | Son cifras de un nodo; en el clúster el mínimo es 15.7001 con 15 árboles |
-| Regresión con MLP `[N,16,8,2]` y con SVR | diapositiva 15 (imagen); README | Son dos `LinearRegression` |
-| Corrida de un nodo en la VM «PC4» | diapositivas 16 y 17; README §4 | La captura `160030` muestra `hadoop@master` |
+| Métricas idénticas en clúster y un nodo | diapositiva 17 (imagen); README, tabla D | Difieren (ver 8.1, punto 1) |
+| Uso de CPU y RAM por modelo | diapositiva 17 (imagen); README, tabla C | No hay medición registrada |
+| «MLP [N,16,8,2]» en la barra de tiempos | diapositiva 17 (imagen) | Ese bloque incluye la regresión lineal y el MLP clasificador |
+| SVR converge en la iteración 16; «sin sobreajuste» | diapositiva 16 (imagen) | En la 16 vale 19.04 y llega a 14.70 en la 19–20. No hay pérdida de validación |
+| RF baja de 15.7750 a 15.7701 con 25 árboles | diapositiva 16 (imagen); README §5.4 | Son cifras de un nodo; en el clúster el mínimo es 15.7001 con 15 árboles |
+| Regresión con MLP `[N,16,8,2]` y con SVR | diapositiva 16 (imagen); README | Son dos `LinearRegression` |
+| Corrida de un nodo en la VM «PC4» | diapositivas 17 y 18; README §4 | La captura `160030` muestra `hadoop@master` |
 | RF `maxDepth=8` | README | `setMaxDepth(6)` |
 | Fragmento con `setLabelCol("edad").setFeaturesCol("scaledFeatures")` | README | No existe; el código usa `label` y `features` |
 | Precisión del MLP 0.3828 en el clúster | README, tablas B y D | 0.3830; 0.3828 es la de un nodo |
@@ -850,14 +850,14 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 ### 8.3 Cifras sin respaldo o no verificables
 
 - **CPU y RAM:** sin log ni captura.
-- **20.48 MB** (diapositivas 16 y 18): ningún log muestra la salida del scraper.
-- **Partición «~176,734 / ~44,184»** (diapositiva 11): es el 80/20 teórico; el tamaño real no se imprimió.
+- **20.48 MB** (diapositivas 17 y 19): ningún log muestra la salida del scraper.
+- **Partición «~176,734 / ~44,184»** (diapositiva 12): es el 80/20 teórico; el tamaño real no se imprimió.
 - **Corrida en `local[1]`:** el README ya trae el comando, pero no hay captura del modo.
 - **Recursos de las VM trabajadoras:** se infieren del `htop` y del log de otra corrida (executors de 1 núcleo y 1 GB).
 
 ### 8.4 Demo en vivo: riesgos y comandos útiles
 
-- **Tiempo.** Step3 dura unos 406 s en el clúster y 307 s en un nodo, y tu parte son 6 minutos. La diapositiva 17 propone lanzarlo al inicio y mostrar el resultado al final. Ten abiertos los logs ya generados por si no termina.
+- **Tiempo.** Step3 dura unos 406 s en el clúster y 307 s en un nodo, y tu parte son 6 minutos. La diapositiva 18 propone lanzarlo al inicio y mostrar el resultado al final. Ten abiertos los logs ya generados por si no termina.
 - **Volver a correr Step3 sobrescribe `training_losses.csv`** y puede dar métricas algo distintas (ver 5.6).
 - **Interfaces web útiles:** Master de Spark en `http://192.168.56.101:8080` y la aplicación en el puerto 4040 mientras corre.
 
@@ -896,12 +896,12 @@ Para ver CPU y memoria durante la corrida, deja abierto `htop` en `master` y en 
 
 | Corrección | Hecho | Pendiente |
 | :--- | :--- | :--- |
-| Quitar «métricas idénticas» | Diapositiva 18 | Imagen de la 16 |
-| Quitar CPU y RAM sin medición | Subtítulo de la 16 | Imagen de la 16 |
-| Decir que «MLP» y «SVR» de regresión son lineales | Diapositivas 11, 12 y 14 | Imagen de la 15 |
-| Añadir la línea base de 61.9 % | Diapositivas 13, 14 y 18 | — |
-| Aclarar qué grafica cada curva y que son de un nodo | Subtítulo de la 15 | Imagen de la 15 |
-| Comandos de la demo separados y con ruta del `.jar` | Diapositiva 17 | Texto que se sale de la tarjeta derecha |
+| Quitar «métricas idénticas» | Diapositiva 19 | Imagen de la 17 |
+| Quitar CPU y RAM sin medición | Subtítulo de la 17 | Imagen de la 17 |
+| Decir que «MLP» y «SVR» de regresión son lineales | Diapositivas 12, 13 y 15 | Imagen de la 16 |
+| Añadir la línea base de 61.9 % | Diapositivas 14, 15 y 19 | — |
+| Aclarar qué grafica cada curva y que son de un nodo | Subtítulo de la 16 | Imagen de la 16 |
+| Comandos de la demo separados y con ruta del `.jar` | Diapositiva 18 | Texto que se sale de la tarjeta derecha |
 
 ---
 
