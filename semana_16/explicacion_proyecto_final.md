@@ -633,6 +633,22 @@ val tMlp = (System.nanoTime() - t0Mlp) / 1e9
 ```
 
 - **Regresión:** **no hay red neuronal.** Es una **regresión lineal con regularización *elastic net***: penaliza el tamaño de los coeficientes mezclando L1 (suma de valores absolutos, 20 %) y L2 (suma de cuadrados, 80 %), con fuerza 0.05.
+  - **Qué es la regularización.** Es un castigo que se suma al error para que el modelo no use coeficientes (pesos) grandes. Sin ella, la regresión solo busca el menor error en entrenamiento y puede apoyarse en pesos enormes que se ajustan al ruido. Spark minimiza:
+
+    > error cuadrático medio / 2 + **λ** × [ **α** × (suma de |pesos|) + (1 − α) / 2 × (suma de pesos²) ]
+
+    | Parámetro en el código | Símbolo | Valor | Qué controla |
+    | :--- | :---: | :---: | :--- |
+    | `setRegParam(0.05)` | λ | 0.05 | **Cuánto** se castiga: 0 es sin regularización; cuanto más grande, más se encogen los pesos |
+    | `setElasticNetParam(0.2)` | α | 0.2 | **Cómo** se castiga: la mezcla entre L1 (α = 1) y L2 (α = 0). Aquí, 20 % L1 y 80 % L2 |
+
+    | Tipo | Castigo | Efecto en los pesos |
+    | :--- | :--- | :--- |
+    | **L1** (*lasso*) | suma de valores absolutos | puede dejar pesos **exactamente en 0**: descarta variables |
+    | **L2** (*ridge*) | suma de cuadrados | **encoge** todos los pesos sin anularlos; reparte el peso entre variables parecidas |
+    | ***Elastic net*** | mezcla de los dos | encoge y además puede anular algunos |
+
+    En este proyecto viene bien por la redundancia del bloque 2: el departamento entra dos veces (`cod_departamento` y su *one-hot*) y hay 27 columnas de departamento; L2 evita que pesos de columnas parecidas se disparen en direcciones opuestas. Por eso, en el ejemplo *one-hot* del bloque 2, los pesos tienden a quedar pequeños. La regularización no arregla que las variables casi no expliquen la edad (R² ≈ 0.014, ver 5.2). Los otros modelos lineales usan solo L2 con λ = 0.1: la regresión Huber y `LinearSVC` (bloque 5).
   - Con L1 presente, Spark la optimiza con OWL-QN (Orthant-Wise Limited-memory Quasi-Newton), una variante de L-BFGS (Limited-memory Broyden–Fletcher–Goldfarb–Shanno, método de optimización de segundo orden aproximado) que admite el término L1.
   - `objectiveHistory` es el valor de la función objetivo en cada iteración, y es lo que se guarda como «MLP» en el CSV y se grafica como «Curva de pérdida – MLP».
   - Spark MLlib no tiene un regresor MLP.
