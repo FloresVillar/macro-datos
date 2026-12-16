@@ -813,68 +813,73 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 
 ## 8. Riesgos
 
+> **Actualizada el 16-12-2026** con el README de los commits de hoy del grupo (`36afd0f`) y la presentación de 18 diapositivas. El código y `outputs/` no cambiaron. Las secciones 1 a 7 se escribieron con la versión anterior: sus números de diapositiva son del PPT de 13, y la sección 7 da por faltantes cosas que ya están. Tus diapositivas son de la **11 a la 18**; las 2 a 10 son de Montalvo. Las **imágenes de las diapositivas 15 y 16** seguían sin corregir al escribir esto.
+
 ### 8.1 Riesgos ordenados por gravedad
 
-1. **Modelos sustituidos y presentados con otro nombre.** La regresión «MLP» es `LinearRegression` *elastic net* y la «SVR» es `LinearRegression` Huber. La tabla A del README y la diapositiva 10 les ponen hiperparámetros de MLP («Capas [N,16,8,2]»). El enunciado pide justamente regresión con MLP y SVM. Es lo primero que encontrará quien abra `Step3_ML_Covid.scala`, líneas 53 y 68.
-2. **Evidencias de otro dataset.** Las capturas `150204` y `150335`, que el README presenta como «Entrenamiento» y «trabajo nodo por nodo», muestran `salud_pnda_2026` con 5,034,885 registros. Es un trabajo previo con el dataset de nacidos vivos. Las capturas `134248`, `134332`, `141835` y `141952` (en el repo, aunque no enlazadas) también son de ese dataset. Puede parecer evidencia fabricada si no se explica.
-3. **Modelos que no aprenden.** El MLP predice siempre la clase mayoritaria (prueba matemática en 5.3), y en regresión todos los modelos tienen R² ≈ 0.01–0.02. El README lo presenta como hallazgo epidemiológico.
-4. **Comparación clúster frente a nodo incompleta.** No hay CPU ni memoria promedio. El htop es de otro dataset. El *speedup* es menor que 1 y la causa («*shuffle* en red») no se midió. Las 7 VM comparten un mismo PC. No hay registro del comando `local[1]`.
-5. **El *scraping* no usa Spark ni carga a HDFS**, y el README muestra un fragmento de código que no existe en el archivo.
-6. **Cifras mezcladas entre corridas y parámetros mal citados.** Las métricas de las tablas son del clúster y las curvas son de la corrida de un nodo. La profundidad de RF es 6 y no 8. La precisión del MLP en el README es la de un nodo. La SVR no converge «en la época 16».
-7. **Conclusiones de las consultas incorrectas:** el pico nacional no es febrero de 2021 sino **abril de 2021** (23,110), y la brecha de edad por sexo es de unos 1.7 años a nivel nacional, no 2.3.
-8. **Afirmaciones metodológicas falsas:** «escalador ajustado solo con entrenamiento», «votación ponderada» en KNN y «KNN distribuido».
-9. **Demo en vivo:** Step3 tarda unos 7 minutos en el clúster y 5 en un nodo; los dos juntos superan los 12 minutos de exposición.
-10. **Limpieza sin efecto y con anomalías:** se eliminaron 0 filas, y quedan «LIMA METROPOLITANA», un departamento «MASCULINO» y `sinadef`.
-11. **Falta lo formal:** MSE, fecha de publicación del dataset, investigaciones y artículos previos, diagrama ELT, listado de Parquet en HDFS.
-12. **Detalles menores del clúster:** al arrancar los Workers, node2 y node3 escriben su log como `Worker-1-node6.out`, lo que sugiere que dos VM clonadas conservan el nombre de host `node6` (la captura `150335` muestra dos terminales `hadoop@node6` con tiempos de encendido distintos). Además, en la prueba de *ping* (captura `113324`) `master` (192.168.56.101) no aparece como activa.
+1. **Métricas de un nodo que no son las de los logs.** La tabla D que hoy se agregó al README repite las cifras del clúster en las filas de un nodo, y la imagen de la diapositiva 16 dice «Métricas Predictivas Idénticas». Los logs dicen otra cosa: Random Forest tiene exactitud 0.6856 en el clúster y 0.6768 en un nodo; `LinearSVC`, 0.6479 y 0.6460; KNN, RMSE 16.41 y 17.13.
+2. **CPU y RAM sin respaldo.** La tabla C del README y la imagen de la diapositiva 16 dan valores con «~». No hay log ni captura que los muestre, y los commits de hoy solo cambian el README y agregan Parquet. La única captura de `htop` es de otro dataset.
+3. **Modelos sustituidos.** La regresión «MLP» es `LinearRegression` *elastic net* y la «SVR» es `LinearRegression` Huber. El enunciado pide regresión con MLP y SVM. Las diapositivas 11, 12 y 14 ya lo dicen; la diapositiva 3, la imagen de la 15 y el README todavía los llaman MLP y SVR.
+4. **Evidencias de otro dataset.** Las capturas `150204` y `150335`, que el README presenta como entrenamiento y trabajo nodo por nodo, muestran `salud_pnda_2026` con 5,034,885 registros (un trabajo previo con nacidos vivos). Las capturas `134248`, `134332`, `141835` y `141952` también son de ese dataset.
+5. **Modelos que no aprenden.** El MLP clasificador predice siempre la clase mayoritaria (prueba en 5.3), y en regresión todos los modelos tienen R² (coeficiente de determinación) de 0.02 o menos.
+6. **El *scraping* no usa Spark ni carga a HDFS.** La diapositiva 7 dice «ingesta directa a HDFS» y el README muestra un fragmento que no está en el archivo.
+7. **Errores en las diapositivas de la Parte 1** que te pueden preguntar: la 8 dice que la tabla *staging* está tipada y descarta nulos (eso lo hace la limpieza que produce la tabla de hechos) y que las olas son la clasificación oficial del MINSA (son cortes de calendario del código); la 3 habla de deduplicación por `UUID` (el código no deduplica); la 9 da febrero de 2021 como pico (es abril, con 23,110); la 5 cita mal la revista de Munayco.
+8. **Comparación clúster frente a nodo incompleta.** El *speedup* (tiempo de un nodo dividido entre tiempo del clúster) es menor que 1 y la causa no se midió. La única captura de la corrida de un nodo muestra `hadoop@master`, no la VM `single-node` ni «PC4».
+9. **Afirmaciones metodológicas falsas:** «escalador ajustado solo con entrenamiento» y «votación ponderada» en KNN (README), y KNN «distribuido» (README y diapositivas 13 y 14), que en la práctica corre en una sola tarea.
+10. **Demo en vivo:** Step3 tarda unos 6.8 minutos en el clúster y 5.1 en un nodo, y tu parte dura 6.
+11. **Limpieza sin efecto y con anomalías:** se eliminaron 0 filas, y quedan «LIMA METROPOLITANA», un departamento «MASCULINO» y `sinadef`.
+12. **Falta lo formal.** Hoy se agregaron la tabla con MSE, la fecha de publicación, tres referencias, un diagrama ELT y el Parquet crudo. Siguen faltando el Parquet de la tabla de hechos, el listado de HDFS, `hive-site.xml` y las capturas de la configuración.
+13. **Detalles menores del clúster:** node2 y node3 escriben su log como `Worker-1-node6.out`, lo que sugiere dos VM clonadas con el nombre `node6`. En la prueba de *ping* (captura `113324`) `master` no aparece como activa.
 
 ### 8.2 Inconsistencias entre diapositivas, README, código y logs
 
-| Afirmación | Dónde | Realidad (código o logs) |
+| Afirmación | Dónde está hoy | Realidad (código o logs) |
 | :--- | :--- | :--- |
-| El scraper «transfiere directamente a HDFS» y el fragmento con `urlretrieve` + `hdfs dfs -put` | README, Paso 2; diapositiva 7, etapa 1 | El script solo descarga a `/tmp` con `curl`; no hay `hdfs` ni `urlretrieve` |
-| Regresión «MLP: capas [N,16,8,2], L-BFGS» con RMSE 15.7424 | README, tabla A; diapositiva 10 | Esas métricas son de `LinearRegression` *elastic net* |
-| Regresión «SVR, pérdida Huber» | README, tabla A; diapositivas 10 y 11 | Es `LinearRegression` Huber, no SVR |
-| RF `maxDepth=8` | README, Paso 4 y tabla A; diapositiva 10 | `setMaxDepth(6)` en las líneas 84 y 90 |
-| Fragmento con `setLabelCol("edad").setFeaturesCol("scaledFeatures")` | README, Paso 4 | No existe; el código usa `label` y `features` |
-| MLP precisión 0.3828 en el clúster | README, tabla B | El log del clúster dice 0.3830; 0.3828 es el de un nodo |
-| KNN con «votación mayoritaria ponderada» | README, tabla B | Mayoría simple: suma ≥ 3.5 de 7 |
-| «StandardScaler ajustado exclusivamente sobre entrenamiento» | README §5.2 | El pipeline se ajusta sobre todo `df` antes del split |
-| Curvas «de la corrida del clúster» | comentario de `plot_losses.py` | El CSV se sobrescribe; las curvas son de la corrida de un nodo |
-| RF «baja de 15.7750 a 15.7701 (25 árboles); líder global» | README §5.4; diapositiva 11 | Son cifras de un nodo; en el clúster el mínimo es 15.7001 con 15 árboles. Las métricas de «líder» (15.7021) son del clúster |
-| SVR «cae a 14.70 en época 16» | diapositiva 11 (el README dice «desde la iteración 16») | En la iteración 16 vale 19.04; 14.70 se alcanza en la 19–20 |
-| «Pico 2da ola (feb 2021): máximo nacional con 18,645» | README §5.1; diapositiva 9 | Máximo nacional: abril de 2021, 23,110; marzo de 2021 también lo supera (20,691) |
-| «Mujeres fallecen en promedio ~2.3 años mayores» | diapositiva 8 (el README dice «~2 años») | Nacional ≈ 1.7; 2.33 es solo Lima |
-| «Sobremortalidad masculina ~63 % constante en todas las regiones» | diapositiva 8 | 63.1 % nacional, pero entre 57.9 % y 70.2 % según el departamento |
-| ResourceManager, NodeManagers y `start-yarn.sh` | README, Paso 1; diapositiva 3 | El `jps` no los muestra; se usó Spark Standalone |
-| Base de datos en `/user/hadoop/covid_warehouse` | README §3.3 | Solo el Parquet crudo está ahí; la ruta de `fact` depende del warehouse y no está evidenciada |
-| «Normalización: TRIM/UPPER en sexo y ubigeo (2020–2026)» | diapositiva 4 | TRIM/UPPER se aplica a sexo y geografía; el ubigeo solo se castea; 2020–2026 es el filtro de años |
-| «consultas_analiticas.sql: ejecuta agregaciones y ventanas exportando 3 JSON» | diapositiva 7, etapa 3 | Los JSON los exporta `Step2_ELT_Covid.scala`; el `.sql` no lo ejecuta nadie |
-| Captura `160642` como «validación del script SQL» | README | Muestra el archivo creado con `cat <<EOF` y listado, no ejecutado |
+| Métricas idénticas en clúster y un nodo | README, tabla D; diapositiva 16 (imagen) | Difieren (ver 8.1, punto 1) |
+| Uso de CPU y RAM por modelo | README, tabla C; diapositiva 16 (imagen) | No hay medición registrada |
+| SVR converge en la iteración 16; «sin sobreajuste» | diapositiva 15 (imagen) | En la 16 vale 19.04 y llega a 14.70 en la 19–20. No hay pérdida de validación |
+| RF baja de 15.7750 a 15.7701 con 25 árboles | README §5.4; diapositiva 15 (imagen) | Son cifras de un nodo; en el clúster el mínimo es 15.7001 con 15 árboles |
+| Regresión con MLP `[N,16,8,2]` y con SVR | README; diapositivas 3 y 15 | Son dos `LinearRegression` |
+| El scraper carga directo a HDFS (`urlretrieve` + `hdfs dfs -put`) | README, Paso 2; diapositiva 7 | Solo descarga a `/tmp` con `curl` |
+| Step3 exporta JSON y PNG | diapositiva 7 | Los JSON los exporta Step2; los PNG, `plot_losses.py` |
+| *Staging* «tipada» que descarta nulos y edades fuera de rango | diapositiva 8 | *Staging* es el crudo como texto, sin filtros |
+| Olas: «clasificación cronológica oficial del MINSA» | diapositiva 8 | Regla de calendario escrita en el código |
+| `UUID` usado para deduplicar | diapositiva 3 | No hay `dropDuplicates` ni `distinct` |
+| Pico de la segunda ola: febrero 2021, 18,645 | diapositiva 9; README §5.1 | Abril 2021, 23,110 |
+| Sobremortalidad masculina de ~63 % «en todo el país» o «en todas las regiones» | diapositiva 9; README §4 | 63.1 % nacional; entre 57.9 % y 70.2 % según el departamento |
+| Las mujeres mueren ~2 años mayores | README §4 | Unos 1.7 años a nivel nacional; 2.33 solo en Lima |
+| Munayco et al. en *Epidemiology & Infection* 148 | diapositiva 5; README §3.1 | Se publicó en [*Aging* 12(14)](https://aging-us.com/article/103687) |
+| Corrida de un nodo en la VM «PC4» | diapositivas 6, 16 y 17; README §4 | La captura `160030` muestra `hadoop@master` |
+| RF `maxDepth=8` | README | `setMaxDepth(6)` |
+| Fragmento con `setLabelCol("edad").setFeaturesCol("scaledFeatures")` | README | No existe; el código usa `label` y `features` |
+| Precisión del MLP 0.3828 en el clúster | README, tablas B y D | 0.3830; 0.3828 es la de un nodo |
+| KNN con votación ponderada | README | Mayoría simple |
+| `StandardScaler` ajustado solo con entrenamiento | README §5.2 | Se ajusta sobre todos los datos |
+| Curvas «de la corrida del clúster» | comentario de `plot_losses.py` | Son de la corrida de un nodo |
+| YARN (`start-yarn.sh`, ResourceManager) | README, Paso 1 | Se usó Spark Standalone |
+| `consultas_analiticas.sql` validado con la captura `160642` | README | Se muestra el archivo, no su ejecución |
 | `cod_departamento` de tipo INT | README §3.3 | `floor` devuelve BIGINT |
-| Mismo tiempo en las tablas de regresión y de clasificación | README tablas A y B; diapositiva 12 | Es un solo tiempo por bloque que incluye ambas tareas |
-| Comandos de reproducción completos | README §7 | Falta el `hdfs dfs -put`, el comando de la corrida de un nodo y la copia de los JSON desde HDFS |
+| Un tiempo de regresión y otro de clasificación | README, tablas de tiempos | Es un solo tiempo por bloque con ambas tareas |
 
 ### 8.3 Cifras sin respaldo o no verificables
 
-- **20.48 MB:** ningún log ni captura muestra la salida del scraper.
-- **Partición «~176,734 / ~44,184»:** es el 80/20 teórico; el tamaño real del split no se imprimió.
-- **Ejecución en `local[1]`:** no hay comando ni captura del modo; solo se sabe que fue en `master`.
-- **Recursos de las VM trabajadoras:** solo se infieren del htop y del log de otra corrida (1 CPU, unos 2 GB; executors de 1 núcleo y 1 GB).
-- **Ubicación física de `fact_fallecidos_covid`** y backend del metastore (Derby, MySQL u otro): no hay `hive-site.xml` ni `DESCRIBE FORMATTED` en el repo.
-- **Que la corrida «clúster» de Step3 usó el clúster:** las cifras coinciden con la captura `155117`, pero no hay captura del comando ni de la interfaz web de Spark para la corrida COVID.
-- **Duración de Step2:** no se midió. Por las horas de los archivos (inicio cerca de 20:40, log a las 20:41) parece de alrededor de un minuto.
-- **Sobre las sospechas de cifras inventadas:** no encontré métricas ni pérdidas inventadas. Todas las cifras de las tablas del README coinciden con `step3_ml_cluster.log`, salvo la precisión del MLP. Todas las curvas coinciden con `training_losses.csv`. El problema no es que haya números inventados, sino que **los nombres de los modelos y los títulos de las curvas** no corresponden a lo que se calculó.
+- **CPU y RAM:** sin log ni captura.
+- **20.48 MB:** ningún log muestra la salida del scraper.
+- **1,874 distritos** (diapositiva 2): ninguna salida del proyecto lo muestra.
+- **Partición «~176,734 / ~44,184»:** es el 80/20 teórico; el tamaño real no se imprimió.
+- **Corrida en `local[1]`:** el README ya trae el comando, pero no hay captura del modo.
+- **Recursos de las VM trabajadoras:** se infieren del `htop` y del log de otra corrida.
+- **Metastore:** el README ahora dice Derby y warehouse en `/user/hadoop/covid_warehouse`, pero no hay `hive-site.xml` ni `DESCRIBE FORMATTED`.
+- **Duración de Step2:** no se midió.
+- **Ya verificable:** los 2.75 MB en Parquet de la diapositiva 7 coinciden con los 4 archivos agregados hoy (2,752,948 bytes).
 
 ### 8.4 Demo en vivo: riesgos y comandos útiles
 
-- **Tiempo.** Step3 completo dura unos 406 s en el clúster y 307 s en un nodo: casi 12 minutos entre los dos, todo el tiempo de la exposición. Opciones:
-  - mostrar en vivo Step2 (alrededor de un minuto), el estado del clúster y el catálogo, y lanzar Step3 al inicio para que corra mientras se expone;
-  - o mostrar los logs ya generados.
-- **Volver a correr Step3 sobrescribe `training_losses.csv`** y puede dar métricas algo distintas a las de las diapositivas (por el particionado, ver 5.6).
-- **Interfaces web útiles:** el Master de Spark en `http://192.168.56.101:8080` (Workers registrados y aplicaciones), la de la aplicación en el puerto 4040 mientras corre, y la del NameNode en el puerto 9870 (puerto por defecto de Hadoop 3; no verificado en este clúster).
+- **Tiempo.** Step3 dura unos 406 s en el clúster y 307 s en un nodo, y tu parte son 6 minutos. La diapositiva 17 propone lanzarlo al inicio y mostrar el resultado al final. Ten abiertos los logs ya generados por si no termina.
+- **Volver a correr Step3 sobrescribe `training_losses.csv`** y puede dar métricas algo distintas (ver 5.6).
+- **Interfaces web útiles:** Master de Spark en `http://192.168.56.101:8080`, la aplicación en el puerto 4040 mientras corre, y la NameNode en el 9870 (puerto por defecto de Hadoop 3; no verificado en este clúster).
 
-Comandos que conviene tener preparados. Salvo los `spark-submit` al clúster, **no están en el repo**: pruébalos antes.
+Comandos que conviene tener preparados (pruébalos antes):
 
 ```bash
 jps                                   # en master: NameNode, SecondaryNameNode, Master, RunJar
@@ -885,48 +890,51 @@ spark-submit --class Step2_ELT_Covid --master spark://192.168.56.101:7077 target
 spark-submit --class Step3_ML_Covid  --master local[1]                    target/scala-2.12/cc531-covid_2.12-1.0.jar
 ```
 
-`DESCRIBE FORMATTED` muestra el *Provider* (Parquet), el tipo de tabla (MANAGED o EXTERNAL) y la *Location* real en HDFS. Es la evidencia que hoy falta en el repo. Para medir CPU y memoria de cada nodo, deja abierto `htop` en `master` y en un par de nodos mientras corre el trabajo del clúster.
+`DESCRIBE FORMATTED` muestra el formato (Parquet), el tipo de tabla (MANAGED, gestionada, o EXTERNAL, externa) y su ubicación real en HDFS. Para ver CPU y memoria, deja abierto `htop` en `master` y en un par de nodos.
 
 ### 8.5 Preguntas probables del docente y respuestas veraces
 
-1. **«¿Dónde está la regresión con MLP?»** Spark MLlib solo trae el MLP como clasificador. En regresión usamos como sustituto una regresión lineal con regularización *elastic net*. La etiqueta «MLP» en la tabla de regresión es incorrecta. El MLP real está en la clasificación.
-2. **«¿Y la SVR?»** MLlib tampoco tiene SVR. Usamos una regresión lineal con pérdida Huber, que es robusta a atípicos pero no es SVR. En clasificación sí usamos `LinearSVC`, que es una SVM lineal.
-3. **«El MLP tiene precisión 0.38, ¿por qué?»** Porque predice siempre «no virológico». Con proporción p = 0.619, la precisión ponderada es p² = 0.383 y el F1 ponderado es 0.473, que son exactamente nuestros valores. Con 20 iteraciones no llegó a aprender. Habría que darle más iteraciones o balancear las clases.
-4. **«R² = 0.02, ¿sirven los modelos de regresión?»** No para predecir edad. El RMSE (15.70) es casi igual a la desviación estándar de la edad (15.86): equivale a predecir la media. Las variables disponibles no contienen información sobre la edad.
-5. **«¿Por qué el clúster es más lento?»** Los datos son pequeños (unos 20 MB) y caben en una sola máquina. Los algoritmos iterativos lanzan un trabajo distribuido por iteración y pagan coordinación y red. Los executors tienen 1 núcleo y 1 GB, y las 7 VM comparten el mismo PC. El *speedup* es 0.63–0.90, y 0.76 en total. Con datos mucho más grandes la relación debería invertirse, pero no lo medimos.
-6. **«¿Uso promedio de CPU y memoria?»** No lo medimos para este dataset. La captura de htop del README corresponde a una prueba anterior con el dataset de nacidos vivos en el mismo clúster.
-7. **«¿Por qué hay capturas con `salud_pnda_2026` y 5 millones de registros?»** Son de una prueba previa con otro dataset de salud (nacidos vivos), hecha en el mismo clúster, antes de pasar a COVID-19. No son evidencia de este procesamiento.
-8. **«¿El *scraping* usa Spark? ¿Carga directo a HDFS?»** No. Es un script Python que consulta la API CKAN del portal, obtiene la URL y descarga con `curl`. La carga a HDFS se hizo con `hdfs dfs -put`, fuera del script.
-9. **«¿Dónde están los Parquet en HDFS?»** El crudo en `hdfs:///user/hadoop/covid_warehouse/raw_parquet` (tabla externa `stg_fallecidos_covid`). La tabla limpia, en la carpeta del warehouse de `covid_pnda_2026.db`. Se puede mostrar con `hdfs dfs -ls` y `DESCRIBE FORMATTED` (ver 8.4).
-10. **«¿Cómo saben que el Hive Metastore funciona?»** Step3 es otra aplicación y abre `covid_pnda_2026.fact_fallecidos_covid` por nombre. Eso solo es posible con un catálogo persistente. Además, `jps` muestra el servicio (`RunJar`) y la inicialización del esquema (`schemaTool completed`).
-11. **«¿Por qué ELT y no ETL?»** Cargamos el crudo sin tocarlo (CSV y Parquet crudo) y transformamos después, dentro de Spark, hacia la tabla de hechos. El crudo queda disponible para reprocesar.
-12. **«¿Por qué Parquet?»** Es columnar, comprimido, con esquema incluido, y permite leer solo las columnas y bloques necesarios.
-13. **«¿Por qué cambian las métricas entre clúster y un nodo si la semilla es 42?»** El split depende también del particionado de los datos, que es distinto en cada modo. Los conjuntos de prueba son distintos (su desviación estándar es 15.855 frente a 15.895).
-14. **«¿Las curvas de pérdida son del clúster?»** No, de la corrida de un nodo, porque el CSV se sobrescribe. La curva «MLP» es la de la regresión lineal. RF y KNN muestran el error de prueba según el número de árboles o de vecinos, no pérdidas de entrenamiento.
-15. **«¿Cuál es la profundidad del Random Forest?»** 6. En las diapositivas dice 8 por error.
-16. **«¿El KNN es distribuido?»** Envía 2,500 ejemplos de entrenamiento por broadcast y recorre 1,500 filas de prueba. Por el `limit`, esas filas quedan en una sola partición, así que en la práctica corre en una sola tarea. Es una implementación manual y aproximada.
-17. **«¿Hubo fuga de datos?»** Una menor: el escalador y los indexadores se ajustaron con todos los datos antes de dividir. No cambia los resultados de forma apreciable, pero la afirmación del README es incorrecta.
-18. **«¿Cuál fue el pico de la segunda ola?»** Abril de 2021, con 23,110 fallecidos. Es el máximo de toda la serie. La diapositiva dice febrero por un error de lectura de la salida truncada.
-19. **«¿Cuántas filas eliminó la limpieza?»** Ninguna: 220,918 antes y después. Quedan anomalías que los filtros no detectan, como «LIMA METROPOLITANA», un departamento «MASCULINO» o «sinadef» en minúsculas.
-20. **«¿De qué fecha es el dataset? ¿Quién lo usó antes?»** Corte del 17 de marzo de 2024; datos de marzo de 2020 a marzo de 2024. No incluimos investigaciones ni artículos previos; es una omisión.
-21. **«¿Por qué esas olas?»** Son cortes de calendario simplificados, no la cronología epidemiológica oficial. Los datos muestran repuntes a inicios y a mediados de 2022 que el código agrupa en una sola «ola 4».
-22. **«¿Por qué Spark 3.5.1 y Standalone si la guía usa 3.5.8 y YARN?»** El enunciado describe Máster Spark y Workers, que es Standalone. La versión 3.5.1 fue la que instalamos; es de la misma rama 3.5.
-23. **«¿Dónde está la corrida de un nodo? ¿Usaron la VM single-node?»** Se ejecutó en `master`, según el README en modo `local[1]` (un solo hilo). La VM `single-node` se creó pero la comparación no se corrió en ella. En modo local los datos se siguen leyendo del HDFS del clúster.
-24. **«¿Recall igual a accuracy en todas las filas?»** Es el *recall* ponderado, que por definición coincide con la exactitud.
+1. **«¿Dónde está la regresión con MLP?»** Spark MLlib solo trae el MLP como clasificador. En regresión usamos una regresión lineal *elastic net* en su lugar. El MLP real está en la clasificación.
+2. **«¿Y la SVR?»** MLlib tampoco la tiene. Usamos una regresión lineal con pérdida Huber, robusta a atípicos, que no es SVR. En clasificación usamos `LinearSVC`, una SVM lineal.
+3. **«El MLP tiene precisión 0.38, ¿por qué?»** Predice siempre «no virológico». Con proporción p = 0.619, la precisión ponderada es p² = 0.383 y el F1 ponderado 0.473, justo nuestros valores. Con 20 iteraciones no llegó a aprender.
+4. **«R² = 0.02, ¿sirven los modelos de regresión?»** No para predecir la edad. El RMSE (15.70) es casi igual a la desviación estándar de la edad (15.86): equivale a predecir la media.
+5. **«¿Por qué el clúster es más lento?»** Los datos son pequeños (unos 20 MB). Los algoritmos iterativos pagan coordinación y red en cada iteración, los executors tienen 1 núcleo y 1 GB, y las 7 VM comparten un PC. El *speedup* es 0.63–0.90 y 0.76 en total. Es una explicación razonable, no medida.
+6. **«¿Uso promedio de CPU y memoria?»** No tenemos una medición registrada. Las cifras con «~» del README no salen de ningún log.
+7. **«¿Las métricas de un nodo son iguales a las del clúster?»** No. RF tiene 68.56 % de exactitud en el clúster y 67.68 % en un nodo; KNN, RMSE 16.41 y 17.13.
+8. **«¿Por qué hay capturas con `salud_pnda_2026`?»** Son de una prueba previa con nacidos vivos en el mismo clúster. No son evidencia de este procesamiento.
+9. **«¿El *scraping* usa Spark? ¿Carga directo a HDFS?»** No. Es un script Python que consulta la API del portal y descarga con `curl`. La carga a HDFS se hizo con `hdfs dfs -put`, fuera del script.
+10. **«¿Dónde están los Parquet?»** El crudo en `hdfs:///user/hadoop/covid_warehouse/raw_parquet`, con copia en `parquet_hdfs/` del repo. La tabla de hechos, en el warehouse de `covid_pnda_2026.db`; se muestra con `DESCRIBE FORMATTED`.
+11. **«¿Qué es la tabla *staging* y en qué se diferencia de la de hechos?»** `stg_fallecidos_covid` es una tabla externa sobre el Parquet crudo, con todo como texto y sin filtrar. `fact_fallecidos_covid` es la tabla de hechos limpia y gestionada, con 16 columnas tipadas; de ella leen las consultas y los modelos.
+12. **«¿Cómo saben que el Hive Metastore funciona?»** Step3 es otra aplicación y abre `covid_pnda_2026.fact_fallecidos_covid` por nombre; eso requiere un catálogo persistente.
+13. **«¿Por qué ELT y no ETL?»** Cargamos el crudo sin tocarlo y transformamos después, dentro de Spark. El crudo queda disponible para reprocesar.
+14. **«¿Por qué Parquet?»** Es columnar, comprimido, lleva el esquema y permite leer solo las columnas necesarias.
+15. **«¿Por qué cambian las métricas entre clúster y un nodo si la semilla es 42?»** El particionado de los datos es distinto en cada modo, así que los conjuntos de prueba son distintos (desviación estándar 15.855 frente a 15.895).
+16. **«¿Las curvas de pérdida son del clúster?»** No, de la corrida de un nodo. La curva «MLP» es la de la regresión lineal. RF y KNN muestran error de prueba según árboles o vecinos, no pérdida de entrenamiento.
+17. **«¿Profundidad del Random Forest?»** 6. El README dice 8 por error.
+18. **«¿El KNN es distribuido?»** Envía 2,500 ejemplos por *broadcast* (copia de solo lectura a cada nodo) y evalúa 1,500 filas, que por el `limit` quedan en una sola partición. En la práctica corre en una sola tarea.
+19. **«¿Hubo fuga de datos?»** Una menor: el escalador y los indexadores se ajustaron antes de dividir.
+20. **«¿Cuál fue el pico de la segunda ola?»** Abril de 2021, con 23,110 fallecidos. La diapositiva 9 dice febrero por leer una salida truncada.
+21. **«¿Cuántas filas eliminó la limpieza?»** Ninguna: 220,918 antes y después.
+22. **«¿De qué fecha es el dataset? ¿Quién lo usó antes?»** Corte del 17 de marzo de 2024, con datos desde marzo de 2020. La diapositiva 5 cita la norma de MINSA y PCM (Presidencia del Consejo de Ministros), a Ramírez-Soto y Ortega-Cáceres (2022) y a Munayco et al. (2020, revista *Aging*).
+23. **«¿Por qué esas olas?»** Son cortes de calendario simplificados, no la cronología oficial.
+24. **«¿Por qué Spark 3.5.1 y Standalone si la guía usa 3.5.8 y YARN?»** El enunciado describe Máster Spark y Workers, que es Standalone. La 3.5.1 es de la misma rama.
+25. **«¿Usaron la VM de un solo nodo?»** La captura de esa corrida muestra `master`, según el README en modo `local[1]` (un solo hilo).
+26. **«¿Recall igual a accuracy en todas las filas?»** Es el *recall* ponderado, que por definición coincide con la exactitud.
 
 ### 8.6 Correcciones rápidas posibles antes de exponer
 
-Son cambios a las diapositivas y al README; el código no hace falta tocarlo.
-
-1. En las tablas de regresión, renombrar «MLP» como «Regresión lineal *elastic net* (sustituto de MLP)» y «SVR» como «Regresión lineal Huber (sustituto de SVR)». Decirlo en voz alta.
-2. Cambiar `maxDepth=8` por 6.
-3. Corregir el pico: abril de 2021, 23,110.
-4. Cambiar «~2.3 años» por «~1.7 años a nivel nacional; 2.3 en Lima».
-5. Añadir la tabla de *speedup* (5.4), la columna MSE (5.2) y las métricas de un nodo (5.2 y 5.3).
-6. Señalar que el MLP clasificador equivale a predecir la clase mayoritaria y añadir la línea base del 61.9 %.
-7. Quitar las capturas de `salud_pnda_2026` del README o rotularlas como prueba previa.
-8. Indicar que las curvas son de la corrida de un nodo y qué grafica cada una.
-9. Añadir la fecha de corte (17-03-2024) y la referencia del dataset.
+| Corrección | Hecho | Pendiente |
+| :--- | :--- | :--- |
+| Quitar «métricas idénticas» | Diapositiva 18 | Imagen de la 16; README, tabla D |
+| Quitar CPU y RAM sin medición | Subtítulo de la 16 | Imagen de la 16; README, tabla C |
+| Decir que «MLP» y «SVR» de regresión son lineales | Diapositivas 11, 12 y 14 | Diapositiva 3, imagen de la 15, README |
+| Añadir la línea base de 61.9 % | Diapositivas 13, 14 y 18 | README |
+| Aclarar qué grafica cada curva y que son de un nodo | Subtítulo de la 15 | Imagen de la 15 |
+| Corregir el pico (abril 2021, 23,110) | — | Diapositiva 9 y README |
+| Corregir *staging*, olas y deduplicación | — | Diapositivas 3 y 8 |
+| Corregir la revista de Munayco | — | Diapositiva 5 y README |
+| Cambiar `maxDepth=8` por 6 | — | README |
+| Rotular o quitar capturas de `salud_pnda_2026` | — | README |
 
 ---
 
