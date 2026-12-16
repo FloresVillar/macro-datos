@@ -21,12 +21,23 @@ El flujo tiene cuatro piezas:
 
 ```mermaid
 flowchart TD
-    API["API de la PNDA"] -->|"1. step1_scraper_covid.py"| CSV["CSV en /tmp de master"]
-    CSV -.->|"hdfs dfs -put (a mano)"| RAW["CSV en HDFS"]
-    RAW -->|"2. Step2_ELT_Covid.scala"| BD[("covid_pnda_2026<br/>staging y hechos")]
-    BD --> JSON["3 consultas SQL en JSON"]
-    BD -->|"3. Step3_ML_Covid.scala"| ML["Regresión y clasificación"]
-    ML -->|"4. se repite en un nodo"| CMP["Tiempos: clúster vs. un nodo"]
+    subgraph P1["Paso 1. Extracción: step1_scraper_covid.py"]
+        A["Consulta la API de la PNDA"] --> B["Descarga el CSV a /tmp de master"]
+        B -.->|"a mano"| C["hdfs dfs -put: CSV a HDFS"]
+    end
+    subgraph P2["Paso 2. Carga y transformación: Step2_ELT_Covid.scala"]
+        D["2a. CSV a Parquet crudo"] --> E["2b. Base covid_pnda_2026 y tabla staging"]
+        E --> F["2c. Limpieza y variables derivadas"]
+        F --> G["2d. Tabla fact_fallecidos_covid"]
+        G --> H["2e. Tres consultas SQL a JSON"]
+    end
+    subgraph P3["Paso 3. Modelos: Step3_ML_Covid.scala"]
+        I["Lee la tabla desde el metastore"] --> J["Prepara variables y divide 80/20"]
+        J --> K["Entrena y mide regresión y clasificación"]
+    end
+    P1 --> P2
+    P2 --> P3
+    P3 --> P4["Paso 4. Repetir en un solo nodo y comparar tiempos"]
 ```
 
 La flecha punteada es el único paso manual: no está en el código.
