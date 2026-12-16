@@ -46,7 +46,7 @@ Curso: CC531 Análisis en Macrodatos, UNI, ciclo 2026-2. Exposición: 16 de dici
   - [8.1 Riesgos ordenados por gravedad](#81-riesgos-ordenados-por-gravedad)
   - [8.2 Inconsistencias en tus diapositivas y en el README](#82-inconsistencias-en-tus-diapositivas-y-en-el-readme-que-las-respalda)
   - [8.3 Cifras sin respaldo o no verificables](#83-cifras-sin-respaldo-o-no-verificables)
-  - [8.4 Demo en vivo: riesgos y comandos útiles](#84-demo-en-vivo-riesgos-y-comandos-útiles)
+  - [8.4 Demo en vivo: qué respalda el repo](#84-demo-en-vivo-diapositiva-18-qué-respalda-el-repo)
   - [8.5 Preguntas probables del docente y respuestas veraces](#85-preguntas-probables-del-docente-y-respuestas-veraces)
   - [8.6 Correcciones en tus diapositivas](#86-correcciones-en-tus-diapositivas)
 - [9. Cifras clave para tener a mano](#9-cifras-clave-para-tener-a-mano)
