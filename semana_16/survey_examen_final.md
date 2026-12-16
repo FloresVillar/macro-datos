@@ -29,18 +29,17 @@ Estado del arte integrador del material posterior al parcial (semanas 9 a 15) de
 
 **Tesis.** Todo lo que se vio después del parcial desarrolla una sola idea: guardar los datos intermedios en memoria distribuida y protegerlos con el linaje en vez de replicarlos. De esa idea sale un motor general. Sobre él se apilan capas que reutilizan la misma abstracción: SQL (darle esquema al motor para optimizar), Streaming (tratar el flujo como una serie de lotes pequeños) y ML (algoritmos iterativos que se benefician de la caché). El mismo diseño tiene límites que aparecen a escala. Uno es el shuffle, que sigue pasando por disco y red (caso Uber). Otro es la gestión del almacenamiento: archivos sin transacciones ni catálogo, que resuelven el Lakehouse y el Hive Metastore. El examen final cierra el arco con un clúster real, donde Spark corre sobre YARN, lee de HDFS y registra sus tablas en un catálogo [FINAL].
 
-**Taxonomía por capas** (sirve para ubicar cualquier pregunta):
+**Taxonomía por capas** (sirve para ubicar cualquier pregunta). Va desde donde se guardan los datos (fila 1) hasta donde los usa una persona (fila 7):
 
-```
- Consumo         BI (Power BI, Tableau), spark-shell, notebooks
- ─────────────────────────────────────────────────────────────────────────
- Cargas          lote | consultas interactivas/SQL | streaming | ML | grafos
- APIs            RDD  →  DataFrame / Dataset / SQL  →  DStream, spark.ml
- Motor           Spark Core: DAG → stages → tasks; caché; shuffle
- Catálogo        Hive Metastore | capa de metadatos (Delta Lake, Iceberg, Hudi)
- Recursos        YARN | Mesos/Peloton | Standalone (gestor propio de Spark)
- Almacenamiento  HDFS | S3, GCS (almacenes de objetos en la nube) | texto, JSON, CSV, Parquet
-```
+| Capa | Para qué sirve | Ejemplos |
+|---|---|---|
+| 1. Almacenamiento | Guardar los datos | HDFS; S3 y GCS (almacenes de objetos en la nube); archivos de texto, JSON, CSV, Parquet |
+| 2. Recursos | Repartir CPU y memoria del clúster | YARN; Mesos y Peloton; Standalone (gestor propio de Spark) |
+| 3. Catálogo | Saber qué tablas existen y dónde están sus archivos | Hive Metastore; capa de metadatos (Delta Lake, Iceberg, Hudi) |
+| 4. Motor | Ejecutar el programa repartido entre máquinas | Spark Core: DAG, stages, tasks, caché, shuffle |
+| 5. APIs | La forma en que escribe el programador | RDD; DataFrame, Dataset y SQL; DStream; spark.ml |
+| 6. Cargas | El tipo de trabajo que se hace | Lote, consultas interactivas, streaming, ML, grafos |
+| 7. Consumo | Ver y usar los resultados | BI (Power BI, Tableau), spark-shell, notebooks |
 
 BI (Business Intelligence, inteligencia de negocios) son herramientas de tableros e informes; `spark-shell` es el intérprete interactivo de Spark; *streaming* es procesar datos que llegan en flujo continuo; una API (Application Programming Interface) es la interfaz de programación que usa el desarrollador. JSON (JavaScript Object Notation) y CSV (Comma-Separated Values) son formatos de texto. Parquet es un formato binario **columnar**: guarda juntos los valores de cada columna, lo que acelera leer pocas columnas [fuera de las diapositivas]. Spark ocupa la capa "Motor" y las APIs. No es un sistema de almacenamiento: "solo usa Hadoop con fines de almacenamiento" [SMR p.11].
 
@@ -356,13 +355,11 @@ El log solo crece: modificar es añadir un JSON que quita el archivo viejo y agr
 
 La guía instala Spark 3.5.8 sobre un clúster Hadoop 3.3.6 ya existente [GUÍA p.1] y lo configura para usar YARN como gestor de recursos [GUÍA p.4]:
 
-```
- MASTER (VM)                                   WORKER 1..n (VM)
- ─────────────────────────────                 ─────────────────────────────
- NameNode   (HDFS: metadatos de bloques)       DataNode    (HDFS: guarda bloques)
- ResourceManager (YARN: reparte recursos)      NodeManager (YARN: lanza contenedores)
- spark-shell → driver (modo client)            executors de Spark dentro de contenedores YARN
-```
+| Pieza | Master (1 máquina virtual) | Workers (1 o más máquinas virtuales) |
+|---|---|---|
+| HDFS | NameNode: guarda los metadatos (qué bloques forman cada archivo y dónde están) | DataNode: guarda los bloques |
+| YARN | ResourceManager: reparte los recursos | NodeManager: lanza los contenedores |
+| Spark | `spark-shell`, donde corre el driver (modo client) | Executors, dentro de contenedores YARN |
 
 [Nombres de roles de HDFS y YARN y explicación de cada opción: fuera de las diapositivas; la guía asume el clúster Hadoop previo.] Cada VM (Virtual Machine, máquina virtual) cumple un papel. Un contenedor YARN es un paquete de CPU y memoria reservado en un nodo. Lo que significa la configuración [GUÍA p.2-4]:
 
