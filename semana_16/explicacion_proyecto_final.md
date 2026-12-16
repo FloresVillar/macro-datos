@@ -813,7 +813,7 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 
 ## 8. Riesgos
 
-> **Actualizada el 16-12-2026.** Solo cubre **tus diapositivas, de la 12 a la 19** (modelos, métricas, benchmarking, demo y conclusiones), y el código y el README que las respaldan. Lo de Montalvo (diapositivas 2 a 11) quedó fuera. Desde las 16:30 la presentación tiene 19 diapositivas: alguien del grupo insertó una nueva en la posición 7 (diagrama del flujo de extracción) y todo se corrió una posición. Ojo: ese diagrama muestra el logo de Spark en `step1_scraper_covid.py`, pero el script es Python puro y no usa Spark. Se basa en el README de los commits de hoy del grupo (`36afd0f`); el código y `outputs/` no cambiaron. Las **imágenes de las diapositivas 16 y 17** seguían sin corregir al escribir esto.
+> **Actualizada el 16-12-2026.** Solo cubre **tus diapositivas, de la 12 a la 19** (modelos, métricas, benchmarking, demo y conclusiones), y el código y el README que las respaldan. Lo de Montalvo (diapositivas 2 a 11) quedó fuera. Desde las 16:30 la presentación tiene 19 diapositivas: alguien del grupo insertó una nueva en la posición 7 (diagrama del flujo de extracción) y todo se corrió una posición. Ojo: ese diagrama muestra el logo de Spark en `step1_scraper_covid.py`, pero el script es Python puro y no usa Spark. **Fuente de verdad: los archivos del repo del grupo** (código, `outputs/`, capturas y el README del commit `36afd0f`, el más reciente en GitHub). No se ejecutó nada: lo que no está en esos archivos se marca como no verificable o como inferencia. El código y `outputs/` no cambiaron en los commits de hoy. Las **imágenes de las diapositivas 16 y 17** seguían sin corregir al escribir esto.
 
 ### 8.1 Riesgos ordenados por gravedad
 
@@ -824,8 +824,8 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 5. **Evidencias de otro dataset.** Las capturas `150204` y `150335`, que el README presenta como entrenamiento y trabajo nodo por nodo, muestran `salud_pnda_2026` con 5,034,885 registros (un trabajo previo con nacidos vivos).
 6. **Comparación clúster frente a nodo incompleta.** El *speedup* (tiempo de un nodo dividido entre tiempo del clúster) es menor que 1 y la causa no se midió. La única captura de la corrida de un nodo muestra `hadoop@master`, no la VM «PC4» que nombran las diapositivas 17 y 18.
 7. **Curvas mal rotuladas (diapositiva 16).** Son de la corrida de un nodo, mientras que las tablas son del clúster. La curva «MLP» es la regresión lineal. RF y KNN muestran error de prueba, no pérdida de entrenamiento.
-8. **KNN «distribuido»** (diapositivas 14 y 15): en la práctica corre en una sola tarea y se evalúa con 1,500 filas, no con unas 44 mil como los demás.
-9. **Demo en vivo (diapositiva 18):** Step3 tarda unos 6.8 minutos en el clúster y 5.1 en un nodo, y tu parte dura 6.
+8. **KNN «distribuido»** (diapositivas 14 y 15): se evalúa con 1,500 filas (`limit(1500)` en el código), no con unas 44 mil como los demás. Además, por ese `limit`, lo más probable es que corra en una sola tarea; es una inferencia del código, no está comprobada.
+9. **Demo en vivo (diapositiva 18):** según los logs, los bloques de Step3 suman unos 6.8 minutos en el clúster y 5.1 en un nodo, y tu parte dura 6.
 10. **Afirmaciones del README que no coinciden con el código:** profundidad de RF 8 (es 6), «votación ponderada» en KNN (es mayoría simple) y «escalador ajustado solo con entrenamiento» (se ajusta con todo).
 
 ### 8.2 Inconsistencias en tus diapositivas y en el README que las respalda
@@ -855,23 +855,13 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 - **Corrida en `local[1]`:** el README ya trae el comando, pero no hay captura del modo.
 - **Recursos de las VM trabajadoras:** se infieren del `htop` y del log de otra corrida (executors de 1 núcleo y 1 GB).
 
-### 8.4 Demo en vivo: riesgos y comandos útiles
+### 8.4 Demo en vivo (diapositiva 18): qué respalda el repo
 
-- **Tiempo.** Step3 dura unos 406 s en el clúster y 307 s en un nodo, y tu parte son 6 minutos. La diapositiva 18 propone lanzarlo al inicio y mostrar el resultado al final. Ten abiertos los logs ya generados por si no termina.
-- **Volver a correr Step3 sobrescribe `training_losses.csv`** y puede dar métricas algo distintas (ver 5.6).
-- **Interfaces web útiles:** Master de Spark en `http://192.168.56.101:8080` y la aplicación en el puerto 4040 mientras corre.
-
-Comandos que conviene tener preparados (pruébalos antes):
-
-```bash
-jps                                   # en master: NameNode, SecondaryNameNode, Master, RunJar
-hdfs dfs -ls /user/hadoop/covid_warehouse
-spark-sql -e "DESCRIBE FORMATTED covid_pnda_2026.fact_fallecidos_covid;"
-spark-submit --class Step3_ML_Covid --master spark://192.168.56.101:7077 target/scala-2.12/cc531-covid_2.12-1.0.jar
-spark-submit --class Step3_ML_Covid --master local[1]                    target/scala-2.12/cc531-covid_2.12-1.0.jar
-```
-
-Para ver CPU y memoria durante la corrida, deja abierto `htop` en `master` y en un par de nodos.
+- **Tiempo.** Según los logs, los bloques de Step3 suman 406.32 s (unos 6.8 min) en el clúster y 306.98 s (unos 5.1 min) en un nodo. Es la suma de los tiempos por bloque; el tiempo total del programa no está registrado. Tu parte dura 6 minutos.
+- **Lo que hay como evidencia de las corridas:** `outputs/step3_ml_cluster.log`, `outputs/step3_ml_singlenode.log` y las capturas `155117` (clúster) y `160030` (un nodo, con el *prompt* `hadoop@master`).
+- **Comandos de la caja derecha:** coinciden con los pasos 4 y 4b del README §7.
+- **Comandos de la caja izquierda** (`jps`, `hdfs dfs -ls`, `spark-sql -e ...`): no están en el README ni en ningún archivo del repo. La única evidencia de `jps` es la captura `124300`.
+- **Por el código:** cada corrida de Step3 reescribe `training_losses.csv` (`PrintWriter` sobre la misma ruta), así que una corrida nueva reemplazaría las curvas actuales.
 
 ### 8.5 Preguntas probables del docente y respuestas veraces
 
@@ -879,7 +869,7 @@ Para ver CPU y memoria durante la corrida, deja abierto `htop` en `master` y en 
 2. **«¿Y la SVR?»** MLlib tampoco la tiene. Usamos una regresión lineal con pérdida Huber, robusta a atípicos, que no es SVR. En clasificación usamos `LinearSVC`, una SVM lineal.
 3. **«El MLP tiene precisión 0.38, ¿por qué?»** Predice siempre «no virológico». Con proporción p = 0.619, la precisión ponderada es p² = 0.383 y el F1 ponderado 0.473, justo nuestros valores. Con 20 iteraciones no llegó a aprender.
 4. **«R² = 0.02, ¿sirven los modelos de regresión?»** No para predecir la edad. El RMSE (15.70) es casi igual a la desviación estándar de la edad (15.86): equivale a predecir la media.
-5. **«¿Por qué el clúster es más lento?»** Los datos son pequeños (unos 20 MB). Los algoritmos iterativos pagan coordinación y red en cada iteración, los executors tienen 1 núcleo y 1 GB, y las 7 VM comparten un PC. El *speedup* es 0.63–0.90 y 0.76 en total. Es una explicación razonable, no medida.
+5. **«¿Por qué el clúster es más lento?»** Los datos son pequeños (unos 20 MB). Los algoritmos iterativos pagan coordinación y red en cada iteración, los executors tienen 1 núcleo y 1 GB, y las 7 VM comparten un PC. El *speedup* es 0.63–0.90 y 0.76 en total. Es una explicación razonable, pero no está medida en ningún archivo.
 6. **«¿Uso promedio de CPU y memoria?»** No tenemos una medición registrada.
 7. **«¿Las métricas de un nodo son iguales a las del clúster?»** No. RF tiene 68.56 % de exactitud en el clúster y 67.68 % en un nodo; KNN, RMSE 16.41 y 17.13.
 8. **«¿Por qué cambian si la semilla es 42?»** El particionado de los datos es distinto en cada modo, así que los conjuntos de prueba son distintos (desviación estándar 15.855 frente a 15.895).
@@ -887,7 +877,7 @@ Para ver CPU y memoria durante la corrida, deja abierto `htop` en `master` y en 
 10. **«¿De dónde lee los datos el ML?»** De la tabla de hechos limpia `covid_pnda_2026.fact_fallecidos_covid`, por nombre, a través del Hive Metastore. Como Step3 es otra aplicación, eso prueba que el catálogo persiste.
 11. **«¿Las curvas de pérdida son del clúster?»** No, de la corrida de un nodo. La curva «MLP» es la de la regresión lineal. RF y KNN muestran error de prueba según árboles o vecinos, no pérdida de entrenamiento.
 12. **«¿Profundidad del Random Forest?»** 6. El README dice 8 por error.
-13. **«¿El KNN es distribuido?»** Envía 2,500 ejemplos por *broadcast* (copia de solo lectura a cada nodo) y evalúa 1,500 filas, que por el `limit` quedan en una sola partición. En la práctica corre en una sola tarea.
+13. **«¿El KNN es distribuido?»** Envía 2,500 ejemplos por *broadcast* (copia de solo lectura a cada nodo) y evalúa 1,500 filas. Por el `limit`, esas filas probablemente quedan en una sola partición, así que en la práctica correría en una sola tarea; es una inferencia del código, no la medimos.
 14. **«¿Hubo fuga de datos?»** Una menor: el escalador y los indexadores se ajustaron antes de dividir.
 15. **«¿Usaron la VM de un solo nodo?»** La captura de esa corrida muestra `master`, según el README en modo `local[1]` (un solo hilo).
 16. **«¿Recall igual a accuracy en todas las filas?»** Es el *recall* ponderado, que por definición coincide con la exactitud.
