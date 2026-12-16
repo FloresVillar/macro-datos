@@ -41,7 +41,7 @@ flowchart TD
 
 La flecha punteada es el único paso manual: no está en el código. En el paso 2, los cilindros son datos guardados. La tabla *staging* no es otra copia: son los mismos archivos del Parquet crudo, registrados con nombre en el metastore. No cambia al limpiar; la tabla de hechos es otra, construida a partir de ella.
 
-Resultados reales: el mejor modelo es Random Forest (bosque de árboles de decisión), con 68.6 % de exactitud en clasificación frente al 61.9 % que se obtiene prediciendo siempre la clase mayoritaria. En regresión, ningún modelo explica la edad: R² (proporción de la varianza explicada) ≈ 0.02. El clúster fue entre 1.12 y 1.60 veces **más lento** que un solo nodo, porque los datos son pequeños (unos 20 MB).
+Resultados reales: el mejor modelo es Random Forest (bosque de árboles de decisión), con 68.6 % de exactitud en clasificación frente al 61.9 % que se obtiene prediciendo siempre la clase mayoritaria. En regresión, ningún modelo explica la edad: R² (coeficiente de determinación: proporción de la varianza explicada) ≈ 0.02. El clúster fue entre 1.12 y 1.60 veces **más lento** que un solo nodo, porque los datos son pequeños (unos 20 MB).
 
 **Antes de exponer, lee la sección 8.** El README y las diapositivas afirman cosas que el código no respalda. La más grave: lo que se presenta como «MLP» (perceptrón multicapa, una red neuronal) y «SVR» (regresión de vectores de soporte) de regresión son, en el código, dos regresiones lineales.
 
