@@ -191,6 +191,9 @@ SSH (Secure Shell, acceso remoto cifrado): la captura `221736` muestra la genera
 ### 3.1 `step1_scraper_covid.py`: extracción
 
 ```python
+# step1_scraper_covid.py, líneas 1–22
+import urllib.request, json, os, ssl, subprocess
+
 ctx = ssl._create_unverified_context()
 api_url = "https://www.datosabiertos.gob.pe/api/3/action/package_show?id=b44c937b-7f6d-4165-be78-f7d55651ee28"
 
@@ -201,9 +204,10 @@ resources = data['result'][0]['resources'] if isinstance(data['result'], list) e
 csv_url = next(r['url'] for r in resources if r.get('format', '').upper() == 'DATA')
 print("URL extraída vía Web Scraping API:", csv_url)
 
+# Descarga con cabeceras completas de navegador (curl -L)
 cmd = [
     "curl", "-L", "-k",
-    "-H", "User-Agent: Mozilla/5.0 (...) Chrome/120.0.0.0 Safari/537.36",
+    "-H", "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "-H", "Referer: https://www.datosabiertos.gob.pe/",
     "-o", "/tmp/fallecidos_covid.csv",
     csv_url
@@ -264,10 +268,13 @@ libraryDependencies ++= Seq(
 #### Bloque 1. Sesión de Spark con soporte de Hive
 
 ```scala
+// Step2_ELT_Covid.scala, líneas 7–13
 val spark = SparkSession.builder()
   .appName("CC531_Step2_ELT_Covid19")
   .enableHiveSupport()
   .getOrCreate()
+
+import spark.implicits._
 spark.sparkContext.setLogLevel("WARN")
 ```
 
@@ -278,12 +285,16 @@ La dirección del clúster no está en el código: la pasa `spark-submit --maste
 #### Bloque 2. Lectura del CSV y copia a Parquet
 
 ```scala
+// Step2_ELT_Covid.scala, líneas 15–24
+println("=== 1. LECTURA CSV CRUDO DESDE HDFS Y CONVERSION A PARQUET ===")
 val dfRaw = spark.read
   .option("header", "true")
   .option("delimiter", ";")
   .option("inferSchema", "false")
   .csv("hdfs:///user/hadoop/covid_raw/fallecidos_covid.csv")
+
 val rawCount = dfRaw.count()
+println(s"Registros crudos leidos: $rawCount")
 dfRaw.write.mode("overwrite").parquet("hdfs:///user/hadoop/covid_warehouse/raw_parquet")
 ```
 
@@ -296,6 +307,8 @@ dfRaw.write.mode("overwrite").parquet("hdfs:///user/hadoop/covid_warehouse/raw_p
 #### Bloque 3. Base de datos lógica y tabla staging
 
 ```scala
+// Step2_ELT_Covid.scala, líneas 26–33
+println("=== 2. CREACION DE BASE DE DATOS LOGICA EN HIVE METASTORE ===")
 spark.sql("CREATE DATABASE IF NOT EXISTS covid_pnda_2026")
 spark.sql("USE covid_pnda_2026")
 spark.sql("""
@@ -312,6 +325,8 @@ spark.sql("""
 #### Bloque 4. Limpieza, estandarización y variables derivadas
 
 ```scala
+// Step2_ELT_Covid.scala, líneas 35–76
+println("=== 3. LIMPIEZA, ESTANDARIZACION E INGENIERIA DE VARIABLES ===")
 val dfClean = spark.table("stg_fallecidos_covid")
   .filter($"EDAD_DECLARADA".isNotNull && $"FECHA_FALLECIMIENTO".isNotNull && $"DEPARTAMENTO".isNotNull)
   .withColumn("edad", $"EDAD_DECLARADA".cast(IntegerType))
@@ -328,16 +343,31 @@ val dfClean = spark.table("stg_fallecidos_covid")
   .withColumn("mes_fall", substring($"FECHA_FALLECIMIENTO", 5, 2).cast(IntegerType))
   .withColumn("dia_fall", substring($"FECHA_FALLECIMIENTO", 7, 2).cast(IntegerType))
   .filter($"anio_fall".between(2020, 2026) && $"mes_fall".between(1, 12))
-  .withColumn("ola_pandemica", when($"anio_fall" === 2020, 1)
+  .withColumn("ola_pandemica",
+    when($"anio_fall" === 2020, 1)
     .when($"anio_fall" === 2021 && $"mes_fall" <= 7, 2)
     .when($"anio_fall" === 2021 && $"mes_fall" > 7, 3)
-    .when($"anio_fall" === 2022, 4).otherwise(5))
-  .withColumn("grupo_etario", when($"edad" < 18, "01_MENOR_18")
-    .when($"edad" < 30, "02_JOVEN_18_29").when($"edad" < 60, "03_ADULTO_30_59")
-    .when($"edad" < 80, "04_ADULTO_MAYOR_60_79").otherwise("05_LONGEVO_80_MAS"))
+    .when($"anio_fall" === 2022, 4)
+    .otherwise(5)
+  )
+  .withColumn("grupo_etario",
+    when($"edad" < 18, "01_MENOR_18")
+    .when($"edad" < 30, "02_JOVEN_18_29")
+    .when($"edad" < 60, "03_ADULTO_30_59")
+    .when($"edad" < 80, "04_ADULTO_MAYOR_60_79")
+    .otherwise("05_LONGEVO_80_MAS")
+  )
   .withColumn("label_adulto_mayor", when($"edad" >= 60, 1.0).otherwise(0.0))
   .withColumn("label_criterio_virologico", when(lower($"criterio_def").contains("virol"), 1.0).otherwise(0.0))
-  .select(/* 16 columnas */)
+  .select(
+    $"UUID".as("uuid"),
+    $"anio_fall", $"mes_fall", $"dia_fall", $"ola_pandemica",
+    $"edad", $"grupo_etario", $"sexo_clean".as("sexo"),
+    $"criterio_def", $"departamento_clean".as("departamento"),
+    $"provincia_clean".as("provincia"), $"distrito_clean".as("distrito"),
+    $"ubigeo_num", $"cod_departamento",
+    $"label_adulto_mayor", $"label_criterio_virologico"
+  )
 ```
 
 Todo es *lazy* (perezoso): Spark arma un plan y lo ejecuta recién cuando una acción lo pide, aquí `saveAsTable`.
@@ -374,8 +404,10 @@ Todo esto se ve en los JSON de Q1 y Q3.
 #### Bloque 5. Tabla de hechos
 
 ```scala
+// Step2_ELT_Covid.scala, líneas 78–80
 dfClean.write.mode("overwrite").saveAsTable("fact_fallecidos_covid")
 val cleanCount = spark.table("fact_fallecidos_covid").count()
+println(s"=== REGISTROS LIMPIOS GUARDADOS EN fact_fallecidos_covid: $cleanCount ===")
 ```
 
 - `saveAsTable` crea una tabla **gestionada** en la base activa (`covid_pnda_2026`), con el formato por defecto de Spark (`spark.sql.sources.default`, que es Parquet). «Gestionada» significa que Spark es dueño de los archivos.
@@ -387,6 +419,24 @@ Esquema final: 16 columnas. `uuid`, `grupo_etario`, `sexo`, `criterio_def`, `dep
 #### Bloque 6. Tres consultas y exportación a JSON
 
 ```scala
+// Step2_ELT_Covid.scala, líneas 82–105
+val q1 = spark.sql("""
+  SELECT departamento, sexo, COUNT(*) AS total_fallecidos,
+         ROUND(AVG(edad), 2) AS edad_promedio,
+         SUM(CAST(label_adulto_mayor AS INT)) AS total_adultos_mayores
+  FROM fact_fallecidos_covid GROUP BY departamento, sexo ORDER BY total_fallecidos DESC
+""")
+q1.show(10, false)
+q1.coalesce(1).write.mode("overwrite").json("hdfs:///user/hadoop/covid_outputs/q1_departamento_sexo")
+
+val q2 = spark.sql("""
+  SELECT anio_fall, mes_fall, ola_pandemica, COUNT(*) AS fallecidos_mes,
+         ROUND(AVG(edad), 2) AS edad_media
+  FROM fact_fallecidos_covid GROUP BY anio_fall, mes_fall, ola_pandemica ORDER BY anio_fall ASC, mes_fall ASC
+""")
+q2.show(12, false)
+q2.coalesce(1).write.mode("overwrite").json("hdfs:///user/hadoop/covid_outputs/q2_evolucion_temporal")
+
 val q3 = spark.sql("""
   SELECT criterio_def, grupo_etario, COUNT(*) AS total_casos,
          ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER(), 2) AS porcentaje_nacional
@@ -420,6 +470,11 @@ Es el «script de Spark SQL con sentencias de creación, carga y transformación
 #### Bloque 1. Lectura desde la base lógica
 
 ```scala
+// Step3_ML_Covid.scala, líneas 13–20
+val spark = SparkSession.builder().appName("CC531_Step3_ML_Covid19").enableHiveSupport().getOrCreate()
+import spark.implicits._
+spark.sparkContext.setLogLevel("WARN")
+
 val df = spark.table("covid_pnda_2026.fact_fallecidos_covid")
   .filter($"edad".isNotNull && $"sexo".isNotNull && $"criterio_def".isNotNull && $"departamento".isNotNull)
   .repartition(12).cache()
@@ -436,14 +491,24 @@ println(s"=== REGISTROS CARGADOS DESDE BD LOGICA covid_pnda_2026: ${df.count()} 
 Un *Pipeline* de MLlib encadena etapas de transformación que se ajustan (`fit`) y se aplican (`transform`) juntas.
 
 ```scala
+// Step3_ML_Covid.scala, líneas 22–38
 val idxSexo = new StringIndexer().setInputCol("sexo").setOutputCol("sexo_idx").setHandleInvalid("keep")
 val idxCrit = new StringIndexer().setInputCol("criterio_def").setOutputCol("crit_idx").setHandleInvalid("keep")
 val idxDept = new StringIndexer().setInputCol("departamento").setOutputCol("dept_idx").setHandleInvalid("keep")
+
 val oheReg = new OneHotEncoder().setInputCols(Array("sexo_idx", "crit_idx", "dept_idx")).setOutputCols(Array("sexo_vec", "crit_vec", "dept_vec"))
 val asmReg = new VectorAssembler().setInputCols(Array("anio_fall", "mes_fall", "ola_pandemica", "cod_departamento", "sexo_vec", "crit_vec", "dept_vec")).setOutputCol("raw_f")
 val sclReg = new StandardScaler().setInputCol("raw_f").setOutputCol("features").setWithStd(true).setWithMean(false)
-val dfReg = new Pipeline().setStages(Array(idxSexo, idxCrit, idxDept, oheReg, asmReg, sclReg)).fit(df).transform(df)
-  .select($"features", $"edad".cast("double").as("label")).cache()
+val dfReg = new Pipeline().setStages(Array(idxSexo, idxCrit, idxDept, oheReg, asmReg, sclReg)).fit(df).transform(df).select($"features", $"edad".cast("double").as("label")).cache()
+val Array(trainReg, testReg) = dfReg.randomSplit(Array(0.8, 0.2), seed = 42)
+trainReg.cache(); testReg.cache()
+
+val oheClf = new OneHotEncoder().setInputCols(Array("sexo_idx", "dept_idx")).setOutputCols(Array("sexo_vec", "dept_vec"))
+val asmClf = new VectorAssembler().setInputCols(Array("edad", "anio_fall", "mes_fall", "ola_pandemica", "cod_departamento", "sexo_vec", "dept_vec")).setOutputCol("raw_f")
+val sclClf = new StandardScaler().setInputCol("raw_f").setOutputCol("features").setWithStd(true).setWithMean(false)
+val dfClf = new Pipeline().setStages(Array(idxSexo, idxDept, oheClf, asmClf, sclClf)).fit(df).transform(df).select($"features", $"label_criterio_virologico".as("label")).cache()
+val Array(trainClf, testClf) = dfClf.randomSplit(Array(0.8, 0.2), seed = 42)
+trainClf.cache(); testClf.cache()
 ```
 
 | Etapa | Qué hace | Por qué así |
@@ -470,10 +535,22 @@ Dos observaciones de método:
 #### Bloque 3. División y evaluadores
 
 ```scala
+// Step3_ML_Covid.scala, líneas 30–31
 val Array(trainReg, testReg) = dfReg.randomSplit(Array(0.8, 0.2), seed = 42)
+trainReg.cache(); testReg.cache()
+
+// Step3_ML_Covid.scala, líneas 37–38
+val Array(trainClf, testClf) = dfClf.randomSplit(Array(0.8, 0.2), seed = 42)
+trainClf.cache(); testClf.cache()
+
+// Step3_ML_Covid.scala, líneas 40–46
+val evalRMSE = new RegressionEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("rmse")
+val evalMAE  = new RegressionEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("mae")
+val evalR2   = new RegressionEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("r2")
+val evalAcc  = new MulticlassClassificationEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("accuracy")
 val evalF1   = new MulticlassClassificationEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("f1")
-val evalPrec = new MulticlassClassificationEvaluator()...setMetricName("weightedPrecision")
-val evalRec  = new MulticlassClassificationEvaluator()...setMetricName("weightedRecall")
+val evalPrec = new MulticlassClassificationEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("weightedPrecision")
+val evalRec  = new MulticlassClassificationEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("weightedRecall")
 ```
 
 - **Validación *hold-out*:** 80 % para entrenar y 20 % para probar. Las cifras «~176,734 / ~44,184» del README son el 80/20 teórico; el tamaño real del split no se imprimió.
@@ -483,12 +560,21 @@ val evalRec  = new MulticlassClassificationEvaluator()...setMetricName("weighted
 #### Bloque 4. Modelo «MLP»
 
 ```scala
+// Step3_ML_Covid.scala, líneas 50–63
+// 1. MLP
+println("\n>>> ENTRENANDO MODELO 1: MULTILAYER PERCEPTRON (MLP) <<<")
+val t0Mlp = System.nanoTime()
 val modelMlpReg = new LinearRegression().setMaxIter(20).setRegParam(0.05).setElasticNetParam(0.2).fit(trainReg)
 modelMlpReg.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
-  lossWriter.println(s"MLP,${idx + 1},$loss") ... }
-...
-val pMlpC = new MultilayerPerceptronClassifier().setLayers(Array(nFeatClf, 16, 8, 2)).setBlockSize(128).setSeed(42).setMaxIter(20)
-  .fit(trainClf).transform(testClf)
+  lossWriter.println(s"MLP,${idx + 1},$loss")
+  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [MLP] Epoca ${idx + 1}%2d/20 - Loss MSE: $loss%.6f")
+}
+val pMlpR = modelMlpReg.transform(testReg)
+val (mlpRmse, mlpMae, mlpR2) = (evalRMSE.evaluate(pMlpR), evalMAE.evaluate(pMlpR), evalR2.evaluate(pMlpR))
+val nFeatClf = trainClf.first().getAs[Vector]("features").size
+val pMlpC = new MultilayerPerceptronClassifier().setLayers(Array(nFeatClf, 16, 8, 2)).setBlockSize(128).setSeed(42).setMaxIter(20).fit(trainClf).transform(testClf)
+val (mlpAcc, mlpF1, mlpPrec, mlpRec) = (evalAcc.evaluate(pMlpC), evalF1.evaluate(pMlpC), evalPrec.evaluate(pMlpC), evalRec.evaluate(pMlpC))
+val tMlp = (System.nanoTime() - t0Mlp) / 1e9
 ```
 
 - **Regresión:** **no hay red neuronal.** Es una **regresión lineal con regularización *elastic net***: penaliza el tamaño de los coeficientes mezclando L1 (suma de valores absolutos, 20 %) y L2 (suma de cuadrados, 80 %), con fuerza 0.05.
@@ -503,9 +589,20 @@ val pMlpC = new MultilayerPerceptronClassifier().setLayers(Array(nFeatClf, 16, 8
 #### Bloque 5. Modelo «SVR / SVM»
 
 ```scala
+// Step3_ML_Covid.scala, líneas 65–77
+// 2. SVR / SVM
+println("\n>>> ENTRENANDO MODELO 2: SUPPORT VECTOR REGRESSION / SVM (SVR) <<<")
+val t0Svr = System.nanoTime()
 val modelSvrReg = new LinearRegression().setMaxIter(20).setRegParam(0.1).setLoss("huber").fit(trainReg)
-...
+modelSvrReg.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
+  lossWriter.println(s"SVR,${idx + 1},$loss")
+  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [SVR] Iteracion ${idx + 1}%2d/20 - Loss Huber: $loss%.6f")
+}
+val pSvrR = modelSvrReg.transform(testReg)
+val (svrRmse, svrMae, svrR2) = (evalRMSE.evaluate(pSvrR), evalMAE.evaluate(pSvrR), evalR2.evaluate(pSvrR))
 val pSvrC = new LinearSVC().setMaxIter(20).setRegParam(0.1).fit(trainClf).transform(testClf)
+val (svrAcc, svrF1, svrPrec, svrRec) = (evalAcc.evaluate(pSvrC), evalF1.evaluate(pSvrC), evalPrec.evaluate(pSvrC), evalRec.evaluate(pSvrC))
+val tSvr = (System.nanoTime() - t0Svr) / 1e9
 ```
 
 - **Regresión:** **no es una SVR** (*Support Vector Regression*, regresión de vectores de soporte, que usa una pérdida insensible a errores menores que ε). Es una **regresión lineal robusta con pérdida Huber**: cuadrática para residuos pequeños y lineal para los grandes, así los valores atípicos pesan menos. Spark estima además un parámetro de escala σ.
@@ -517,13 +614,21 @@ val pSvrC = new LinearSVC().setMaxIter(20).setRegParam(0.1).fit(trainClf).transf
 #### Bloque 6. Random Forest
 
 ```scala
+// Step3_ML_Covid.scala, líneas 79–92
+// 3. Random Forest
+println("\n>>> ENTRENANDO MODELO 3: RANDOM FOREST (RF) <<<")
+val t0Rf = System.nanoTime()
+var (rfRmse, rfMae, rfR2) = (0.0, 0.0, 0.0)
 Seq(5, 10, 15, 20, 25).foreach { nTrees =>
   val pred = new RandomForestRegressor().setNumTrees(nTrees).setMaxDepth(6).setSeed(42).fit(trainReg).transform(testReg)
   val rmse = evalRMSE.evaluate(pred)
   lossWriter.println(s"RandomForest,$nTrees,$rmse")
+  println(f"  [RF] Arboles: $nTrees%2d - RMSE Test: $rmse%.6f")
   if (nTrees == 25) { rfRmse = rmse; rfMae = evalMAE.evaluate(pred); rfR2 = evalR2.evaluate(pred) }
 }
 val pRfC = new RandomForestClassifier().setNumTrees(25).setMaxDepth(6).setSeed(42).fit(trainClf).transform(testClf)
+val (rfAcc, rfF1, rfPrec, rfRec) = (evalAcc.evaluate(pRfC), evalF1.evaluate(pRfC), evalPrec.evaluate(pRfC), evalRec.evaluate(pRfC))
+val tRf = (System.nanoTime() - t0Rf) / 1e9
 ```
 
 Random Forest (bosque aleatorio) entrena muchos árboles de decisión, cada uno sobre una muestra con reemplazo (*bootstrap*) y con subconjuntos aleatorios de variables. En regresión promedia las predicciones; en clasificación vota.
@@ -535,8 +640,13 @@ Random Forest (bosque aleatorio) entrena muchos árboles de decisión, cada uno 
 #### Bloque 7. KNN «distribuido»
 
 ```scala
+// Step3_ML_Covid.scala, líneas 94–127
+// 4. KNN Distribuido
+println("\n>>> ENTRENANDO MODELO 4: K-NEAREST NEIGHBORS DISTRIBUIDO (KNN) <<<")
+val t0Knn = System.nanoTime()
 val bcTrR = spark.sparkContext.broadcast(trainReg.sample(false, 0.03, 42).limit(2500).collect())
 val evTsR = testReg.limit(1500).cache()
+var (knnRmse, knnMae, knnR2) = (0.0, 0.0, 0.0)
 Seq(3, 5, 7, 9, 11).foreach { k =>
   val preds = evTsR.map { row =>
     val f1 = row.getAs[Vector]("features").toArray
@@ -547,8 +657,24 @@ Seq(3, 5, 7, 9, 11).foreach { k =>
     }.sortBy(_._1).take(k)
     (nb.map(_._2).sum / k.toDouble, row.getDouble(1))
   }.toDF("prediction", "label")
-  ...
+  val rmse = evalRMSE.evaluate(preds)
+  lossWriter.println(s"KNN,$k,$rmse")
+  println(f"  [KNN] Vecinos K=$k%2d - RMSE Validacion: $rmse%.6f")
+  if (k == 7) { knnRmse = rmse; knnMae = evalMAE.evaluate(preds); knnR2 = evalR2.evaluate(preds) }
 }
+val bcTrC = spark.sparkContext.broadcast(trainClf.sample(false, 0.03, 42).limit(2500).collect())
+val pKnnC = testClf.limit(1500).map { row =>
+  val f1 = row.getAs[Vector]("features").toArray
+  val nb = bcTrC.value.map { tr =>
+    val f2 = tr.getAs[Vector]("features").toArray
+    var d = 0.0; var i = 0; while (i < f1.length) { val x = f1(i) - f2(i); d += x * x; i += 1 }
+    (d, tr.getDouble(1))
+  }.sortBy(_._1).take(7)
+  (if (nb.map(_._2).sum >= 3.5) 1.0 else 0.0, row.getDouble(1))
+}.toDF("prediction", "label")
+val (knnAcc, knnF1, knnPrec, knnRec) = (evalAcc.evaluate(pKnnC), evalF1.evaluate(pKnnC), evalPrec.evaluate(pKnnC), evalRec.evaluate(pKnnC))
+val tKnn = (System.nanoTime() - t0Knn) / 1e9
+lossWriter.close()
 ```
 
 KNN (*k-nearest neighbors*, k vecinos más cercanos) predice a partir de los k ejemplos de entrenamiento más parecidos. Spark MLlib no lo trae, así que está **implementado a mano**:
@@ -564,9 +690,14 @@ KNN (*k-nearest neighbors*, k vecinos más cercanos) predice a partir de los k e
 #### Bloque 8. Tiempos, CSV de pérdidas y tablas
 
 ```scala
+// Step3_ML_Covid.scala, líneas 48–49
 val lossWriter = new PrintWriter("/home/hadoop/cc531-covid/outputs/training_losses.csv")
+lossWriter.println("modelo,iteracion,loss")
+
+// Step3_ML_Covid.scala, línea 52
 val t0Mlp = System.nanoTime()
-...
+
+// Step3_ML_Covid.scala, línea 63
 val tMlp = (System.nanoTime() - t0Mlp) / 1e9
 ```
 
