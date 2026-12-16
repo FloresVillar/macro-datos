@@ -26,7 +26,7 @@ flowchart TD
         B -.->|"a mano"| C["hdfs dfs -put: CSV a HDFS"]
     end
     subgraph P2["Paso 2. Carga y transformación: Step2_ELT_Covid.scala"]
-        D[("Parquet crudo en HDFS")] -->|"2b. se registra como tabla"| E[("stg_fallecidos_covid<br/>externa: cruda")]
+        E[("2b. stg_fallecidos_covid<br/>el Parquet crudo registrado como tabla")]
         E -->|"2c. se lee, se limpia y se derivan variables"| G[("fact_fallecidos_covid<br/>gestionada: limpia")]
         G -->|"2d. tres consultas SQL"| H["Resultados en JSON"]
     end
@@ -39,7 +39,7 @@ flowchart TD
     P3 --> P4["Paso 4. Repetir en un solo nodo y comparar tiempos"]
 ```
 
-La flecha punteada es el único paso manual: no está en el código. En el paso 2, los cilindros son datos guardados. La tabla *staging* no cambia al limpiar: la tabla de hechos es otra, construida a partir de ella.
+La flecha punteada es el único paso manual: no está en el código. En el paso 2, los cilindros son datos guardados. La tabla *staging* no es otra copia: son los mismos archivos del Parquet crudo, registrados con nombre en el metastore. No cambia al limpiar; la tabla de hechos es otra, construida a partir de ella.
 
 Resultados reales: el mejor modelo es Random Forest (bosque de árboles de decisión), con 68.6 % de exactitud en clasificación frente al 61.9 % que se obtiene prediciendo siempre la clase mayoritaria. En regresión, ningún modelo explica la edad: R² (proporción de la varianza explicada) ≈ 0.02. El clúster fue entre 1.12 y 1.60 veces **más lento** que un solo nodo, porque los datos son pequeños (unos 20 MB).
 
