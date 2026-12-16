@@ -1,0 +1,128 @@
+
+===== Página 1 =====
+
+6/12/26, 11:45 p.m.
+GenieCode|DatabricksonAWS
+介
+Genie
+Genie Code
+Ultimaactualizacion:2dediciembrede2026
+GenieCode
+GenieCode es el asistente de codificaciony datos conlA para desarrolladoresy profesionales
+técnicos en el entorno de trabajo de Databricks . Genera y ejecuta codigo, crea flujos de
+trabajo y paneles de IA/Bl, depura errores y trabaja directamente con tablas, columnas y linaje
+cuadernos, el editor SQL, el editor de flujos de trabajo de Lakeflow, paneles de IA/Bl y MLflow, y
+los chats se mantienen mientras navega entre paginas.
+①NOTA
+A partir del 8 de julio de 2026 a las 00:00 UTC, Genie Code se facturara segun un modelo
+de pago por uso que incluye una asignacion mensual gratuita por usuario. Los
+administradores de cuenta pueden gestionar los presupuestos y el control de costes de
+Genie . Para obtener mas informacion sobre los precios, consulte la pagina de precios de
+Databricks
+enero de 2o27.Losproveedoresdeserviciosestan excluidosde lapromociony suuso se
+factura.
+Genie Code es un agente autonomo. Planifica soluciones, recupera el contexto relevante,
+automaticamente. Por defecto, un clasificador de IA aprueba las acciones de la herramienta
+que ejecutan tu solicitud y esta disenado para bloquear las acciones que van mas alla de este.
+Para aprobar cada accion manualmente, consulta la seccion《 Aprobar acciones de la
+herramienta》 . Si deseas una respuesta conversacional directa sin la ejecucion autonoma de
+tareas, indicalo en tu mensaje; por ejemplo: <Solo explicame esto, no ejecutes ningun codigo)
+Genie Code se rige por los permisos de tu catalogo de Unity , por lo que solo puede acceder a
+los datos y realizar las operaciones para las que tengas autorizacion. Si asumes un rol mediante
+el control de accesobasado enroles(RBAC),Genie Code utiliza los permisos de^
+PreguntalealGenic
+https://docs.databricks.com/aws/en/genie-code/
+1/5
+
+===== Página 2 =====
+
+6/12/26, 11:45 p.m.
+GenieCode|DatabricksonAwS
+lugar de los tuyos, y dicho rol es el propietario de los chats y recursos que crees. Los limites de
+Para completar las tareas, Genie Code envia tu solicitud y el contexto relevante al modelo,
+Para obtener mas detalles, consulta Datos enviados a los modelos.
+Genie Code forma parte de la familia de experiencias de IA Genie. Los usuarios empresariales
+que deseen una interfaz de chat simplificada para realizar consultas sobre datos, explorar
+paneles y ejecutar aplicaciones deberian usar Genie One . Los equipos de datos que configuren
+datos, metricas y reglas de negocio confiables para entornos especificos de dominio deberian
+consultar Genie Agents . Para obtener detalles sobre privacidad, confianza y seguridad,
+Databricks .
+Reguisitos
+Para utilizar las capacidades de agente de Genie Code , su espacio de trabajo necesita lo
+siguiente:
+·Funcionalidades deIAdesarrolladaspor socioshabilitadas tantoparalacuentacomopara
+el espacio de trabajo. Consulte Funcionalidades de IA desarrolladas por socios .
+ Tu espacio de trabajo debe estar en una region compatible. Genie Code es un servicio
+designado que utiliza ubicaciones geograficas para gestionar la residencia de datos.
+Consulta la disponibilidad geografica .
+estando disponible, pero sin sus capacidades de agente, utilizando un modelo alojado en
+disponibilidad depende del estandar de cumplimiento. Consulte el proveedor de alojamiento
+utilizado por cada funcion .
+CONSEJO
+Preguntale al Genic
+https://docs.databricks.com/aws/en/genie-code/
+2/5
+
+===== Página 3 =====
+
+6/12/26, 11:45 p.m.
+GenieCode|DatabricksonAWS
+Genie Code ofrece una experiencia de centro de comandos de pagina completa, donde el
+chat activo se muestra de forma destacada, con blocs de notas y archivos disponibles
+Code en lugar de desde un recurso como un bloc de notas, ejecute varios chats en
+paralelo y personalice Genie Code con habilidades, instrucciones y servidores MCP.
+Consulte Genie Code de pagina completa .
+Video de demostracion
+Vea Genie Code en accion en este video de demostracion.
+Genie Code in action - An end-to-end demo.
+Databricks
+Ver en
+Explora Genie Code
+Codigo de navegacionGenie
+Abre Genie Code y trabaja en el panel de chat, el centro de comandos de pagina completa, la
+configuraciony los chats.
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/genie-code/
+3/5
+
+===== Página 4 =====
+
+6/12/26, 11:45 p.m.
+GenieCode|DatabricksonAWS
+Caracteristicasycapacidades
+Descubre como Genie Code te ayuda con el codigo, responde a las preguntas de la documentacion y
+funciona endiferentescuadernos,canalizaciones,paneles decontrolyMLflow.
+Personaliza y mejora Genie Code
+Agregar instrucciones personalizadas
+Recuerdeelcontextoentresesiones.
+Deja que Genie Code recuerde el contexto util entre sesiones y lo recupere cuando sea pertinente.
+Habilidades del agente
+Agregue habilidades de usuario y de espacio de trabajo reutilizables que Genie Code aplica a las tareas.
+ConectesealosservidoresMcP
+ConecteGenieCode aherramientasexternasmediante servidoresMCPyconectoresintegrados.
+Mejorarlasrespuestas de Genie Code
+Sigue los consejos y las mejores practicas para obtener mejores resultados con Genie Code.
+MedirelimpactodeGenieCode
+Disponibilidad geografica de las funciones
+de Genie Code
+Genie Code es un servicio designado que utiliza Geos para gestionar la residencia de datos al
+https://docs.databricks.com/aws/en/genie-code/
+4/5
+
+===== Página 5 =====
+
+6/12/26, 11:45 p.m.
+GenieCode|Databricks onAWS
+funciones de Genie Code en diferentes areas geograficas, consulte Servicios designados de
+Databricks.
+CONSEJO
+Si no puede habilitar Genie Code, es posible que deba deshabilitar la opcion"Aplicar el
+procesamiento de datos dentro de la geografia del espacio de trabajo para los
+servicios designados" . Consulte "Habilitar el procesamiento entre geografias".
+En esta pagina
+Te ha resultado util esta pagina?
+Si
+ Enviar comentarios
+Preguntale al Genic
+https://docs.databricks.com/aws/en/genie-code/
+5/5

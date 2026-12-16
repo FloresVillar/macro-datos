@@ -1,0 +1,112 @@
+
+===== Página 1 =====
+
+6/12/26, 11:43 p.m.
+Vistasdemetricasdel catalogodeUnity|DatabricksenAwS
+Gobernanza de datos con Unity Catalog
+Semantica del catalogo de Unity
+Vistas metricas
+Ultimaactualizacion:24denoviembrede2026
+Vistas de metricas del catalogo
+de Unity
+Proporcionan una forma centralizada de definir y administrar metricas de negocio al separar las
+definiciones de medidas de los campos (también llamados dimensiones) que se utilizan para
+agruparlas, filtrarlas y agregarlas, de modo que se pueden definir las metricas una sola vez y
+consultarlas en tiempo de ejecucion.
+Las vistas estandar fijan las agregaciones y agrupaciones al momento de su creacion. Con una
+vista de metricas, se define la metrica una sola vez (por ejemplo, la suma de los ingresos
+dividida por el numero de clientes distintos ) y los usuarios pueden agrupar por cualquier
+campo disponible. El motor de consultas genera el calculo correcto.
+Unity
+Modeling
+Catalog
+Define
+Query
+UCMetricView
+Asset
+Unity Catalog
+YAML
+Dimensions
+Measures
+Code
+No code
+View
+Unity Catalog
+AI/BI
+SQL
+SQL
+Table
+Dashboards
+ExistingUnity
+Python
+CatalogMetric
+AI/BIGenie
+usingSQL
+Views
+Unity Catalog
+Scala
+Alerts
+usingSQL
+Foreign Table
+Assistant
+Empezar
+ Preguntale al Genic
+Utilice las siguientes paginas para crear, consultar y administrar vistas de metricas.
+https://docs.databricks.com/aws/en/uc-semantics/metric-views
+1/3
+
+===== Página 2 =====
+
+6/12/26, 11:43 p.m.
+Vistas de metricas del catalogo de Unity | Databricks en AWS
+Crearunavistademetrica
+Defina vistas de metricas mediante SQL DDL o la interfaz de usuario del Explorador de catalogos, con
+validacionYAMLintegrada.
+Consultar vistas de metricas
+Consulta vistas de metricas desde editores SQL, blocs de notas, paneles, agentes Genie y alertas.
+Unir vistas de metricas en SQL
+Unevistas de metricas con otrasvistasy tablas enSQL(Beta)y combina medidas sin contar las filas de
+origen repetidas.
+UtilicevistasdemetricasconherramientasdeBlexternas.
+Consulta vistas de metricas desde Power Bl, Tableau, Sigma y otras herramientas de inteligencia
+empresarial externas.
+Administrarvistasdemetricas
+Controlael acceso,habilitalaedicioncolaborativaygestionael ciclodevidadelavistademetricas.
+Tutorial:como crearunavista metricaconunionesy modelado de datos.
+Recorra una vista completa de las metricas de analisis de ventas, incluyendo uniones, medidas y
+metadatosdelosagentes.
+Caracteristicas principales
+Utilice las siguientes paginas para obtener informacion sobre modelado, materializacion y
+metadatosdeagentes.
+Vistasdemetricasdelmodelo
+Defina fuentes, campos, medidas y filtros. Modele esquemas de estrella y copo de nieve con uniones
+multinivel.
++ Preguntale al Genic
+Técnicas avanzadas para vistas metricas
+https://docs.databricks.com/aws/en/uc-semantics/metric-views
+2/3
+
+===== Página 3 =====
+
+6/12/26,11:43 p.m.
+Vistas de metricas del catalogo de Unity| Databricks en AWS
+Creemetricascomplejasutilizandolacapacidad decomposicionylasmedidasdeventanapara
+promedios moviles, cambios de un periodo a otro y totales acumulados.
+Utiliceparametrosconvistasdemetricas
+Vincule valores en el momento de la consulta con parametros para ofrecer multiples variantes de
+consulta desdeunaunicavista demetrica.
+Materializacion para vistas metricas
+Calcula previamentey actualiza incrementalmentelas agregaciones.El motor de consultasreescribe
+automaticamente las consultas para utilizar vistas materializadas cuando sea apropiado.
+Metadatosdel agente enlasvistasdemetricas
+Agregue sinonimos, nombres para mostrar y reglas de formato para mejorar la precision de los agentes y
+mostrarformatosconsistentesentodaslasherramientas.
+Relacionesentrelasvistasdelasmetricas
+(Beta)Declararcomoserelacionanentresi lasvistasdemetricasparaquelosasistentesdeIAylas
+herramientasdeBlelijanlarutadeunioncorrecta.
+Referencia de sintaxisYAML para la vista metrica
+Referencia completa para la especificacion YAML de la vista de metricas, incluyendo todos los campos,
+tiposyejemplosdeformato.
+Preguntale al Genic
+https://docs.databricks.com/aws/en/uc-semantics/metric-views
+3/3

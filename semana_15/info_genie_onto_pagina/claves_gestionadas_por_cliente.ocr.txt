@@ -1,0 +1,410 @@
+
+===== Página 1 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption| Databricks on AWS
+Seguridad y cumplimiento
+Seguridady cifradodedatos
+Claves gestionadas por el cliente para el cifrado
+Ultimaactualizacion:13denoviembrede2026
+Claves gestionadas por el cliente
+parael cifrado
+①NOTA
+Esta funcion requiere el nivel Enterprise
+Esta pagina ofrece una descripcion general de las claves de cifrado gestionadas por el cliente.
+controlar el acceso a los datos cifrados. Puede utilizar el servicio de gestion de claves de su
+nube para mantener una clave de cifrado gestionada por el cliente.
+Para obtener instrucciones sobre como configurar las claves, consulte Configurar claves
+gestionadas por el cliente para el cifrado .
+Casos de uso clave gestionados por el
+cliente
+Databricks cuenta con tres casos de uso clave gestionados por el cliente que involucran
+diferentes tipos de datosy ubicaciones:
+·Servicios gestionados : Datos en el plano de control de Databricks, incluidos cuadernos,
+secretos,datosdeconsultasSQLy datos almacenadosenelalmacenamiento
+predeterminado .
+trabajo (que contiene la raiz DBFS) y los volumenes EBS de los recursos de computacion en
+el plano de computacion clasico. No se aplica al almacenamiento predeterminado .
+predeterminada . Puede usar una clave independiente para cada catalogo. Colsurc viaves
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+1/9
+
+===== Página 2 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption| Databricks on AWS
+administradas por el cliente para Unity Catalog .
+Unity Catalog también admite la capacidad de leer y escribir en buckets de S3 con cifrado KMS
+habilitado. Consulte Crear una credencial de almacenamiento que acceda a un bucket de AwS
+S3.
+①NOTA
+Para los espacios de trabajo sin servidor, solo necesita configurar las claves para los
+servicios administrados, lo que se aplica al almacenamiento del espacio de trabajo y al
+almacenamientoraiz.
+Claves gestionadas por el cliente para
+servicios gestionados
+Los datos de los servicios gestionados en el plano de control de Databricks se cifran en reposo.
+Puede agregar una clave gestionada por el cliente para los servicios gestionados para ayudar a
+·Fuente del cuaderno en el plano de control de Databricks.
+· Los resultados de los cuadernos ejecutados de forma interactiva (no como trabajos) se
+almacenan en el plano de control. De forma predeterminada, los resultados mas grandes
+también se almacenan en el bucket raiz de su espacio de trabajo. Puede configurar
+Databricks para que almacene todos los resultados de los cuadernos interactivos en su
+cuenta en la nube .
+Secretos almacenados enambitos secretos deDatabricks.
+·Paneles de control de IA/Bl.
+· Agentes Genie.
+·Consultas SQL de Databricks e historial de consultas.
+Tokens de acceso personal (PAT) u otras credenciales utilizadas para configurar la
+integracion de Git con las carpetas Git de Databricks .
+· indices y metadatos de busqueda de IA .
+·Datos del proyecto Lakebase Autoscaling en reposo.
+Preguntale al Genic
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+2/9
+
+===== Página 3 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption| Databricks on AWS
+·En el caso de los espacios de trabajo sin servidor,el caso de uso de servicios gestionados
+incluye los resultados de los trabajos, los resultados de Databricks SQL , las revisiones de
+los cuadernos y otros datos del espacio de trabajo.
+①NOTA
+La configuracion de claves gestionadas por el cliente para servicios gestionados provoca
+que ciertos campos de la tabla del sistema de historial de consultas del metastore, como
+statement_text, aparezcan vacios hasta que también configure una clave gestionada por el
+cliente en el catalogo del sistema. Los administradores de cuenta pueden configurar los
+system ajustes de cifrado de datos del catalogo para que estos campos estén disponibles.
+Consulte Lectura de campos cifrados .
+La rotacion de claves de AwS KMS, automatica o bajo demanda, es compatible con las claves
+administradas por el cliente para los servicios administrados. Consulte Rotar o reemplazar una
+clave.
+Configurar las claves gestionadas por el cliente para el cifrado .
+NOTA
+Solo los paneles de control de IA/Bl creados después del 1 de noviembre de 2024 estan
+cifrados y son compatibles con las claves gestionadas por el cliente.
+Llaves gestionadas por el cliente para el
+almacenamiento del espacio de trabajo
+trabajo para proteger y controlar el acceso a los siguientes tipos de datos cifrados:
+Amazon S3 de su cuenta de AwS que especifico al configurar su espacio de trabajo,
+conocido como deposito de almacenamiento del espacio de trabajo. EsteaBpeintale al Genic 
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+3/9
+
+===== Página 4 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption| Databricks on AWS
+contiene la raiz de DBFS, que incluye el area FileStore, los modelos de MLflow y los datos
+de las canalizaciones de Lakeflow en su raiz de DBFS (no los puntos de montaje de DBFS).
+resultados de trabajos, resultados de SQL de Databricks , revisiones de cuadernos y otros
+datos del espaciode trabajo.Para obtener mas informacion, consulte Crear una
+configuracion de almacenamiento .
+VolumenesEBSdesu cluster(opcional):Paralosnodosdecluster deDatabricks
+Runtime y otros recursos informaticos en el plano de computacion clasico, puede utilizar
+opcionalmente la clave para cifrar los volumenes EBS remotos de la maquina virtual.
+ NOTA
+Esta funcion afecta a la raiz de DBFS, pero no se utiliza para cifrar datos en montajes DBFS
+adicionales. Para montajes DBFS de S3, puede utilizar otros metodos para escribir datos
+cifrados con sus claves. Para obtener mas informacion, consulte Cifrar datos en buckets
+de S3 . Los montajes son un patron de acceso heredado. Databricks recomienda utilizar
+Unity Catalog para gestionar todo el acceso a los datos. Consulte Conectarse al
+almacenamiento de objetos en la nube mediante Unity Catalog .
+Comparar casos de uso de claves
+gestionadas por el cliente
+tipo de datos.
+NOTA
+Los casos de uso del cifrado pueden variar segun el tipo de espacio de trabajo. Los
+espaciosdetrabajosinservidorsoloutilizanelcasodeusodeserviciosgestionados.
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+4/9
+
+===== Página 5 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keysforencryption|DatabricksonAWS
+Que funcion clave
+K
+Tipo de datos
+Ubicacion
+gestionada por el cliente
+utilizar?
+Paneles de control
+Plano de control
+Servicios gestionados
+de IA/BI
+Fuente y metadatos
+Plano de control
+Servicios gestionados
+del cuaderno
+Tokens de acceso
+Plano de control
+Servicios gestionados
+personal (PAT) u
+otras credenciales
+utilizadas para la
+integracion de Git
+con las carpetas Git
+de Databricks.
+Secretos
+Plano de control
+Serviciosgestionados
+almacenados por las
+API del
+administrador de
+secretos
+Consultas SQL de
+Plano de control
+Servicios gestionados
+Databricks e
+historial de
+consultas
+indices y metadatos
+Plano de computacion sin
+Servicios gestionados
+de busqueda de IA
+servidor
+Datos del proyecto
+Plano de control
+Serviciosgestionados
+de escalado
+automatico de
+Lakebase
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+5/9
+
+===== Página 6 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption | Databricks on AWS
+Que funcion clave
+Tipo de datos
+Ubicacion
+gestionada por el cliente
+utilizar?
+Los volumenes EBS
+Espacios de trabajo clasicos:
+Espacios de trabajo clasicos:
+remotos
+para los
+Plano de computacion clasico en
+Almacenamiento de espacios
+nodos del cluster
+su cuenta de AWS.
+de trabajo
+Databricks Runtime
+Espaciosdetrabajosin
+Espacios de trabajo sin
+y otros recursos
+servidor: No aplicable (el
+servidor:No aplicable
+informaticos.
+almacenamiento es efimero enla
+computacion sin servidor).
+Datos de
+Espacios de trabajo clasicos:
+Espacios de trabajo clasicos:
+almacenamientoraiz
+raiz DBFS en el bucket de
+Almacenamiento de espacios
+almacenamiento de su espacio
+de trabajo
+de trabajoen su cuenta deAws.
+Espaciosdetrabajosin
+Esto también incluye el area
+servidor: Servicios
+FileStore.
+gestionados
+Espacios de trabajo sin
+servidor: el almacenamiento
+predeterminado del espacio de
+trabajo.
+Resultados del
+Espacios de trabajo clasicos:
+Espacios de trabajo clasicos:
+trabajo
+Cubo de almacenamiento del
+Almacenamiento de espacios
+espacio de trabajo en su cuenta
+de trabajo
+de AwS.
+Espacios de trabajo sin
+Espacios de trabajo sin
+servidor:Servicios
+servidor:El almacenamiento
+gestionados
+predeterminado del espacio de
+trabajo.
+Resultadosdela
+Espacios de trabajo clasicos:
+Espacios de trabajo clasicos:
+consulta SQL de
+Cubo de almacenamiento del
+Almacenamiento de espacios
+Databricks
+espaciode trabajo ensu cuenta
+de trabajo
+de AwS.
+Espacios de trtbarpgentale al Genic
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+6/9
+
+===== Página 7 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption|Databricks on AWS
+Que funcion clave
+Tipo de datos
+Ubicacion
+gestionada por el cliente
+utilizar?
+Espacios de trabajo sin
+servidor: Servicios
+servidor: El almacenamiento
+gestionados
+predeterminado del espacio de
+trabajo.
+Modelos MLflow
+Espacios de trabajo clasicos:
+Espacios de trabajo clasicos:
+Cubo de almacenamiento del
+Almacenamiento de espacios
+espacio de trabajo en su cuenta
+de trabajo
+de AwS.
+Espacios de trabajo sin
+Espacios de trabajo sin
+servidor: Servicios
+servidor: El almacenamiento
+gestionados
+predeterminado del espacio de
+trabajo.
+Tuberias de
+Espacios de trabajo clasicos: Si
+Espacios de trabajo clasicos:
+Lakeflow
+utilizaunarutaDBFSensuraiz
+Almacenamiento de espacios
+DBFS, esta se almacena en el
+de trabajo
+bucketde almacenamientodel
+Espacios de trabajo sin
+espacio de trabajo en su cuenta
+servidor: Servicios
+de AwS. Esto no se aplica a las
+gestionados
+rutas DBFS que representan
+puntos de montaje a otras
+fuentes de datos.
+Espacios de trabajo sin
+servidor:El almacenamiento
+predeterminado del espacio de
+trabajo
+Resultados del
+Espacios de trabajo clasicos: De
+Espacios de trabajo clasicos:
+cuaderno
+forma predeterminada, cuando
+Para resultados parciales en el
+interactivo
+ejecuta un cuaderno de forma
+plano de control, utilice una
+interactiva(enlugar de comoun
+clave administrada por el
+Preguntale al Genic
+trabajo), los resultados se
+cliente para servicios
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+7/9
+
+===== Página 8 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption | Databricks on AWS
+Que funcion clave
+Tipo de datos
+Ubicacion
+gestionada por el cliente
+utilizar?
+almacenan en el plano de control
+administrados. Para
+para optimizar el rendimiento, y
+resultados enel depositode
+algunos resultados grandes se
+almacenamiento del espacio
+almacenan enelbucketde
+de trabajo, que puede
+almacenamiento de su espacio
+configurar para todo el
+de trabajo en su cuenta de AwS.
+almacenamiento de
+Puede optar por configurar
+resultados, utilice una clave
+Databricks para que almacene
+administrada por el cliente
+todos los resultados de los
+para almacenamiento del
+cuadernos interactivos en su
+espacio de trabajo.
+cuenta de AwS .
+Espacios de trabajo sin
+Espacios de trabajo sin
+servidor:Servicios
+servidor:Almacenamiento
+administrados
+predeterminado del espacio de
+trabajo
+Imagenes de
+Plano de control
+Servicios gestionados
+contenedores y
+artefactos de
+modelos que sirven
+modelos
+Los datos en los
+Almacenamiento predeterminado
+Catalogo de Unity
+catalogos de Unity
+Catalog estan
+respaldados por el
+almacenamiento
+predeterminado.
+Computacion sin servidor y claves
++ Preguntale al Genic
+gestionadas por el cliente
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+8/9
+
+===== Página 9 =====
+
+6/12/26, 11:44 p.m.
+Customer-managed keys for encryption | Databricks on AWS
+Compatibilidad con SQL Serverless y computacion sin servidor de Databricks :
+·Claves para servicios gestionados como consultas SQL de Databricks, historial de
+consultas, codigo fuente y metadatos de notebooks, e indices y metadatos de Al Search.
+·Claves de almacenamiento del espacio de trabajo, incluido el almacenamiento raiz para
+DatabricksSQLylosresultadosdeloscuadernos.
+El cifrado para volumenes EBS remotos no se aplica a la computacion sin servidor, ya que los
+discos para recursos de computacion sin servidor tienen una vida util corta y estan vinculados
+servidor se detienen o se reducen, las maquinas virtuales y su almacenamiento se destruyen.
+Model Serving
+Los recursos para Model Serving, una funcion de computacion sin servidor, generalmente se
+dividen en dos categorias:
+·Recursos que usted crea : Los artefactos del modelo y los metadatos de version se
+almacenan en el almacenamiento raiz de su espacio de trabajo. Tanto Model Serving como
+MLflow utilizan este almacenamiento. Puede configurar el cifrado de claves administrado
+por el cliente para estos datos.
+Recursos que crea Databricks : Las imagenes de contenedores y los artefactos de
+modelos se almacenan en el registro administrado de Databricks. Las claves administradas
+por el cliente para los servicios administrados cifran estos datos.
+En esta pagina
+Teha resultadoutil estapagina?
+S
+Q No
+Enviarcomentarios
+tPreguntale al Genic
+https://docs.databricks.com/aws/en/security/keys/customer-managed-keys
+6/6

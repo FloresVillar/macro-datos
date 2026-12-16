@@ -1,0 +1,131 @@
+
+===== Página 1 =====
+
+6/12/26, 11:42 p.m.
+Que es Unity Catalog?| Databricks en AWS
+介
+Gobernanza de datos con Unity Catalog
+Qué es Unity Catalog?
+Ultima actualizacion:11 de septiembre de 2026
+Qué es Unity Catalog ?
+habilitarse para un espacio de trabajo, Unity Catalog opera automaticamente en todas las
+interacciones con datos e IA: aplica el control de acceso al consultar una tabla o llamar a un
+actividad para auditorias y mucho mas. Se trabaja con los objetos que gestiona Unity Catalog a
+través de CatalogExplorer,SQL, la CLl deDatabricksy las APl REST.
+Unity Catalog se habilita automaticamente para todos los espacios de trabajo de Databricks
+creadosdespuesdel8denoviembrede2o23.
+·Para verificar que Unity Catalog esté habilitado y configurado correctamente para su
+espacio de trabajo, consulte la guia de configuracion de Unity Catalog .
+Si su espacio de trabajo se cre6 antes del 8 de noviembre de 2023, consulte Actualizar un
+espacio de trabajo de Databricks a Unity Catalog .
+el blog del anuncio y el  repositorio  publico de Unity Catalog en GitHub .
+El modelodeobjetosdel catalogode
+Unity
+Cada activo que usted administra en Unity Catalog se modela como un objeto protegible, un
+objeto sobre el cual puede otorgar permisos a usuarios, entidades de servicio o grupos. Los
+activos de datos e IA, como tablas, vistas, volumenes, funciones, modelos y servicios (servicios
+de modelos y servicios MCP), siguen un espacio de nombres de tres niveles (
+catalog.schema.object ). Las tablas y los volumenes se pueden administrar, donde Unity
+·
+Preguntale al Genic
+https://docs.databricks.com/aws/en/data-governance/unity-catalog
+1/4
+
+===== Página 2 =====
+
+6/12/26,11:42 p.m.
+Que es Unity Catalog?|Databricks enAWS
+como credenciales de almacenamiento, ubicaciones externas, conexiones y recursos
+compartidos, se encuentran directamentebajo el metastore.
+Metastore
+Service
+Storage
+External
+External
+Catalog
+Share
+Recipient
+Clean
+Connection
+Provider
+credential
+credential
+location
+metadata
+Room
+Schema
+Table
+View
+Volume
+Function
+Model
+Service
+Secret
+Las siguientes paginas explican con mas detalle los conceptos basicos y los flujos de trabajo
+del Catalogo de Unity .
+Objetos protegibles
+Aprende sobre cada tipo de objeto en la jerarquia del Catalogo de Unity y como se aplican los permisos a
+cada uno deellos.
+Activos gestionados frente a activos externos
+Comprenda la diferencia entre tablasyvolumenes administradosy externos,y cuandoutilizarcada uno.
+Requisitosy limitaciones
+Revise los requisitos de procesamiento, los formatos de archivo compatibles, las restricciones de
+nomenclaturaylaslimitaciones conocidas.
+Capacidades del catalogo de Unity
+datos y su entorno de IA. Los siguientes temas abarcan las principales areas de funcionalidad.
+Control de acceso
+Preguntale al Genic
+https://docs.databricks.com/aws/en/data-governance/unity-catalog
+2/4
+
+===== Página 3 =====
+
+6/12/26, 11:42 p.m.
+Que es Unity Catalog?| Databricks en AWS
+Gestione quién puede acceder a que mediante privilegios, politicas basadas en atributos, filtros de filas y
+columnas,yenlacesdeespaciosdetrabajo.
+Descubrimiento
+Interactua con objetos que se pueden proteger mediante Catalog Explorer, la interfaz de usuario de
+Databricks para descubrir y administrar datos y activos de IA registrados en Unity Catalog.
+Linaje
+Realiza un seguimiento automatico de como fluyen y se conectan los datos y los activos de IA, desde los
+datos de origen hasta los modelos, los servicios y los paneles de control.
+Auditoria
+delsistemaderegistrodeauditoria.
+Clasificacionde datos
+Clasifique y etiquete automaticamente los datos confidenciales de su catalogo.
+Monitoreodelacalidaddelosdatos
+Supervise de forma proactiva el estado de los datos con funciones integradas de creacion de perfiles y
+alertas que detectan anomalias antes de que lleguen a los usuarios finales.
+Compartir datos
+el protocolo abierto OpenSharing .
+GobernanzadelaIA
+Gestiona los activos y el trafico de IA mediante Unity Catalog y Al Gateway.
+Empezar
+se cre6 después del 8 de noviembre de 2023, Unity Catalog se habilita automaticamente .
+https://docs.databricks.com/aws/en/data-governance/unity-catalog
+3/4
+
+===== Página 4 =====
+
+6/12/26, 11:42 p.m.
+Quees UnityCatalog?|Databricks enAWS
+Comience a usar Unity Catalog.
+Comprueba si Unity Catalog ya esta habilitado para tu espacio de trabajo y configura tu primer catalogo,
+esquemay controles deacceso a datos.
+Actualizar a Unity Catalog
+Aprende como actualizar un espacio de trabajo que aun no utiliza Unity Catalog .
+GuiadegobernanzadelaIA
+EstablezcaunsistemadegobernanzaparasusactivosdeIA,eltraficodeIAyelcomportamientodelos
+servicios de IA.
+Recursos adicionales
+Gobernanza de datos con Unity Catalog
+Mejores practicas del catalogo de Unity
+En esta pagina
+Te ha resultado util esta pagina?
+S
+PNo
+Enviarcomentarios
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/data-governance/unity-catalog
+4/4

@@ -1,0 +1,165 @@
+
+===== Página 1 =====
+
+6/12/26, 11:30 p.m.
+OntologiaGenie|DatabricksenAwS
+介
+Genie
+Ontologia Genie
+Ultimaactualizacion:2dediciembrede2026
+Ontologia Genie
+de su organizacion con perspectiva empresarial. Dentro de la familia de experiencias de IA
+Genie , Genie One y Genie Code buscan en la misma ontologia, por lo que el contexto que
+usted defina se aplica a ambas superficies. Los agentes creados en otras plataformas también
+pueden usar la ontologia a través del servidor Genie One Model Context Protocol (MCP), con
+los mismos permisos del catalogo de Unity . La ontologia reune dos categorias de
+conocimiento:
+caracteristicas semanticas del Catalogo de Unity, como vistas de metricas, dominios ,
+paginas y certificacion .
+Conocimiento aprendido: Un mapa de fragmentos que Genie extrae y mantiene
+automaticamente de sus activos y usos existentes, incluyendo vistas de metricas, paneles,
+consultas SQL y agentes de Genie . Estas consultas SQL incluyen consultas que
+herramientas externas , como dbt, ejecutan en Databricks . Dichas ejecuciones aparecen
+en el historial de consultas . El conocimiento aprendido también puede incluir definiciones
+de negocio de fuentes de conocimiento externas, como herramientas de Bl.
+① NOTA
+ontologia. Sin embargo, Databricks puede actualizar los precios de esta funcion en
+cualquier momento, notificandole o actualizando nuestra pagina de precios . Consulte
+los precios de Genie
+Conocimientosaprendidos
+incluir:
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/genie/genie-ontology
+1/5
+
+===== Página 2 =====
+
+6/12/26, 11:30 p.m.
+Ontologia Genie | Databricks en AWS
+· Definiciones de metricas : Por ejemplo, "Un 'usuario activo' es un usuario distinto, sin
+duplicados en todas las plataformas."
+·Fuentes autorizadas : Por ejemplo, "Las preguntas sobre ingresos deben responderse
+utilizando el agente Finance Genie seleccionado".
+después de que se haya programado una demostracion".
+actualidad. Al formular una pregunta, Genie clasifica los fragmentos mas relevantes, resuelve los
+conflictos y responde utilizando unicamente las fuentes a las que tienes acceso.
+Los fragmentos de codigo estan restringidos por los permisos del Catalogo de Unity , por lo que
+los usuarios solo ven los fragmentos derivados de los recursos a los que tienen acceso. Por
+todos los usuarios de su cuenta.
+Ver fragmentos de conocimiento aprendido
+selecciono.
+haz clic en αOntologia Genie》 debajo de la respuesta y, a continuacion, haz clic en un
+fragmento para ver su descripcion, recurso de origen, autor, dominios y procedencia.
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/genie/genie-ontology
+2/5
+
+===== Página 3 =====
+
+6/12/26, 11:30 p.m.
+OntologiaGenie|DatabricksenAWS
+NovaBrew Total Revenue by Region Last Month
+Share
+GenieOntology
+Southeast
+$3.0M
+Genie Ontology
+X
+$O.O
+$1OM
+$2.0M
+$3.0M
+$4.0M
+$5.0M
+Salesperformancemetricsusedailystoresalesandarebrokendownbythe
+Total Revenue
+store'sregion andstore type.
+Ontology snippet Join hint
+中
+West andNortheastlead,togetheraccountingfornearlyhalf(~$9.4M)of the
+Description
+$19.4Mtotal.
+Salesperformancemetricsinthisdashboard are sourced fromnovabrew.ops.daily_salesds joined to
+Southeast trailsat~$3.OM-consistent with the documentedrevenue dipin that
+region.品2
+ds.units_soldandds.transaction_count,and the dateused formonthlyorweeklysalestrend widgetsis
+ds.sale_date.Regionaland store-type sales breakdowns should usethejoined storefieldss.region and
+Note:Thesefiguresareunchangedfromourearlierlook-the underlyingdata
+s.store_type;thesalesfactquery itself selects store identityandgeographyfrom novabrew.ops.stores
+hasnotbeenrefreshed beyondApril20,2026.
+Source
+2sources
+Genie Ontology (1)
+Asset
+NovaBrewFranchise Analytics
+Turn this analysis into aroutine
+Sales performancemetrics use daily store sales and arebr.
+Author
+@databricks.com
+Domains 
+sales
+Askaquestion,@ forobjects,/for skills.
+Ontology snppet
+No se pueden editar directamente los fragmentos de conocimiento aprendido. En su lugar,
+modifique lo que Genie aprende actualizando los recursos de origen o defina el concepto como
+conocimiento modelado, que Genie considera mas fiable. Consulte Mejorar la ontologia con
+conocimientomodelado.
+Conocimiento modelado
+El conocimiento modelado es el contexto que usted define, gobierna y certifica con la
+semantica del Catalogo de Unity . Genie considera que el conocimiento modelado tiene mayor
+autoridadqueelconocimientoaprendido,porloqueprevalececuandoambosentranen
+conflicto. Consulte Como Genie resuelve los conflictos .
+Mejorar la ontologia con conocimiento modelado
+Genie empieza a trabajar con el conocimiento aprendido desde el primer momento, y la calidad
+de las respuestas mejora a medida que anades conocimiento modelado. Modela los conceptos
+clave para el negocio que deben ser correctos y deja que Genie aprenda el resto.
+·Defina sus KPl criticos como vistas de metricas:Defina metricas controladas como
+ingresos y KPl principales. Consulte Vistas de métricas del catalogo de Unity .
+region o funcion. Consulte Dominios y subdominios .
+https://docs.databricks.com/aws/en/genie/genie-ontology
+3/5
+
+===== Página 4 =====
+
+6/12/26, 11:30 p.m.
+Ontologia Genie| Databricks en AWS
+comofuente autorizada.ConsultePages.
+Certifique los activos de confianza : marque los datos que su organizacion avala y
+desactivelos activosobsoletos.ConsulteMarcardatoscomocertificadosodesactivados.
+fuentes autorizadas. Ver Agentes Genie .
+No es necesario crear recursos solo para generar mas fragmentos de codigo. Tu trabajo
+habitual en Databricks, como la creacion de paneles y agentes Genie, alimenta el
+conocimiento adquirido.
+Como Genie resuelve los conflictos
+Genie resuelve los conflictos evaluando la autoridad de cada fuente, basandose en indicadores
+certificadosy los agentesdeGenieseleccionadossuelen tenerprioridad sobre el
+conocimiento aprendido sobre el mismo tema. Si Genie no puede resolver un conflicto, podria
+solicitarleunaaclaracion.
+Ampliar la ontologia
+Puedes ampliar la ontologia con fuentes externas a Databricks :
+GenieSearch: Los administradores decuenta pueden indexar datos defuentes como
+Google Drive, Jira y Confluence para que Genie One pueda utilizarlos como contexto. Genie
+CodenoutilizaelcontenidodeGenieSearch.
+Fuentes de conocimiento externas : Conecte herramientas de Bl como Power Bl a través de
+mantienen.
+Los administradores de cuentas tambien pueden conectar Workday como fuente de personas
+para alimentar los directorios de la organizacion en Genie One.
+Limitaciones
+t Preguntale al Genic
+https://docs.databricks.com/aws/en/genie/genie-ontology
+4/5
+
+===== Página 5 =====
+
+6/12/26, 11:30 p.m.
+OntologiaGenie|DatabricksenAwS
+Los fragmentos de ontologia no admiten claves gestionadas por el cliente (CMk) .
+Recursos adicionales
+Genie One
+Genie Code
+Confianza y seguridad en las funciones de asistencia de IA de Databricks
+Explorar directorios de organizaciones en Genie One
+Utilice GenieSearch en Genie One
+Preguntale al Genic
+https://docs.databricks.com/aws/en/genie/genie-ontology
+5/5

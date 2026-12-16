@@ -1,0 +1,134 @@
+
+===== Página 1 =====
+
+6/12/26, 11:44 p.m.
+GenieOne|DatabricksonAWS
+介
+Genie
+Genie One
+Ultimaactualizacion:2dediciembrede2026
+Genie One
+Genie One es la interfaz de usuario simplificada de Databricks para usuarios empresariales, un
+unico punto de acceso para interactuar con datos e IA sin necesidad de comprender
+conceptos técnicos como computacion, consultas, modelos o cuadernos. Los equipos de
+datos y los desarrolladores utilizan otros productos de la familia Genie , como Genie Agents y
+Genie Code.
+①NOTA
+GenieOne era conocida anteriormentecomoDatabricksOne.
+Por qué usar Genie One?
+funcion de los resultados sin necesidad de escribir codigo SQL ni aprender como esta
+organizado el espacio de trabajo.
+·Pregunta en lenguaje sencillo : Formula una pregunta sobre datos en lenguaje natural.
+consultaSQLy cita lasfuentes utilizadas.
+Descubre que se comparte contigo : Consulta en un solo lugar los paneles de control de
+IA/Bl, los agentes Genie, las aplicaciones y las tablas que se comparten contigo. A nivel de
+cuenta,esteespacio abarcatodos tus entornosdetrabajo.
+Confie en datos controlados: Las respuestas se basan en el contexto empresarial de su
+de Unity Catalog, filtros de filas y mascaras de columnas. Consulte Gobernanza y permisos
+y Confianza y seguridad de las funciones de asistencia de Databricks Al .
+·Convierte las respuestas en trabajo : redacta un documento a partir de una
+conversacion, crea una presentacion (Beta), genera un informe periodico segun un
+Preguntale al Genic
+cronograma o realiza acciones en herramientas conectadas como Jira y Slack.
+https://docs.databricks.com/aws/en/genie-one/
+1/5
+
+===== Página 2 =====
+
+6/12/26, 11:44 p.m.
+GenieOne|DatabricksonAWS
+· Trabaja donde estés : utiliza Genie One en la interfaz web, las aplicaciones para moviles y
+ordenadores, una nueva pestana de Chrome o Slack.
+Configurar Genie One
+Otorgue a los usuarios acceso a Genie One a nivel de espacio de trabajo o de cuenta , y luego
+gestione la configuracion en la guia de administracion.
+GuiadeadministraciondeGenieOne
+Gestiona el acceso de los usuarios, la disponibilidad a nivel de cuenta, la personalizacion de la pagina de
+inicio, las instrucciones del espacio de trabajo, la gobernanza de datos y el acceso basado en roles para
+Genie One.
+HabilitarGenieOneparausuarios
+Otorgue a los miembros del espacio de trabajo los permisos que necesitan y gestione la vista a nivel de
+cuentaentodoslosespaciosdetrabajodesucuentadeDatabricks.
+Empezar
+Acceda a Genie One, descubra qué informacion se comparte con usted y, a continuacion,
+formule su primera pregunta.
+AccesoaGenieOne
+Puedes acceder a Genie One desde un espacio de trabajo, la consola de la cuenta, una URL o una nueva
+pestana de Chrome.
+EncuentrayabrerecursosenGenieOne.
+Busca y abre paneles, agentes Genie, aplicaciones, tablas y paginas que se hayan compartido contigo.
+ChateaenGenieOne
+organizacion.
+Preguntale al Genic
+https://docs.databricks.com/aws/en/genie-one/
+2/5
+
+===== Página 3 =====
+
+6/12/26, 11:44 p.m.
+GenieOne|Databricks onAWS
+Buscar y conectarse en Genie One
+Busca los documentos de tu empresa, encuentra a tus companeros de equipo y trabaja con
+herramientas como Slack y GitHub, todo desde Genie One . Los administradores configuran las
+fuentes de busqueda de Genie y los directorios de la organizacion en Genie Ontology , y tu
+conectas tus propias aplicaciones con MCP.
+UtiliceGenieSearchenGenieOne
+Obten respuestas en el chat desde las fuentes que conecta un administrador, como Google Drive y Jira, y
+buscalas en Discover.
+Conecte Genie One a aplicaciones externas con MCP.
+Conecta aplicaciones como Slack y GitHub con tus propias credenciales para consultar datos en tiempo
+real y tomar medidas.
+ExplorardirectoriosdeorganizacionesenGenieOne
+Encuentra companeros de equipo, consulta el organigrama y visualiza los perfiles.
+Crear y automatizar
+Convierta las respuestas en documentos y presentaciones, y ejecute tareas recurrentes segun
+un cronograma.
+DocumentosenGenieOne
+Crea un documento compartible a partir de cualquier conversacion de chat.
+ArtefactosenGenieOne
+Crea presentaciones y otras paginas visuales a partir de tus datos. Esta funcion esta en fase beta.
+TareasprogramadasenGenieOne
+Ejecuta una consulta segun un cronograma y recibe los resultados por correo electronico.
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/genie-one/
+3/5
+
+===== Página 4 =====
+
+6/12/26, 11:44 p.m.
+GenieOne|DatabricksonAWS
+Personaliza Genie One
+Utilice la memoria, conversaciones anteriores y preguntas introductorias personalizadas.
+Utilice Genie One en otros lugares
+Puedes usar Genie One fuera de la interfaz web del espacio de trabajo.
+Aplicacion movil Genie
+Visualiza paneles de control, interactua con los datos mediante chat y ejecuta aplicaciones de Databricks
+desde dispositivos iOs y Android.
+Aplicacion de escritorio Genie
+Abra Genie One como una aplicacion nativa para macOs y Windows, sin necesidad de un navegador.
+Extension de Chrome Genie One
+Abre Genie One cada vez que abras una nueva pestana de Chrome. Esta funcion esta en fase beta.
+Aplicacion Databricks Genie para Slack
+Haz preguntas sobre datos en lenguaje natural en un mensaje directo, grupo o canal de Slack
+mencionando @Genie.
+Recursos adicionales
+Tutorial: Explorar paneles y consultar datos en Genie One
+Paneles de control de IA/Bl
+Administrar los derechos de usuario
+Supervise Genie One con la tabla de rastreo unificada.
+Preguntale al Genic
+https://docs.databricks.com/aws/en/genie-one/
+4/5
+
+===== Página 5 =====
+
+6/12/26,11:44 p.m.
+GenieOne|DatabricksonAWS
+En esta pagina
+Te ha resultado util esta pagina?
+Si
+PNo
+Enviarcomentarios
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/genie-one/
+5/5

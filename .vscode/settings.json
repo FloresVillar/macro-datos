@@ -1,0 +1,28 @@
+{
+  // LaTeX Workshop en la ventana de Windows: compila con el latexmk de WSL.
+  // LaTeX Workshop ejecuta la herramienta en la carpeta del .tex, y wsl hereda esa carpeta.
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk-wsl",
+      "command": "wsl",
+      "args": [
+        "latexmk",
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-pdf",
+        "%DOCFILE%"
+      ],
+      "env": {}
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (WSL)",
+      "tools": ["latexmk-wsl"]
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.view.pdf.viewer": "tab"
+}

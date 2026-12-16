@@ -1,0 +1,222 @@
+
+===== Página 1 =====
+
+6/12/26, 11:45 p.m.
+Databricks Al assistive features trust and safety| Databricks on AWS
+介
+Genie
+Funciones de asistencia de IA de Databricks
+Confianza y seguridad en las funciones de asistencia de IA de Databricks
+Ultimaactualizacion:25denoviembrede2026
+Confianza y seguridad en las
+funciones de asistencia de IA de
+Databricks
+Databricks comprende la importancia de sus datos y la confianza que deposita en nosotros al
+usar nuestra plataforma ylas funciones de asistencia de IA de Databricks.Databricks se
+compromete a cumplir con los mas altos estandares de proteccion de datos y ha
+implementado medidas rigurosas para garantizar la proteccion de la informacion que usted
+enviaalasfuncionesdeasistenciadeIAdeDatabricks.
+·Sus datospermanecenconfidenciales.
+oDatabricks no utiliza los datos, las indicaciones ni las respuestas enviadas a estas
+basicos que Databricks pone a disposicion de terceros.
+oNuestros socios de modelado no conservan los datos que usted envia a través de
+estas funciones, ni siquiera para la monitorizacion de abusos. Nuestras funciones de
+asistencia con IA, impulsadas por socios, utilizan puntos finales de cero retencion de
+datosdenuestrossociosdemodelado.
+·Proteccion contra contenido danino. Al usar Azure OpenAl, Databricks también utiliza el
+filtrado de contenidode Azure OpenAl para proteger a los usuarios del contenido
+danino. Al usar modelos de Anthropic, Databricks se basa en los mecanismos de seguridad
+integrados de Anthropic y en medidas de proteccion adicionales contra contenido danino,
+tal como se describe en la documentacion de seguridad de Anthropic. Ademas, Databricks
+harealizadounaevaluacionexhaustivaconmilesdeinteraccionesdeusuariosimuladas
+para garantizar la eficacia de las protecciones implementadas contra contenido danino,
+jailbreaks, generacion de codigo inseguro y uso de contenido con derechos de autor de
+terceros.
+t Preguntale al Genic
+https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust
+1/7
+
+===== Página 2 =====
+
+6/12/26, 11:45 p.m.
+Databricks Al assistive features trust and safety| Databricks on AWS
+·Databricks utiliza unicamente los datos necesarios para prestar el servicio.Los datos
+seenviansolocuandointeractuasconlasfuncionesdeasistenciadeIAdeDatabrickso
+metadatos y valores relevantes de la tabla, los errores, asi como el codigo de entrada o las
+consultaspara ayudar a obtenerresultados masrelevantes.
+Databricks y sus socios se cifra durante la transmision mediante el cifrado TLS, estandar
+AES-256bits.
+Databricksofrececontrolesderesidenciadedatos.LasfuncionesdeasistenciadeIA
+de Databricks son Servicios Designados y cumplen con los limites de residencia de datos.
+Para obtener mas detalles, consulte Databricks Geos: Residencia de datos y Servicios
+Designados de Databricks.
+Para obtener mas detalles sobre como las funciones especificas gestionan sus datos, consulte
+las preguntas frecuentes sobre privacidad y seguridad .
+Datos enviados alos modelos
+cQué servicios y modelos utilizan las funciones de
+asistencia con lA desarrolladas por socios?
+Si la configuraciondefuncionesdeIA impulsadasporsociosestahabilitada,lasfuncionesde
+asistenciadeIAdeDatabricksutilizanmodelos alojadosenel servicioAzureOpenAl,OpenAl en
+DatabricksoAnthropic enDatabricks.
+Databricks incluso cuando la configuracion esta habilitada. Si desactiva la configuracion de
+funciones de IA de socios, algunas funciones de asistencia de IA pueden utilizar un modelo
+alojado en Databricks. Para obtener mas informacion, consulte Funciones de IA de socios .
+Qué datos se envian a los modelos?
+Databricks solo envia los datos necesarios para prestar el servicio. En general, esto incluye tu
+Preguntale al Genic
+mensaje (por ejemplo, tu pregunta, codigo o consulta) y metadatos relevantes como nombres y
+https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust
+2/7
+
+===== Página 3 =====
+
+6/12/26,11:45p.m.
+Databricks Al assistive features trust and safety| Databricks on AWS
+datos exactos varian segun la funcion.
+·Genie Code envia codigo y consultas desde la celda actual del cuaderno o la pestana del
+editor SQL, nombres y descripciones de tablas y columnas, preguntas anteriores y tablas
+favoritas.CuandosehabilitanlasfuncionesdeIAdesocios,GenieCodefuncionacomoun
+agente y también puede analizar los resultados de las celdas y leer muestras de datos de
+las tablas, de forma similar a otros agentes de codificacion del sector.
+·Los agentes Genie utilizan el mensaje en lenguaje natural, los nombres y descripciones de
+las tablas, los valores relevantes, las instrucciones generales, ejemplos de consultas SQL y
+funcionesSQL.
+Cuando interactuas con tus datos mediante chat, Genie One envia tu pregunta en
+lenguaje natural y los metadatos relevantes, como nombres de tablas y columnas,
+descripciones y valores de ejemplo.Genie Oneresponde redirigiendo la consulta a
+tusagentes Geniey buscando en los recursos de datos a los que tienes permiso de acceso.
+Al conectar fuentes externas, como Google Drive, Microsoft 365 o Slack,Genie Onetambién
+puede enviar contenido de dichas fuentes para responder a tu pregunta.
+Genie Ontology es la capa de contexto unificada que le proporcionaa Genieun mapa de su
+catalogo de Unity, como vistas de métricas y dominios) y el conocimiento aprendido
+queGeniecrea y mantiene automaticamente a partir de sus recursos y usos existentes. Los
+generar conocimiento aprendido,Genieextrae informacion de diversas fuentes, como vistas
+de metricas,paneles, consultasSQLyagentes deGenie.
+Los comentarios generados por IA envian metadatos del objeto que se esta
+documentando y de sus objetos principales, incluidos los nombres de catalogo, esquema,
+tabla, funcion, modelo y volumen, sus comentarios actuales y los detalles de las columnas
+(nombre, tipo, si es una clave primaria y el comentario actual de la columna).
+Las recomendaciones de activacion envian el contenido de los trabajos y las tareas, los
+nombres de las tablas ascendentes del linaje y el historial de ejecuciones recientes.
+Los datos enviados a los modelos respetan los
+permisos del catalogo de Unity del usuario?
+Si, todos los datos enviados a los modelos de funciones de asistencia de IA respptagdAfale al Genic
+permisos del Catalogo de Unity, por lo que no se envian a dichos modelos datos a los que los
+https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust
+3/7
+
+===== Página 4 =====
+
+6/12/26, 11:45 p.m.
+Databricks Al assistive features trust and safety| Databricks on AWS
+usuariosnotenganacceso.
+iLos proveedores del modelo de asociacion
+almacenan mis datos?
+No. Al utilizar modelos de socios a través de Databricks, los proveedores de modelos de socios
+no almacenan las solicitudes ni las respuestas.
+Almacenamientoyacceso
+Donde se almacenan las respuestas de las funciones
+de asistencia de IA?
+se almacenan en la base de datos del plano de control de Databricks. Esta base de datos esta
+cifradaconAES-256bits.
+El historial de chat de Genie Code se almacena en el mismo lugar que el resto del contenido del
+cuaderno.
+Las conversaciones de chat de Genie One se almacenan en la base de datos del plano de
+controldeDatabricks,queestacifradaconAES-256bits.
+Quién puede ver mi historial de chat con Genie ?
+un enlace directo. Cuando compartes un chat, los destinatarios pueden verlo.Consulta
+Compartir un chat .
+Los administradores de Genie Agent pueden ver los mensajes de otros usuarios, pero no los
+resultados de sus consultas. Las conversaciones con Genie Agent siguen la configuracion de
+uso compartido de conversaciones.
+Puedes ver tus propios chats de Genie One . Cuando compartes un chat, los destinatarios
+pueden verlo en modo de solo lectura. Puedes compartir un chat de Genie Ont PrngutuGenic
+https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust
+4/7
+
+===== Página 5 =====
+
+6/12/26, 11:45 p.m.
+Databricks Al assistive features trust and safety| Databricks on AWS
+persona de tu cuenta o volver a hacerlo privado. Consulta Compartir un chat .
+Ejecucion y precision del codigo
+ Genie ejecuta codigo?
+quesolopuedengenerary ejecutar consultasSQLdesololectura.
+Al igual que Genie Agents, el chat de Genie One tiene acceso de solo lectura a tus datos, por lo
+que genera y ejecuta unicamente consultas SQL de solo lectura sobre los datos a los que
+tienes permiso para acceder.
+utiliza la aprobacion automatica, donde un clasificador de IA aprueba las acciones que ejecutan
+tu solicitud y esta disenado para bloquear las que van mas alla. Puedes cambiar el modo de
+aprobacion para que Genie Code te pida confirmacion antes de ejecutar el codigo. Consulta
+indicalo en tu solicitud.
+Los modelos de IA pueden cometer errores, malinterpretar intenciones, tener alucinaciones 0
+dar respuestas incorrectas. Revisa y prueba el codigo generado por IA antes de ejecutarlo.
+Ha realizado Databricks alguna evaluacion para
+valorar la precision y la idoneidad de las respuestas de
+las funciones de asistencia de IA?
+Si, Databricks ha realizado pruebas exhaustivas de todas nuestras funciones de asistencia de
+IA, basandose en sus casos de uso previstos y utilizando entradas de usuario simuladas para
+aumentar la precision y la pertinencia de las respuestas. Dicho esto, la IA es una tecnologia
+inapropiadas.
+t Preguntale al Genic
+https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust
+5/7
+
+===== Página 6 =====
+
+6/12/26, 11:45 p.m.
+Databricks Al assistive features trust and safety| Databricks on AWS
+Residencia de datos y cumplimiento
+normativo
+Como se enruta mi trafico a través de Geos?
+Las funciones de asistencia de IA de Databricks son servicios especificos que utilizan
+Databricks Geos para gestionar la residencia de datos al procesar el contenido del cliente. El
+enrutamiento del trafico depende de su region y de si el procesamiento entre diferentes
+regiones geograficas esta habilitado (la opcion"Aplicar el procesamiento de datos dentro de
+la geografia del espacio de trabajo para los servicios especificos" esta desactivada).
+Puedo utilizar funciones de asistencia de IA con
+tablas que procesan datos regulados (PHl, PCl, IRAP,
+FedRAMP)?
+Si. Para ello, debe cumplir con los requisitos, como habilitar el perfil de seguridad de
+configuracion del perfil de seguridad de cumplimiento.
+Modelosalojados en Databricks
+Como funcionan las funciones de asistencia de IA
+con los modelos alojados en Databricks ?
+Cuando las funciones de IA proporcionadas por socios estan desactivadas, las funciones de
+asistencia de IA utilizan modelos alojados en Databricks, que son seleccionados y gestionados
+integramente por Databricks. Databricks utiliza modelos de codigo abierto disponibles para uso
+comercial, como OpenAl GPT OSS.
+El siguiente diagrama ofrece una vision general de como un modelo alojado en Databricks
+impulsa las funciones de Databricks basadas en IA, como Quick Fix.
++ Preguntale al Genic
+https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust
+6/7
+
+===== Página 7 =====
+
+6/12/26, 11:45 p.m.
+DatabricksAlassistivefeaturestrustandsafety|DatabricksonAwS
+3
+Serverless
+Databricksmodel serving
+Control plane
+Users
+2
+Answer/Diagnosis
+(geo-based serving)
+Assistant
+Userinput
+Model
+Model
+request
+endpoint
+endpoint
+1. Un usuario ejecuta una celda del cuaderno, lo que produce un error.
+2. Databricks adjunta metadatos a una solicitud y los envia a un modelo de lenguaje extenso
+(LLM) alojado por Databricks . Todos los datos se cifran en reposo. Los clientes pueden
+usar una clave gestionada por el cliente (Cmk).
+3. El modelo alojado en Databricks responde con las modificaciones de codigo sugeridas
+para corregir el error, las cuales se muestran al usuario.
+Preguntale al Genic
+https://docs.databricks.com/aws/en/databricks-ai/databricks-ai-trust
+7/7
