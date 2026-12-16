@@ -8,6 +8,51 @@ Curso: CC531 Análisis en Macrodatos, UNI, ciclo 2026-2. Exposición: 16 de dici
 
 ---
 
+## Índice
+
+**Atajo:** [8. Riesgos](#8-riesgos) · [8.5 Preguntas probables](#85-preguntas-probables-del-docente-y-respuestas-veraces) · [9. Cifras clave](#9-cifras-clave-para-tener-a-mano)
+
+- [0. Resumen en un minuto](#0-resumen-en-un-minuto)
+- [1. Problema y datos](#1-problema-y-datos)
+  - [1.1 Qué problema resuelve](#11-qué-problema-resuelve)
+  - [1.2 El dataset](#12-el-dataset)
+  - [1.3 Columnas del CSV crudo](#13-columnas-del-csv-crudo)
+- [2. Arquitectura y flujo de punta a punta](#2-arquitectura-y-flujo-de-punta-a-punta)
+  - [2.1 Infraestructura física](#21-infraestructura-física)
+  - [2.2 Flujo de datos](#22-flujo-de-datos)
+- [3. Explicación de cada script, bloque por bloque](#3-explicación-de-cada-script-bloque-por-bloque)
+  - [3.1 `step1_scraper_covid.py`: extracción](#31-step1_scraper_covidpy-extracción)
+  - [3.2 Carga del CSV a HDFS: paso manual que falta](#32-carga-del-csv-a-hdfs-paso-manual-que-falta)
+  - [3.3 `build.sbt`: compilación](#33-buildsbt-compilación)
+  - [3.4 `Step2_ELT_Covid.scala`: carga, base lógica, limpieza y consultas](#34-step2_elt_covidscala-carga-base-lógica-limpieza-y-consultas)
+  - [3.5 `sql/consultas_analiticas.sql`](#35-sqlconsultas_analiticassql)
+  - [3.6 `Step3_ML_Covid.scala`: modelos](#36-step3_ml_covidscala-modelos)
+  - [3.7 `plot_losses.py`](#37-plot_lossespy)
+- [4. Consultas SQL: interpretación y salidas](#4-consultas-sql-interpretación-y-salidas)
+  - [Q1. Mortalidad por departamento y sexo](#q1-mortalidad-por-departamento-y-sexo-q1_departamento_sexojson-53-filas)
+  - [Q2. Evolución mensual y olas](#q2-evolución-mensual-y-olas-q2_evolucion_temporaljson-49-meses)
+  - [Q3. Criterio técnico por grupo etario](#q3-criterio-técnico-por-grupo-etario-q3_criterio_grupo_etariojson-44-filas)
+- [5. Resultados de ML](#5-resultados-de-ml)
+  - [5.1 Qué modelo hay realmente detrás de cada nombre](#51-qué-modelo-hay-realmente-detrás-de-cada-nombre)
+  - [5.2 Regresión: predicción de la edad](#52-regresión-predicción-de-la-edad)
+  - [5.3 Clasificación: criterio virológico](#53-clasificación-criterio-virológico)
+  - [5.4 Tiempos y *speedup*](#54-tiempos-y-speedup)
+  - [5.5 Por qué el clúster fue más lento](#55-por-qué-el-clúster-fue-más-lento)
+  - [5.6 Por qué cambian las métricas entre clúster y un nodo](#56-por-qué-cambian-las-métricas-entre-clúster-y-un-nodo-con-la-misma-semilla)
+  - [5.7 Curvas de pérdida: qué grafica realmente cada una](#57-curvas-de-pérdida-qué-grafica-realmente-cada-una)
+- [6. Relación con lo visto en clase](#6-relación-con-lo-visto-en-clase)
+- [7. Cumplimiento del enunciado](#7-cumplimiento-del-enunciado-requisito-por-requisito)
+- [**8. Riesgos**](#8-riesgos)
+  - [8.1 Riesgos ordenados por gravedad](#81-riesgos-ordenados-por-gravedad)
+  - [8.2 Inconsistencias entre diapositivas, README, código y logs](#82-inconsistencias-entre-diapositivas-readme-código-y-logs)
+  - [8.3 Cifras sin respaldo o no verificables](#83-cifras-sin-respaldo-o-no-verificables)
+  - [8.4 Demo en vivo: riesgos y comandos útiles](#84-demo-en-vivo-riesgos-y-comandos-útiles)
+  - [8.5 Preguntas probables del docente y respuestas veraces](#85-preguntas-probables-del-docente-y-respuestas-veraces)
+  - [8.6 Correcciones rápidas posibles antes de exponer](#86-correcciones-rápidas-posibles-antes-de-exponer)
+- [9. Cifras clave para tener a mano](#9-cifras-clave-para-tener-a-mano)
+
+---
+
 ## 0. Resumen en un minuto
 
 El grupo montó un clúster de 7 máquinas virtuales (1 maestro y 6 trabajadores) con HDFS (Hadoop Distributed File System, el sistema de archivos distribuido de Hadoop), Spark 3.5.1 en modo Standalone (el gestor de recursos propio de Spark) y Hive Metastore (catálogo persistente de bases de datos y tablas). Sobre él procesó el dataset oficial *Fallecidos por COVID-19* del MINSA (Ministerio de Salud), publicado en la PNDA (Plataforma Nacional de Datos Abiertos): 220,918 registros con corte al 17-03-2024.
