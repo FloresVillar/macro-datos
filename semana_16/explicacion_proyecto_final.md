@@ -481,7 +481,8 @@ val df = spark.table("covid_pnda_2026.fact_fallecidos_covid")
 println(s"=== REGISTROS CARGADOS DESDE BD LOGICA covid_pnda_2026: ${df.count()} ===")
 ```
 
-- Cumple lo que pide el enunciado: los datos de ML salen **de la base de datos creada**, no del CSV.
+- **Qué es `spark`:** un objeto `SparkSession`, la **sesión de Spark**. Es el punto de entrada del programa a Spark 3.5.1: con él se leen tablas (`spark.table`), se ejecuta SQL (`spark.sql`) y se crean DataFrames. Vive dentro del *driver*, el proceso que ejecuta el `main` y reparte el trabajo a los executors de los workers. `enableHiveSupport()` le conecta el catálogo del Hive Metastore, y por eso puede abrir la tabla **por su nombre**, sin dar la ruta en HDFS.
+- Cumple lo que pide el enunciado: los datos de ML salen **de la base de datos creada**, no del CSV. La tabla que lee es `fact_fallecidos_covid`, la tabla de hechos limpia que creó Step2.
 - Además prueba que el metastore funciona. Esta es otra aplicación de Spark, distinta de la que creó la tabla. Si el catálogo fuera en memoria, la tabla no existiría y el programa fallaría.
 - `repartition(12)` reparte las filas en 12 particiones: 2 por núcleo con 6 executors de 1 núcleo.
 - `cache()` guarda el resultado en memoria, porque se reutiliza en unos 10 entrenamientos. El `count()` materializa la caché: 220,918 filas.
@@ -527,6 +528,50 @@ trainClf.cache(); testClf.cache()
 
 El tamaño sale de 2 sexos, 9 criterios y 27 valores de departamento (los 25 reales más las dos anomalías). Con `keep`, el indexador añade una categoría «desconocida» y el codificador descarta la última, así que n categorías dan n posiciones.
 
+**«Una única columna de características», fila por fila.** Los modelos de MLlib no leen varias columnas de entrada: leen una sola columna, `features`, que en **cada fila** guarda un vector con todos los datos de entrada de esa fila, y una columna `label` con lo que se quiere predecir. La tabla preparada sigue teniendo 220,918 filas, una por fallecido; no hay un vector único para todo el dataset. Todos los vectores tienen el mismo largo y cada posición significa lo mismo en todas las filas (por ejemplo, la primera siempre es el año). Ejemplo ilustrativo de una fila:
+
+| Antes: columnas de la tabla | Después: lo que recibe el modelo |
+| :--- | :--- |
+| `anio_fall` 2021 · `mes_fall` 4 · `ola_pandemica` 2 · `cod_departamento` 20 · `sexo` MASCULINO · `criterio_def` Criterio virológico · `departamento` PIURA · `edad` 63 | `features` = `[2021, 4, 2, 20, 1, 0, …]` (≈ 42 posiciones, luego escaladas) · `label` = 63 |
+
+Los modelos no indican qué columnas usar: toman por defecto `features` y `label`, y por eso el código las nombra así.
+
+**Ejemplo de *one-hot* con los departamentos reales.** `StringIndexer` numera por frecuencia (totales de la consulta Q1):
+
+| Departamento | Fallecidos | Índice |
+| :--- | ---: | :---: |
+| LIMA | 97,641 | 0 |
+| PIURA | 13,252 | 1 |
+| LA LIBERTAD | 11,096 | 2 |
+| CALLAO | 10,968 | 3 |
+| AREQUIPA | 10,695 | 4 |
+
+*Por qué no basta el índice.* Un modelo lineal predice «edad = b + w × valor + …». Si el departamento entrara como índice, habría **un solo peso `w`** para todos. Con un `w` ilustrativo de 0.5 años:
+
+| Departamento | Índice | Lo que suma a la edad predicha |
+| :--- | :---: | :---: |
+| LIMA | 0 | 0 × 0.5 = **0** |
+| PIURA | 1 | 1 × 0.5 = **0.5** |
+| LA LIBERTAD | 2 | 2 × 0.5 = **1.0** |
+| CALLAO | 3 | 3 × 0.5 = **1.5** |
+| AREQUIPA | 4 | 4 × 0.5 = **2.0** |
+
+Quedan forzados escalones iguales en un orden arbitrario (el de la frecuencia, no algo relacionado con la edad), y todos los departamentos quedan amarrados al mismo peso. No es que el modelo «memorice»: le impone a la variable un orden y una proporción que no tiene. Técnicamente, el departamento es una **variable categórica nominal** (sin orden) y el índice la trataría como numérica.
+
+*Con one-hot.* Cada departamento tiene su casillero (1 si la fila es de ese departamento, 0 si no) y **su propio peso**. Con pesos ilustrativos Lima +0.3, Piura −0.8, La Libertad +0.1, Callao +1.2 y Arequipa −0.4:
+
+| Departamento | Vector *one-hot* (Lima, Piura, La Libertad, Callao, Arequipa, …) | Lo que suma a la edad predicha |
+| :--- | :---: | :---: |
+| LIMA | `[1, 0, 0, 0, 0, …]` | 1 × 0.3 = **+0.3** |
+| PIURA | `[0, 1, 0, 0, 0, …]` | 1 × (−0.8) = **−0.8** |
+| LA LIBERTAD | `[0, 0, 1, 0, 0, …]` | 1 × 0.1 = **+0.1** |
+| CALLAO | `[0, 0, 0, 1, 0, …]` | 1 × 1.2 = **+1.2** |
+| AREQUIPA | `[0, 0, 0, 0, 1, …]` | 1 × (−0.4) = **−0.4** |
+
+En cada fila todos los casilleros valen 0 menos uno, así que solo cuenta el peso del departamento de esa fila: ajustar el de Callao no mueve el de Lima. Los pesos se siguen ajustando todos juntos (y la regularización *elastic net* los encoge hacia cero), pero desaparece el amarre artificial del índice. En los árboles el problema del índice es menor, porque cortan con preguntas como «¿índice ≤ 2?», aunque esa pregunta junta a Lima, Piura y La Libertad solo por tener números vecinos.
+
+Con `sexo`, de dos valores: MASCULINO (índice 0) → `[1, 0]`; FEMENINO (1) → `[0, 1]`; un valor no visto (2, por `keep`) → `[0, 0]`, porque el codificador descarta la última categoría (`dropLast`).
+
 Dos observaciones de método:
 
 1. **Fuga de datos menor.** El pipeline se ajusta con `fit(df)` sobre **todos** los datos, y el `randomSplit` se hace después. El escalador calcula su desviación estándar incluyendo el conjunto de prueba. El efecto es despreciable con 220 mil filas, pero el README afirma lo contrario: que se ajustó «exclusivamente sobre entrenamiento para evitar fuga de datos».
@@ -553,7 +598,17 @@ val evalPrec = new MulticlassClassificationEvaluator().setLabelCol("label").setP
 val evalRec  = new MulticlassClassificationEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("weightedRecall")
 ```
 
-- **Validación *hold-out*:** 80 % para entrenar y 20 % para probar. Las cifras «~176,734 / ~44,184» del README son el 80/20 teórico; el tamaño real del split no se imprimió.
+- **Validación *hold-out*:** `randomSplit` asigna cada fila al azar, con 80 % de probabilidad a entrenamiento y 20 % a prueba. Hay dos divisiones, una para regresión y otra para clasificación. Las cifras «~176,734 / ~44,184» del README son el 80/20 teórico; el tamaño real del split no se imprimió.
+- **La semilla (`seed = 42`)** fija el punto de partida del generador de números aleatorios para que el azar se repita igual en cada corrida (reproducibilidad). El 42 es una convención; cualquier número fijo sirve. En Step3 aparece en cuatro lugares:
+
+  | Dónde | Qué hace aleatorio |
+  | :--- | :--- |
+  | `randomSplit(Array(0.8, 0.2), seed = 42)` (este bloque) | qué filas van a entrenamiento y cuáles a prueba |
+  | `.setSeed(42)` en `MultilayerPerceptronClassifier` (bloque 4) | los pesos iniciales de la red |
+  | `.setSeed(42)` en `RandomForestRegressor` y `RandomForestClassifier` (bloque 6) | la muestra de filas de cada árbol y las variables que prueba en cada corte |
+  | `sample(false, 0.03, 42)` (bloque 7) | las filas de entrenamiento que usa KNN |
+
+  Las regresiones lineales y `LinearSVC` no llevan semilla: no tienen nada aleatorio. La semilla solo garantiza el mismo resultado si las filas llegan en el mismo orden y con el mismo particionado; entre el clúster y un nodo eso cambia, y por eso los conjuntos de prueba salieron distintos (ver 5.6).
 - **Métricas de regresión:** RMSE (*root mean squared error*, raíz del error cuadrático medio, en años; castiga más los errores grandes), MAE (*mean absolute error*, error absoluto medio, en años) y R² (coeficiente de determinación: fracción de la varianza de la edad que explica el modelo; 0 equivale a predecir siempre la media, y un valor negativo es peor que eso). **No se calcula MSE** (*mean squared error*), aunque el enunciado lo pide. Es RMSE² (ver 5.2).
 - **Métricas de clasificación:** accuracy (exactitud: aciertos sobre total). Precision, recall y F1 son **ponderadas**: se calculan por clase y se promedian según cuántas filas tiene cada clase. Una consecuencia matemática: el *recall* ponderado siempre es igual a la exactitud, por eso esas dos columnas coinciden en todas las filas de la tabla. F1 es la media armónica de precisión y *recall*.
 
@@ -969,6 +1024,7 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 | SVR converge en la iteración 16; «sin sobreajuste» | diapositiva 16 (imagen) | En la 16 vale 19.04 y llega a 14.70 en la 19–20. No hay pérdida de validación |
 | RF baja de 15.7750 a 15.7701 con 25 árboles | diapositiva 16 (imagen); README §5.4 | Son cifras de un nodo; en el clúster el mínimo es 15.7001 con 15 árboles |
 | Regresión con MLP `[N,16,8,2]` y con SVR | diapositiva 16 (imagen); README | Son dos `LinearRegression` |
+| «¿Cuál es la edad estimada al fallecimiento según sexo, departamento, mes y ola?» | diapositiva «Predicción de Edad Decimal»; README §5.2 | Las variables de entrada también incluyen **año** y **criterio de clasificación** (3.6, bloque 2). La tarjeta tampoco muestra R² = 0.0141, y su MSE (247.8232) no está en los logs: es RMSE² |
 | Corrida de un nodo en la VM «PC4» | diapositivas 17 y 18; README §4 | La captura `160030` muestra `hadoop@master` |
 | RF `maxDepth=8` | README | `setMaxDepth(6)` |
 | Fragmento con `setLabelCol("edad").setFeaturesCol("scaledFeatures")` | README | No existe; el código usa `label` y `features` |
