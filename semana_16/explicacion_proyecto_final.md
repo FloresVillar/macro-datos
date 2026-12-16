@@ -26,8 +26,8 @@ flowchart TD
         B -.->|"a mano"| C["hdfs dfs -put: CSV a HDFS"]
     end
     subgraph P2["Paso 2. Carga y transformación: Step2_ELT_Covid.scala"]
-        E[("2b. stg_fallecidos_covid<br/>el Parquet crudo registrado como tabla")]
-        E -->|"2c. se lee, se limpia y se derivan variables"| G[("fact_fallecidos_covid<br/>gestionada: limpia")]
+        E[("2b. stg_fallecidos_covid<br/>Parquet crudo registrado como tabla staging")]
+        E -->|"2c. se lee, se limpia y se derivan variables"| G[("fact_fallecidos_covid<br/>tabla de hechos limpia (gestionada)")]
         G -->|"2d. tres consultas SQL"| H["Resultados en JSON"]
     end
     subgraph P3["Paso 3. Modelos: Step3_ML_Covid.scala"]
