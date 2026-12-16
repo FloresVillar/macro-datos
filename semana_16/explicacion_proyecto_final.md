@@ -19,6 +19,18 @@ El flujo tiene cuatro piezas:
 3. Otro programa Scala lee la tabla desde el metastore y entrena modelos de regresión (edad al fallecer) y de clasificación (¿se confirmó por criterio virológico?).
 4. El mismo programa se corrió en el clúster y en un solo nodo para comparar tiempos.
 
+```mermaid
+flowchart TD
+    API["API de la PNDA"] -->|"1. step1_scraper_covid.py"| CSV["CSV en /tmp de master"]
+    CSV -.->|"hdfs dfs -put (a mano)"| RAW["CSV en HDFS"]
+    RAW -->|"2. Step2_ELT_Covid.scala"| BD[("covid_pnda_2026<br/>staging y hechos")]
+    BD --> JSON["3 consultas SQL en JSON"]
+    BD -->|"3. Step3_ML_Covid.scala"| ML["Regresión y clasificación"]
+    ML -->|"4. se repite en un nodo"| CMP["Tiempos: clúster vs. un nodo"]
+```
+
+La flecha punteada es el único paso manual: no está en el código.
+
 Resultados reales: el mejor modelo es Random Forest (bosque de árboles de decisión), con 68.6 % de exactitud en clasificación frente al 61.9 % que se obtiene prediciendo siempre la clase mayoritaria. En regresión, ningún modelo explica la edad: R² (proporción de la varianza explicada) ≈ 0.02. El clúster fue entre 1.12 y 1.60 veces **más lento** que un solo nodo, porque los datos son pequeños (unos 20 MB).
 
 **Antes de exponer, lee la sección 8.** El README y las diapositivas afirman cosas que el código no respalda. La más grave: lo que se presenta como «MLP» (perceptrón multicapa, una red neuronal) y «SVR» (regresión de vectores de soporte) de regresión son, en el código, dos regresiones lineales.
