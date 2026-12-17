@@ -625,17 +625,25 @@ El código llama «MLP» a todo este bloque, pero contiene dos modelos. Los nomb
 | `pMlpC` | `pMlpC` (sin cambio) | predicciones del MLP clasificador, que sí es un MLP, sobre `testClf` |
 | `mlpAcc`, `mlpF1`, `mlpPrec`, `mlpRec` | sin cambio | métricas del MLP clasificador |
 
-Los textos entre comillas (`MLP,` del CSV y `[MLP] Epoca` del log) se dejan como están, porque son lo que aparece en `training_losses.csv` y en los logs: ahí «MLP» es la pérdida de la regresión lineal y «Epoca» son sus iteraciones. **Ojo:** en el repo las variables conservan los nombres originales; si el docente abre el `.scala`, verá `modelMlpReg`.
+También se corrigieron los textos que imprime y escribe el bloque:
+
+| En el repo (y en los logs y el CSV) | En este md |
+| :--- | :--- |
+| `>>> ENTRENANDO MODELO 1: MULTILAYER PERCEPTRON (MLP) <<<` | `>>> ENTRENANDO BLOQUE 4: REGRESION LINEAL ELASTIC NET + MLP CLASIFICADOR <<<` |
+| `MLP,<iteración>,<pérdida>` en `training_losses.csv` | `LinealElasticNet,<iteración>,<pérdida>` |
+| `[MLP] Epoca 1/20 - Loss MSE: ...` | `[Lineal EN] Iteracion 1/20 - Funcion objetivo: ...` |
+
+**Ojo:** el repo, `outputs/step3_ml_cluster.log`, `outputs/step3_ml_singlenode.log` y `training_losses.csv` siguen con los nombres y textos originales («MLP», «Epoca»). Si el docente abre el `.scala` o los logs, verá esos.
 
 ```scala
-// Step3_ML_Covid.scala, líneas 50–63, con las variables de la regresión renombradas (ver la tabla de arriba)
-// 1. MLP
-println("\n>>> ENTRENANDO MODELO 1: MULTILAYER PERCEPTRON (MLP) <<<")
+// Step3_ML_Covid.scala, líneas 50–63, con nombres y textos corregidos (ver la tabla de arriba)
+// 1. Regresión lineal elastic net + MLP clasificador
+println("\n>>> ENTRENANDO BLOQUE 4: REGRESION LINEAL ELASTIC NET + MLP CLASIFICADOR <<<")
 val t0Bloque4 = System.nanoTime()
 val modelLinealEN = new LinearRegression().setMaxIter(20).setRegParam(0.05).setElasticNetParam(0.2).fit(trainReg)
 modelLinealEN.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
-  lossWriter.println(s"MLP,${idx + 1},$loss")
-  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [MLP] Epoca ${idx + 1}%2d/20 - Loss MSE: $loss%.6f")
+  lossWriter.println(s"LinealElasticNet,${idx + 1},$loss")
+  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [Lineal EN] Iteracion ${idx + 1}%2d/20 - Funcion objetivo: $loss%.6f")
 }
 val predLinealEN = modelLinealEN.transform(testReg)
 val (linealEnRmse, linealEnMae, linealEnR2) = (evalRMSE.evaluate(predLinealEN), evalMAE.evaluate(predLinealEN), evalR2.evaluate(predLinealEN))
