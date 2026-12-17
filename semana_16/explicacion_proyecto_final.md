@@ -887,7 +887,7 @@ $$
 \min_{\mathbf{w},\, b,\, \sigma > 0} \; \frac{1}{2n} \sum_{i=1}^{n} \left[ \sigma + H_\varepsilon\!\left( \frac{\mathbf{x}_i^\top \mathbf{w} + b - y_i}{\sigma} \right) \sigma \right] + \frac{\lambda}{2} \lVert \mathbf{w} \rVert_2^2
 $$
 
-    donde la pérdida Huber, aplicada al residuo escalado $z$, es:
+donde la pérdida Huber, aplicada al residuo escalado $z$, es:
 
 $$
 H_\varepsilon(z) =
