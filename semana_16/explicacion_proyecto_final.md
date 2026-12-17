@@ -881,6 +881,40 @@ Curva del repo (`outputs/svr_loss.png`, corrida de un nodo):
   - Con Huber, Spark solo admite regularización L2 (aquí 0.1) y el optimizador L-BFGS.
   - Su `objectiveHistory` se guarda como «SVR».
   - Spark MLlib no tiene SVR.
+  - **Fórmula.** Según la documentación de Spark MLlib (que sigue a Owen, 2007, *A robust hybrid of lasso and ridge regression*), el bloque minimiza:
+
+$$
+\min_{\mathbf{w},\, b,\, \sigma > 0} \; \frac{1}{2n} \sum_{i=1}^{n} \left[ \sigma + H_\varepsilon\!\left( \frac{\mathbf{x}_i^\top \mathbf{w} + b - y_i}{\sigma} \right) \sigma \right] + \frac{\lambda}{2} \lVert \mathbf{w} \rVert_2^2
+$$
+
+    donde la pérdida Huber, aplicada al residuo escalado $z$, es:
+
+$$
+H_\varepsilon(z) =
+\begin{cases}
+z^2 & \text{si } |z| < \varepsilon \\[4pt]
+2\varepsilon |z| - \varepsilon^2 & \text{si } |z| \ge \varepsilon
+\end{cases}
+$$
+
+| Símbolo | Qué es | De dónde sale en el código |
+| :--- | :--- | :--- |
+| $n$ | número de filas de entrenamiento (≈ 177 mil, el 80 %) | `trainReg` |
+| $\mathbf{x}_i$ | vector de variables de la fila $i$: la columna `features`, de ≈ 42 posiciones ya escaladas | bloque 2 |
+| $y_i$ | edad real del fallecido $i$: la columna `label` | `$"edad".cast("double").as("label")` |
+| $\mathbf{w}$ | vector de pesos, uno por posición de $\mathbf{x}_i$ (`coefficients`) | se aprende en `fit` |
+| $b$ | sesgo o término constante (`intercept`) | se aprende en `fit` |
+| $\mathbf{x}_i^\top \mathbf{w} + b$ | edad predicha de la fila $i$: suma de peso × valor, más el sesgo | lo que `transform` pone en `prediction` |
+| $\mathbf{x}_i^\top \mathbf{w} + b - y_i$ | residuo: cuánto se equivoca en la fila $i$, en años | — |
+| $\sigma$ | escala de los residuos (cuán dispersos son). **Se aprende junto con $\mathbf{w}$ y $b$** | se aprende en `fit` |
+| $z$ | residuo dividido por $\sigma$: el error medido en «unidades de dispersión» y no en años | — |
+| $\varepsilon$ | umbral entre el tramo cuadrático y el lineal | **1.35**, el valor por defecto de Spark: el código no llama a `setEpsilon` |
+| $H_\varepsilon(z)$ | castigo de cada fila: al cuadrado si el error es pequeño ($\lvert z\rvert < \varepsilon$), en línea recta si es grande | `setLoss("huber")` |
+| $\lambda$ | fuerza de la regularización | `setRegParam(0.1)` |
+| $\lVert \mathbf{w} \rVert_2^2$ | suma de los pesos al cuadrado: regularización **L2**, que castiga los pesos grandes | Spark no admite L1 con Huber |
+
+  - **Por qué funciona así.** En $\lvert z\rvert = \varepsilon$ los dos tramos valen $\varepsilon^2$, así que la curva es continua. Su derivada vale $2z$ en el tramo cuadrático y $2\varepsilon \cdot \operatorname{signo}(z)$ en el lineal: **está acotada**, de modo que una fila con un error enorme empuja el ajuste como mucho $2\varepsilon$; con el error cuadrático empujaría en proporción a su error. El término $\sigma$ sumado fuera de $H_\varepsilon$ impide que el optimizador infle $\sigma$ sin límite para que todos los errores parezcan pequeños.
+  - **Por qué su pérdida no se compara con la del bloque 4.** El bloque 4 minimiza $\frac{1}{2n}\sum_i (\mathbf{x}_i^\top \mathbf{w} + b - y_i)^2 + \lambda\left[\alpha \lVert \mathbf{w}\rVert_1 + \frac{1-\alpha}{2}\lVert \mathbf{w}\rVert_2^2\right]$, que es otra función y no incluye $\sigma$. Por eso el log del bloque 5 va de 4032.71 a 14.70 y el del bloque 4 se queda en 0.49: solo muestran que cada optimizador convergió.
 - **Clasificación:** `LinearSVC` sí es una SVM (*Support Vector Machine*, máquina de vectores de soporte) lineal real: pérdida *hinge* (de bisagra), regularización L2 de 0.1, 20 iteraciones, optimizada con OWL-QN.
 
 #### Bloque 6. Random Forest
