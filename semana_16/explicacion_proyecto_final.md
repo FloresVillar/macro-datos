@@ -216,6 +216,8 @@ subprocess.run(cmd, check=True)
 print("Descarga completada. Tamaño:", os.path.getsize("/tmp/fallecidos_covid.csv"), "bytes")
 ```
 
+**Salida en terminal:** no hay ninguna en el repo. El script imprime la URL del CSV y su tamaño en bytes, pero no se guardó ese texto ni una captura.
+
 | Bloque | Qué hace | Cómo | Por qué |
 | :--- | :--- | :--- | :--- |
 | Contexto SSL | desactiva la verificación del certificado TLS (Transport Layer Security, el cifrado de HTTPS) | `ssl._create_unverified_context()` | probablemente el certificado del portal no validaba en la VM. Contra: acepta cualquier certificado |
@@ -242,6 +244,8 @@ hdfs dfs -mkdir -p /user/hadoop/covid_raw
 hdfs dfs -put -f /tmp/fallecidos_covid.csv /user/hadoop/covid_raw/fallecidos_covid.csv
 ```
 
+**Salida en terminal:** no hay; es un paso manual que no está en el repo.
+
 Prueba indirecta de que se hizo: `Step2` leyó 220,918 filas de esa ruta (`step2_elt_cluster.log`, línea 2).
 
 ### 3.3 `build.sbt`: compilación
@@ -257,6 +261,8 @@ libraryDependencies ++= Seq(
   "org.apache.spark" %% "spark-mllib" % "3.5.1" % "provided"
 )
 ```
+
+**Salida en terminal:** no aplica; es la configuración de compilación.
 
 - **Qué hace:** declara el proyecto y sus dependencias.
 - **Cómo:** `sbt clean package` produce `target/scala-2.12/cc531-covid_2.12-1.0.jar`. JAR (Java ARchive) es el paquete con las clases compiladas.
@@ -278,6 +284,8 @@ import spark.implicits._
 spark.sparkContext.setLogLevel("WARN")
 ```
 
+**Salida en terminal:** ninguna; este bloque solo crea la sesión.
+
 `SparkSession` es el punto de entrada de Spark SQL. `enableHiveSupport()` conecta el catálogo de la sesión con el Hive Metastore. Así las bases y tablas creadas **persisten** entre programas. Sin él, Spark usa un catálogo en memoria que desaparece al terminar la aplicación.
 
 La dirección del clúster no está en el código: la pasa `spark-submit --master ...`. Por eso el mismo JAR sirve para el clúster y para un nodo.
@@ -298,6 +306,13 @@ println(s"Registros crudos leidos: $rawCount")
 dfRaw.write.mode("overwrite").parquet("hdfs:///user/hadoop/covid_warehouse/raw_parquet")
 ```
 
+**Salida en terminal** (`outputs/step2_elt_cluster.log`, líneas 1–2):
+
+```text
+=== 1. LECTURA CSV CRUDO DESDE HDFS Y CONVERSION A PARQUET ===
+Registros crudos leidos: 220918
+```
+
 - `dfRaw` es un DataFrame: una tabla distribuida en particiones, con columnas con nombre y tipo.
 - `header`: la primera línea trae los nombres de columna. `delimiter ";"`: el CSV del MINSA usa punto y coma.
 - `inferSchema false`: todas las columnas se leen como texto. Esto evita una pasada extra sobre los datos para adivinar tipos y deja el crudo como copia fiel. Los tipos se fijan después, en la transformación.
@@ -316,6 +331,12 @@ spark.sql("""
   USING PARQUET
   LOCATION 'hdfs:///user/hadoop/covid_warehouse/raw_parquet'
 """)
+```
+
+**Salida en terminal** (`outputs/step2_elt_cluster.log`, línea 3):
+
+```text
+=== 2. CREACION DE BASE DE DATOS LOGICA EN HIVE METASTORE ===
 ```
 
 - **Base de datos lógica:** un espacio de nombres registrado en el metastore. En disco corresponde a una carpeta `covid_pnda_2026.db` dentro del warehouse.
@@ -370,6 +391,14 @@ val dfClean = spark.table("stg_fallecidos_covid")
   )
 ```
 
+**Salida en terminal** (`outputs/step2_elt_cluster.log`, línea 4):
+
+Solo el título: la limpieza es perezosa (*lazy*) y se ejecuta recién en el bloque 5, al guardar la tabla.
+
+```text
+=== 3. LIMPIEZA, ESTANDARIZACION E INGENIERIA DE VARIABLES ===
+```
+
 Todo es *lazy* (perezoso): Spark arma un plan y lo ejecuta recién cuando una acción lo pide, aquí `saveAsTable`.
 
 | Regla | Qué hace | Detalle técnico |
@@ -410,6 +439,12 @@ val cleanCount = spark.table("fact_fallecidos_covid").count()
 println(s"=== REGISTROS LIMPIOS GUARDADOS EN fact_fallecidos_covid: $cleanCount ===")
 ```
 
+**Salida en terminal** (`outputs/step2_elt_cluster.log`, línea 5):
+
+```text
+=== REGISTROS LIMPIOS GUARDADOS EN fact_fallecidos_covid: 220918 ===
+```
+
 - `saveAsTable` crea una tabla **gestionada** en la base activa (`covid_pnda_2026`), con el formato por defecto de Spark (`spark.sql.sources.default`, que es Parquet). «Gestionada» significa que Spark es dueño de los archivos.
 - Los archivos quedan en `<warehouse>/covid_pnda_2026.db/fact_fallecidos_covid`. El código **no** fija esa ruta. La afirmación del README de que la base está en `/user/hadoop/covid_warehouse` solo vale para el Parquet crudo.
 - El `count()` siguiente vuelve a leer la tabla desde el catálogo: confirma que se escribió.
@@ -444,6 +479,64 @@ val q3 = spark.sql("""
 """)
 q3.show(12, false)
 q3.coalesce(1).write.mode("overwrite").json("hdfs:///user/hadoop/covid_outputs/q3_criterio_grupo_etario")
+```
+
+**Salida en terminal** (`outputs/step2_elt_cluster.log`, líneas 6–56):
+
+`show(10)` y `show(12)` imprimen solo las primeras filas de cada consulta; el resultado completo está en los JSON (sección 4).
+
+```text
++------------+---------+----------------+-------------+---------------------+
+|departamento|sexo     |total_fallecidos|edad_promedio|total_adultos_mayores|
++------------+---------+----------------+-------------+---------------------+
+|LIMA        |MASCULINO|61729           |65.54        |41619                |
+|LIMA        |FEMENINO |35912           |67.87        |26418                |
+|PIURA       |MASCULINO|8314            |65.96        |5855                 |
+|CALLAO      |MASCULINO|7048            |65.89        |4843                 |
+|LA LIBERTAD |MASCULINO|6984            |66.31        |4821                 |
+|AREQUIPA    |MASCULINO|6196            |67.01        |4365                 |
+|LAMBAYEQUE  |MASCULINO|5974            |66.24        |4165                 |
+|ICA         |MASCULINO|5613            |65.59        |3748                 |
+|PIURA       |FEMENINO |4938            |67.05        |3611                 |
+|JUNIN       |MASCULINO|4889            |65.45        |3312                 |
++------------+---------+----------------+-------------+---------------------+
+only showing top 10 rows
+
++---------+--------+-------------+--------------+----------+
+|anio_fall|mes_fall|ola_pandemica|fallecidos_mes|edad_media|
++---------+--------+-------------+--------------+----------+
+|2020     |3       |1            |181           |61.01     |
+|2020     |4       |1            |5134          |65.31     |
+|2020     |5       |1            |16363         |66.26     |
+|2020     |6       |1            |17462         |66.14     |
+|2020     |7       |1            |18501         |66.46     |
+|2020     |8       |1            |17668         |66.5      |
+|2020     |9       |1            |8437          |67.18     |
+|2020     |10      |1            |4471          |67.09     |
+|2020     |11      |1            |3229          |67.42     |
+|2020     |12      |1            |3885          |67.72     |
+|2021     |1       |2            |11175         |66.94     |
+|2021     |2       |2            |18645         |65.78     |
++---------+--------+-------------+--------------+----------+
+only showing top 12 rows
+
++-------------------------------------+---------------------+-----------+-------------------+
+|criterio_def                         |grupo_etario         |total_casos|porcentaje_nacional|
++-------------------------------------+---------------------+-----------+-------------------+
+|Criterio virológico                  |04_ADULTO_MAYOR_60_79|40777      |18.46              |
+|Criterio SINADEF                     |04_ADULTO_MAYOR_60_79|31275      |14.16              |
+|Criterio virológico                  |03_ADULTO_30_59      |24510      |11.09              |
+|Criterio serológico                  |04_ADULTO_MAYOR_60_79|21835      |9.88               |
+|Criterio SINADEF                     |03_ADULTO_30_59      |18054      |8.17               |
+|Criterio virológico                  |05_LONGEVO_80_MAS    |17746      |8.03               |
+|Criterio SINADEF                     |05_LONGEVO_80_MAS    |15501      |7.02               |
+|Criterio serológico                  |03_ADULTO_30_59      |12230      |5.54               |
+|Criterio serológico                  |05_LONGEVO_80_MAS    |8165       |3.70               |
+|Criterio investigación Epidemiológica|04_ADULTO_MAYOR_60_79|5542       |2.51               |
+|Criterio clínico                     |04_ADULTO_MAYOR_60_79|3601       |1.63               |
+|Criterio investigación Epidemiológica|03_ADULTO_30_59      |2930       |1.33               |
++-------------------------------------+---------------------+-----------+-------------------+
+only showing top 12 rows
 ```
 
 - Cada consulta se ejecuta con `spark.sql` sobre la tabla del catálogo.
@@ -481,6 +574,12 @@ val df = spark.table("covid_pnda_2026.fact_fallecidos_covid")
 println(s"=== REGISTROS CARGADOS DESDE BD LOGICA covid_pnda_2026: ${df.count()} ===")
 ```
 
+**Salida en terminal** (`outputs/step3_ml_cluster.log`, línea 1):
+
+```text
+=== REGISTROS CARGADOS DESDE BD LOGICA covid_pnda_2026: 220918 ===
+```
+
 - **Qué es `spark`:** un objeto `SparkSession`, la **sesión de Spark**. Es el punto de entrada del programa a Spark 3.5.1: con él se leen tablas (`spark.table`), se ejecuta SQL (`spark.sql`) y se crean DataFrames. Vive dentro del *driver*, el proceso que ejecuta el `main` y reparte el trabajo a los executors de los workers. `enableHiveSupport()` le conecta el catálogo del Hive Metastore, y por eso puede abrir la tabla **por su nombre**, sin dar la ruta en HDFS.
 - Cumple lo que pide el enunciado: los datos de ML salen **de la base de datos creada**, no del CSV. La tabla que lee es `fact_fallecidos_covid`, la tabla de hechos limpia que creó Step2.
 - Además prueba que el metastore funciona. Esta es otra aplicación de Spark, distinta de la que creó la tabla. Si el catálogo fuera en memoria, la tabla no existiría y el programa fallaría.
@@ -511,6 +610,8 @@ val dfClf = new Pipeline().setStages(Array(idxSexo, idxDept, oheClf, asmClf, scl
 val Array(trainClf, testClf) = dfClf.randomSplit(Array(0.8, 0.2), seed = 42)
 trainClf.cache(); testClf.cache()
 ```
+
+**Salida en terminal:** ninguna; este bloque solo prepara los datos.
 
 | Etapa | Qué hace | Por qué así |
 | :--- | :--- | :--- |
@@ -598,6 +699,8 @@ val evalPrec = new MulticlassClassificationEvaluator().setLabelCol("label").setP
 val evalRec  = new MulticlassClassificationEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("weightedRecall")
 ```
 
+**Salida en terminal:** ninguna; la división y los evaluadores no imprimen nada.
+
 - **Validación *hold-out*:** `randomSplit` asigna cada fila al azar, con 80 % de probabilidad a entrenamiento y 20 % a prueba. Hay dos divisiones, una para regresión y otra para clasificación. Las cifras «~176,734 / ~44,184» del README son el 80/20 teórico; el tamaño real del split no se imprimió.
 - **La semilla (`seed = 42`)** fija el punto de partida del generador de números aleatorios para que el azar se repita igual en cada corrida (reproducibilidad). El 42 es una convención; cualquier número fijo sirve. En Step3 aparece en cuatro lugares:
 
@@ -651,6 +754,19 @@ val nFeatClf = trainClf.first().getAs[Vector]("features").size
 val pMlpC = new MultilayerPerceptronClassifier().setLayers(Array(nFeatClf, 16, 8, 2)).setBlockSize(128).setSeed(42).setMaxIter(20).fit(trainClf).transform(testClf)
 val (mlpAcc, mlpF1, mlpPrec, mlpRec) = (evalAcc.evaluate(pMlpC), evalF1.evaluate(pMlpC), evalPrec.evaluate(pMlpC), evalRec.evaluate(pMlpC))
 val tBloque4 = (System.nanoTime() - t0Bloque4) / 1e9
+```
+
+**Salida en terminal** (`outputs/step3_ml_cluster.log`, líneas 3–8):
+
+El log muestra los textos originales del repo («MLP», «Epoca»). Son las iteraciones de la regresión lineal *elastic net*. Las métricas no se imprimen aquí sino al final, en las tablas del bloque 8 (fila «Multilayer Perceptron»: regresión lineal en la tabla 1 y MLP clasificador en la tabla 2).
+
+```text
+>>> ENTRENANDO MODELO 1: MULTILAYER PERCEPTRON (MLP) <<<
+  [MLP] Epoca  1/20 - Loss MSE: 0,500000
+  [MLP] Epoca  5/20 - Loss MSE: 0,495109
+  [MLP] Epoca 10/20 - Loss MSE: 0,494456
+  [MLP] Epoca 15/20 - Loss MSE: 0,494405
+  [MLP] Epoca 20/20 - Loss MSE: 0,494403
 ```
 
 - **Regresión:** **no hay red neuronal.** Es una **regresión lineal con regularización *elastic net***: penaliza el tamaño de los coeficientes mezclando L1 (suma de valores absolutos, 20 %) y L2 (suma de cuadrados, 80 %), con fuerza 0.05.
@@ -718,6 +834,19 @@ val (svrAcc, svrF1, svrPrec, svrRec) = (evalAcc.evaluate(pSvrC), evalF1.evaluate
 val tBloque5 = (System.nanoTime() - t0Bloque5) / 1e9
 ```
 
+**Salida en terminal** (`outputs/step3_ml_cluster.log`, líneas 10–15):
+
+Textos originales del repo («SVR»): son las iteraciones de la regresión lineal Huber. Sus métricas están en las tablas del bloque 8 (fila «Support Vector Reg.» en la tabla 1 y «Support Vector Machine», es decir `LinearSVC`, en la tabla 2).
+
+```text
+>>> ENTRENANDO MODELO 2: SUPPORT VECTOR REGRESSION / SVM (SVR) <<<
+  [SVR] Iteracion  1/20 - Loss Huber: 4032,710264
+  [SVR] Iteracion  5/20 - Loss Huber: 2619,914931
+  [SVR] Iteracion 10/20 - Loss Huber: 384,312976
+  [SVR] Iteracion 15/20 - Loss Huber: 33,776853
+  [SVR] Iteracion 20/20 - Loss Huber: 14,695410
+```
+
 - **Regresión:** **no es una SVR** (*Support Vector Regression*, regresión de vectores de soporte, que usa una pérdida insensible a errores menores que ε). Es una **regresión lineal robusta con pérdida Huber**: cuadrática para residuos pequeños y lineal para los grandes, así los valores atípicos pesan menos. Spark estima además un parámetro de escala σ.
   - Con Huber, Spark solo admite regularización L2 (aquí 0.1) y el optimizador L-BFGS.
   - Su `objectiveHistory` se guarda como «SVR».
@@ -742,6 +871,19 @@ Seq(5, 10, 15, 20, 25).foreach { nTrees =>
 val pRfC = new RandomForestClassifier().setNumTrees(25).setMaxDepth(6).setSeed(42).fit(trainClf).transform(testClf)
 val (rfAcc, rfF1, rfPrec, rfRec) = (evalAcc.evaluate(pRfC), evalF1.evaluate(pRfC), evalPrec.evaluate(pRfC), evalRec.evaluate(pRfC))
 val tRf = (System.nanoTime() - t0Rf) / 1e9
+```
+
+**Salida en terminal** (`outputs/step3_ml_cluster.log`, líneas 17–22):
+
+RMSE de prueba de cada bosque de regresión. Las métricas del bosque de 25 árboles y del clasificador están en las tablas del bloque 8 (fila «Random Forest»).
+
+```text
+>>> ENTRENANDO MODELO 3: RANDOM FOREST (RF) <<<
+  [RF] Arboles:  5 - RMSE Test: 15,710327
+  [RF] Arboles: 10 - RMSE Test: 15,706502
+  [RF] Arboles: 15 - RMSE Test: 15,700130
+  [RF] Arboles: 20 - RMSE Test: 15,704481
+  [RF] Arboles: 25 - RMSE Test: 15,702131
 ```
 
 Random Forest (bosque aleatorio) entrena muchos árboles de decisión, cada uno sobre una muestra con reemplazo (*bootstrap*) y con subconjuntos aleatorios de variables. En regresión promedia las predicciones; en clasificación vota.
@@ -790,6 +932,19 @@ val tKnn = (System.nanoTime() - t0Knn) / 1e9
 lossWriter.close()
 ```
 
+**Salida en terminal** (`outputs/step3_ml_cluster.log`, líneas 24–29):
+
+RMSE de KNN en regresión según k, sobre 1,500 filas de prueba. Las métricas con k = 7 están en las tablas del bloque 8 (fila «KNN Distribuido (K=7)»).
+
+```text
+>>> ENTRENANDO MODELO 4: K-NEAREST NEIGHBORS DISTRIBUIDO (KNN) <<<
+  [KNN] Vecinos K= 3 - RMSE Validacion: 18,481460
+  [KNN] Vecinos K= 5 - RMSE Validacion: 16,963928
+  [KNN] Vecinos K= 7 - RMSE Validacion: 16,410006
+  [KNN] Vecinos K= 9 - RMSE Validacion: 16,057952
+  [KNN] Vecinos K=11 - RMSE Validacion: 15,919059
+```
+
 KNN (*k-nearest neighbors*, k vecinos más cercanos) predice a partir de los k ejemplos de entrenamiento más parecidos. Spark MLlib no lo trae, así que está **implementado a mano**:
 
 1. Toma una muestra de entrenamiento (3 %, recortada a **2,500 filas**), la trae al *driver* con `collect()` y la envía a los executors como **variable broadcast**: una copia de solo lectura por nodo.
@@ -812,6 +967,58 @@ val t0Mlp = System.nanoTime()
 
 // Step3_ML_Covid.scala, línea 63
 val tMlp = (System.nanoTime() - t0Mlp) / 1e9
+```
+
+**Salida en terminal** (`outputs/step3_ml_cluster.log`, líneas 31–49):
+
+Las dos tablas finales del programa (las imprime el código de las líneas 129–147 de `Step3_ML_Covid.scala`). Corrida en el clúster:
+
+```text
+==================================================================================
+TABLA 1: METRICAS DE REGRESION (PREDICCION DE EDAD AL FALLECIMIENTO) + TIEMPOS
+==================================================================================
+| Modelo                 | RMSE       | MAE        | R2         | Tiempo (s)   |
+|------------------------|------------|------------|------------|--------------|
+| Multilayer Perceptron  |    15,7424 |    12,3878 |     0,0141 |        69,94 |
+| Support Vector Reg.    |    15,8296 |    12,3857 |     0,0032 |       137,26 |
+| Random Forest          |    15,7021 |    12,3475 |     0,0192 |       153,94 |
+| KNN Distribuido (K=7)  |    16,4100 |    12,9635 |    -0,1234 |        45,18 |
+
+==================================================================================
+TABLA 2: METRICAS DE CLASIFICACION (PREDICCION CRITERIO VIROLOGICO) + TIEMPOS
+==================================================================================
+| Modelo                 | Accuracy   | F1-Score   | Precision  | Recall     | Tiempo (s)   |
+|------------------------|------------|------------|------------|------------|--------------|
+| Multilayer Perceptron  |     0,6188 |     0,4731 |     0,3830 |     0,6188 |        69,94 |
+| Support Vector Machine |     0,6479 |     0,5813 |     0,6439 |     0,6479 |       137,26 |
+| Random Forest          |     0,6856 |     0,6889 |     0,6967 |     0,6856 |       153,94 |
+| KNN Distribuido (K=7)  |     0,6320 |     0,6420 |     0,6398 |     0,6320 |        45,18 |
+```
+
+**Salida en terminal** (`outputs/step3_ml_singlenode.log`, líneas 31–49):
+
+La misma salida en la corrida de un nodo:
+
+```text
+==================================================================================
+TABLA 1: METRICAS DE REGRESION (PREDICCION DE EDAD AL FALLECIMIENTO) + TIEMPOS
+==================================================================================
+| Modelo                 | RMSE       | MAE        | R2         | Tiempo (s)   |
+|------------------------|------------|------------|------------|--------------|
+| Multilayer Perceptron  |    15,7985 |    12,4034 |     0,0121 |        62,36 |
+| Support Vector Reg.    |    15,8853 |    12,4003 |     0,0012 |        86,00 |
+| Random Forest          |    15,7701 |    12,3642 |     0,0156 |       118,11 |
+| KNN Distribuido (K=7)  |    17,1330 |    13,5929 |    -0,1224 |        40,51 |
+
+==================================================================================
+TABLA 2: METRICAS DE CLASIFICACION (PREDICCION CRITERIO VIROLOGICO) + TIEMPOS
+==================================================================================
+| Modelo                 | Accuracy   | F1-Score   | Precision  | Recall     | Tiempo (s)   |
+|------------------------|------------|------------|------------|------------|--------------|
+| Multilayer Perceptron  |     0,6187 |     0,4730 |     0,3828 |     0,6187 |        62,36 |
+| Support Vector Machine |     0,6460 |     0,5781 |     0,6408 |     0,6460 |        86,00 |
+| Random Forest          |     0,6768 |     0,6790 |     0,6824 |     0,6768 |       118,11 |
+| KNN Distribuido (K=7)  |     0,6320 |     0,6215 |     0,6210 |     0,6320 |        40,51 |
 ```
 
 - El CSV se escribe en el disco local del *driver* (`master`) y **se sobrescribe en cada corrida**.
