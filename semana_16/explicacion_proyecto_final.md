@@ -612,7 +612,21 @@ val evalRec  = new MulticlassClassificationEvaluator().setLabelCol("label").setP
 - **Métricas de regresión:** RMSE (*root mean squared error*, raíz del error cuadrático medio, en años; castiga más los errores grandes), MAE (*mean absolute error*, error absoluto medio, en años) y R² (coeficiente de determinación: fracción de la varianza de la edad que explica el modelo; 0 equivale a predecir siempre la media, y un valor negativo es peor que eso). **No se calcula MSE** (*mean squared error*), aunque el enunciado lo pide. Es RMSE² (ver 5.2).
 - **Métricas de clasificación:** accuracy (exactitud: aciertos sobre total). Precision, recall y F1 son **ponderadas**: se calculan por clase y se promedian según cuántas filas tiene cada clase. Una consecuencia matemática: el *recall* ponderado siempre es igual a la exactitud, por eso esas dos columnas coinciden en todas las filas de la tabla. F1 es la media armónica de precisión y *recall*.
 
-#### Bloque 4. Modelo «MLP»
+#### Bloque 4. Regresión lineal *elastic net* y MLP clasificador
+
+El código llama «MLP» a todo este bloque, pero contiene dos modelos. Los nombres de las variables del código no describen el algoritmo; esta es la correspondencia:
+
+| Nombre en el código | Qué es en realidad |
+| :--- | :--- |
+| `modelMlpReg` | regresión lineal *elastic net* entrenada (predice la edad) |
+| `pMlpR` | predicciones de esa regresión lineal sobre `testReg` |
+| `mlpRmse`, `mlpMae`, `mlpR2` | métricas de la regresión lineal |
+| `pMlpC` | predicciones del MLP clasificador (este sí es un MLP) sobre `testClf` |
+| `mlpAcc`, `mlpF1`, `mlpPrec`, `mlpRec` | métricas del MLP clasificador |
+| `tMlp` | tiempo de los dos modelos juntos |
+| `[MLP] Epoca` en el log y `MLP` en el CSV | iteraciones y pérdida de la regresión lineal |
+
+El código se muestra tal como está en el repo, con sus nombres originales.
 
 ```scala
 // Step3_ML_Covid.scala, líneas 50–63
@@ -657,7 +671,21 @@ val tMlp = (System.nanoTime() - t0Mlp) / 1e9
   - Su pérdida **no se registra** en ninguna parte.
   - Como se ve en 5.3, el modelo terminó prediciendo siempre la misma clase.
 
-#### Bloque 5. Modelo «SVR / SVM»
+#### Bloque 5. Regresión lineal Huber y LinearSVC
+
+El código llama «SVR / SVM» a todo este bloque, pero contiene dos modelos:
+
+| Nombre en el código | Qué es en realidad |
+| :--- | :--- |
+| `modelSvrReg` | regresión lineal con pérdida Huber entrenada (predice la edad) |
+| `pSvrR` | predicciones de esa regresión lineal sobre `testReg` |
+| `svrRmse`, `svrMae`, `svrR2` | métricas de la regresión lineal Huber |
+| `pSvrC` | predicciones de `LinearSVC` (este sí es una SVM lineal) sobre `testClf` |
+| `svrAcc`, `svrF1`, `svrPrec`, `svrRec` | métricas de `LinearSVC` |
+| `tSvr` | tiempo de los dos modelos juntos |
+| `[SVR] Iteracion` en el log y `SVR` en el CSV | iteraciones y pérdida de la regresión lineal Huber |
+
+El código se muestra tal como está en el repo, con sus nombres originales.
 
 ```scala
 // Step3_ML_Covid.scala, líneas 65–77
@@ -777,8 +805,8 @@ val tMlp = (System.nanoTime() - t0Mlp) / 1e9
 
 | Tiempo reportado como | Qué incluye en realidad |
 | :--- | :--- |
-| «MLP» | regresión lineal *elastic net* + 3 evaluaciones + MLP clasificador + 4 evaluaciones. Además paga la materialización de las cachés de `trainReg` y `trainClf`, porque es el primer bloque que las usa |
-| «SVR» | regresión Huber + 3 evaluaciones + LinearSVC + 4 evaluaciones |
+| Bloque 4 (el código lo llama «MLP») | regresión lineal *elastic net* + 3 evaluaciones + MLP clasificador + 4 evaluaciones. Además paga la materialización de las cachés de `trainReg` y `trainClf`, porque es el primer bloque que las usa |
+| Bloque 5 (el código lo llama «SVR») | regresión Huber + 3 evaluaciones + LinearSVC + 4 evaluaciones |
 | «Random Forest» | **5** bosques de regresión + 7 evaluaciones + 1 bosque de clasificación + 4 evaluaciones |
 | «KNN» | dos muestras, dos `collect` y dos broadcasts; 5 valores de k (con 2 evaluaciones extra en k = 7) y 4 evaluaciones de clasificación, sobre 1,500 filas |
 
@@ -918,8 +946,8 @@ En la práctica, **ningún modelo explica la edad**: año, mes, ola, departament
 
 | Bloque | Clúster (s) | Un nodo (s) | *Speedup* | Veces más lento el clúster |
 | :--- | ---: | ---: | ---: | ---: |
-| «MLP» | 69.94 | 62.36 | 0.89 | 1.12 |
-| «SVR» | 137.26 | 86.00 | 0.63 | 1.60 |
+| Bloque 4: *elastic net* + MLP clasificador | 69.94 | 62.36 | 0.89 | 1.12 |
+| Bloque 5: Huber + LinearSVC | 137.26 | 86.00 | 0.63 | 1.60 |
 | Random Forest | 153.94 | 118.11 | 0.77 | 1.30 |
 | KNN | 45.18 | 40.51 | 0.90 | 1.12 |
 | **Total Step3** | **406.32** | **306.98** | **0.76** | **1.32** |
@@ -1115,4 +1143,4 @@ El MLP verdadero (el clasificador) no tiene curva de pérdida. Habría podido ob
 | Mejor clasificador | Random Forest: exactitud 0.6856, F1 0.6889 (clúster) |
 | Mejor regresor | Random Forest: RMSE 15.70 frente a ≈ 15.86 de predecir la media; R² 0.019 |
 | Tiempo total de Step3 | 406.3 s en el clúster, 307.0 s en un nodo; *speedup* 0.76 |
-| *Speedup* por bloque | «MLP» 0.89 · «SVR» 0.63 · RF 0.77 · KNN 0.90 |
+| *Speedup* por bloque | bloque 4 (*elastic net* + MLP) 0.89 · bloque 5 (Huber + LinearSVC) 0.63 · RF 0.77 · KNN 0.90 |
