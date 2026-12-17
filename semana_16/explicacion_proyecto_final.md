@@ -620,7 +620,7 @@ El código llama «MLP» a todo este bloque, pero contiene dos modelos. Los nomb
 | :--- | :--- | :--- |
 | `modelMlpReg` | `modelLinealEN` | regresión lineal *elastic net* entrenada (predice la edad) |
 | `pMlpR` | `predLinealEN` | predicciones de esa regresión lineal sobre `testReg` |
-| `mlpRmse`, `mlpMae`, `mlpR2` | `linealEnRmse`, `linealEnMae`, `linealEnR2` | métricas de la regresión lineal |
+| `mlpRmse`, `mlpMae`, `mlpR2` | `linealEnRmse`, `linealEnMae`, `linealEnR2` | métricas de la regresión lineal, comparando la edad predicha con la real en `testReg`: **RMSE** (raíz del error cuadrático medio) = cuántos años se equivoca en promedio, castigando más los errores grandes; 15.7424 en el clúster · **MAE** (error absoluto medio) = el promedio simple de cuántos años se equivoca; 12.3878 · **R²** (coeficiente de determinación) = qué fracción de la variación de la edad explica el modelo (1 es perfecto; 0, igual que predecir siempre la edad media); 0.0141, o sea, cerca del 1.4 % |
 | `t0Mlp`, `tMlp` | `t0Bloque4`, `tBloque4` | inicio y duración del bloque, con los dos modelos juntos |
 | `pMlpC` | `pMlpC` (sin cambio) | predicciones del MLP clasificador, que sí es un MLP, sobre `testClf` |
 | `mlpAcc`, `mlpF1`, `mlpPrec`, `mlpRec` | sin cambio | métricas del MLP clasificador |
