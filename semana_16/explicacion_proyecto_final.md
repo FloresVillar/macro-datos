@@ -539,6 +539,14 @@ only showing top 12 rows
 only showing top 12 rows
 ```
 
+**Capturas del repo.** Step2 en el clúster, títulos, conteos y las dos primeras consultas (`Captura de pantalla 2026-12-15 154229.png`):
+
+![Salida de Step2 en el clúster](<../proyecto_final/Captura de pantalla 2026-12-15 154229.png>)
+
+Las tres consultas en `sql/consultas_analiticas.sql` y los archivos generados en `outputs/` (`Captura de pantalla 2026-12-15 160642.png`):
+
+![Consultas SQL y archivos de salida](<../proyecto_final/Captura de pantalla 2026-12-15 160642.png>)
+
 - Cada consulta se ejecuta con `spark.sql` sobre la tabla del catálogo.
 - `show(10)` o `show(12)` imprime solo las primeras filas. Por eso el log está truncado, y por eso el README y las diapositivas interpretan mal el pico de la segunda ola (ver Q2).
 - `coalesce(1)` junta el resultado en una partición para escribir **un solo archivo**. Es razonable para resultados de 44 a 53 filas.
@@ -769,6 +777,17 @@ El log muestra los textos originales del repo («MLP», «Epoca»). Son las iter
   [MLP] Epoca 20/20 - Loss MSE: 0,494403
 ```
 
+**Lo que predice el bloque.** El código sí predice: `transform` agrega a cada fila de prueba una columna `prediction`. Pero **no imprime ninguna predicción fila por fila**: las compara con `label` y solo muestra el resumen, en las tablas finales del programa (bloque 8). Las filas de este bloque, en el clúster (`outputs/step3_ml_cluster.log`):
+
+| Tarea | Qué predice | Fila del log | Resultado |
+| :--- | :--- | :--- | :--- |
+| Regresión | la edad de cada fallecido de prueba | «Multilayer Perceptron» (tabla 1, línea 36) | RMSE 15.7424 · MAE 12.3878 · R² 0.0141: se equivoca en unos 12 años en promedio |
+| Clasificación | si cada fallecido de prueba fue virológico (1.0) o no (0.0) | «Multilayer Perceptron» (tabla 2, línea 46) | exactitud 0.6188 · F1 0.4731 · precisión 0.3830: predice casi siempre «no virológico» |
+
+Curva del repo (`outputs/mlp_loss.png`, corrida de un nodo):
+
+![Curva de pérdida «MLP» (regresión lineal elastic net)](<../proyecto_final/outputs/mlp_loss.png>)
+
 - **Regresión:** **no hay red neuronal.** Es una **regresión lineal con regularización *elastic net***: penaliza el tamaño de los coeficientes mezclando L1 (suma de valores absolutos, 20 %) y L2 (suma de cuadrados, 80 %), con fuerza 0.05.
   - **Qué es la regularización.** Es un castigo que se suma al error para que el modelo no use coeficientes (pesos) grandes. Sin ella, la regresión solo busca el menor error en entrenamiento y puede apoyarse en pesos enormes que se ajustan al ruido. Spark minimiza:
 
@@ -847,6 +866,17 @@ Textos originales del repo («SVR»): son las iteraciones de la regresión linea
   [SVR] Iteracion 20/20 - Loss Huber: 14,695410
 ```
 
+**Lo que predice el bloque.** El código sí predice: `transform` agrega a cada fila de prueba una columna `prediction`. Pero **no imprime ninguna predicción fila por fila**: las compara con `label` y solo muestra el resumen, en las tablas finales del programa (bloque 8). Las filas de este bloque, en el clúster (`outputs/step3_ml_cluster.log`):
+
+| Tarea | Qué predice | Fila del log | Resultado |
+| :--- | :--- | :--- | :--- |
+| Regresión | la edad de cada fallecido de prueba | «Support Vector Reg.» (tabla 1, línea 37) | RMSE 15.8296 · MAE 12.3857 · R² 0.0032 |
+| Clasificación | si cada fallecido de prueba fue virológico (1.0) o no (0.0) | «Support Vector Machine» (tabla 2, línea 47) | exactitud 0.6479 · F1 0.5813 · precisión 0.6439 |
+
+Curva del repo (`outputs/svr_loss.png`, corrida de un nodo):
+
+![Curva de pérdida «SVR» (regresión lineal Huber)](<../proyecto_final/outputs/svr_loss.png>)
+
 - **Regresión:** **no es una SVR** (*Support Vector Regression*, regresión de vectores de soporte, que usa una pérdida insensible a errores menores que ε). Es una **regresión lineal robusta con pérdida Huber**: cuadrática para residuos pequeños y lineal para los grandes, así los valores atípicos pesan menos. Spark estima además un parámetro de escala σ.
   - Con Huber, Spark solo admite regularización L2 (aquí 0.1) y el optimizador L-BFGS.
   - Su `objectiveHistory` se guarda como «SVR».
@@ -885,6 +915,17 @@ RMSE de prueba de cada bosque de regresión. Las métricas del bosque de 25 árb
   [RF] Arboles: 20 - RMSE Test: 15,704481
   [RF] Arboles: 25 - RMSE Test: 15,702131
 ```
+
+**Lo que predice el bloque.** El código sí predice: `transform` agrega a cada fila de prueba una columna `prediction`. Pero **no imprime ninguna predicción fila por fila**: las compara con `label` y solo muestra el resumen, en las tablas finales del programa (bloque 8). Las filas de este bloque, en el clúster (`outputs/step3_ml_cluster.log`):
+
+| Tarea | Qué predice | Fila del log | Resultado |
+| :--- | :--- | :--- | :--- |
+| Regresión | la edad de cada fallecido de prueba | «Random Forest» (tabla 1, línea 38) | RMSE 15.7021 · MAE 12.3475 · R² 0.0192: el mejor en regresión |
+| Clasificación | si cada fallecido de prueba fue virológico (1.0) o no (0.0) | «Random Forest» (tabla 2, línea 48) | exactitud 0.6856 · F1 0.6889 · precisión 0.6967: el mejor en clasificación |
+
+Curva del repo (`outputs/rf_loss.png`, corrida de un nodo):
+
+![RMSE de Random Forest según el número de árboles](<../proyecto_final/outputs/rf_loss.png>)
 
 Random Forest (bosque aleatorio) entrena muchos árboles de decisión, cada uno sobre una muestra con reemplazo (*bootstrap*) y con subconjuntos aleatorios de variables. En regresión promedia las predicciones; en clasificación vota.
 
@@ -944,6 +985,17 @@ RMSE de KNN en regresión según k, sobre 1,500 filas de prueba. Las métricas c
   [KNN] Vecinos K= 9 - RMSE Validacion: 16,057952
   [KNN] Vecinos K=11 - RMSE Validacion: 15,919059
 ```
+
+**Lo que predice el bloque.** El código sí predice: `transform` agrega a cada fila de prueba una columna `prediction`. Pero **no imprime ninguna predicción fila por fila**: las compara con `label` y solo muestra el resumen, en las tablas finales del programa (bloque 8). Las filas de este bloque, en el clúster (`outputs/step3_ml_cluster.log`):
+
+| Tarea | Qué predice | Fila del log | Resultado |
+| :--- | :--- | :--- | :--- |
+| Regresión | la edad de cada fallecido de prueba | «KNN Distribuido (K=7)» (tabla 1, línea 39) | RMSE 16.4100 · MAE 12.9635 · R² −0.1234: peor que predecir siempre la edad media |
+| Clasificación | si cada fallecido de prueba fue virológico (1.0) o no (0.0) | «KNN Distribuido (K=7)» (tabla 2, línea 49) | exactitud 0.6320 · F1 0.6420 · precisión 0.6398 |
+
+Curva del repo (`outputs/knn_loss.png`, corrida de un nodo):
+
+![RMSE de KNN según k](<../proyecto_final/outputs/knn_loss.png>)
 
 KNN (*k-nearest neighbors*, k vecinos más cercanos) predice a partir de los k ejemplos de entrenamiento más parecidos. Spark MLlib no lo trae, así que está **implementado a mano**:
 
@@ -1020,6 +1072,16 @@ TABLA 2: METRICAS DE CLASIFICACION (PREDICCION CRITERIO VIROLOGICO) + TIEMPOS
 | Random Forest          |     0,6768 |     0,6790 |     0,6824 |     0,6768 |       118,11 |
 | KNN Distribuido (K=7)  |     0,6320 |     0,6215 |     0,6210 |     0,6320 |        40,51 |
 ```
+
+**Capturas del repo.** Clúster, tablas finales (`Captura de pantalla 2026-12-15 155117.png`):
+
+![Tablas finales en el clúster](<../proyecto_final/Captura de pantalla 2026-12-15 155117.png>)
+
+Un nodo, salida completa de Step3: iteraciones de los cuatro bloques y tablas finales (`Captura de pantalla 2026-12-15 160030.png`; termina en `hadoop@master`):
+
+![Salida completa de Step3 en un nodo](<../proyecto_final/Captura de pantalla 2026-12-15 160030.png>)
+
+De la corrida de Step3 en el clúster no hay captura de las iteraciones, solo de las tablas; las iteraciones están en el log.
 
 - El CSV se escribe en el disco local del *driver* (`master`) y **se sobrescribe en cada corrida**.
 - Cada tiempo es el reloj de pared de un bloque completo e incluye **ambas tareas** (regresión y clasificación), más las evaluaciones. Por eso el README pone el mismo tiempo en las tablas de regresión y de clasificación.
