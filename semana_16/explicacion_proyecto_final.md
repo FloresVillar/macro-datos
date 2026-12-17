@@ -616,34 +616,33 @@ val evalRec  = new MulticlassClassificationEvaluator().setLabelCol("label").setP
 
 El código llama «MLP» a todo este bloque, pero contiene dos modelos. Los nombres de las variables del código no describen el algoritmo; esta es la correspondencia:
 
-| Nombre en el código | Qué es en realidad |
-| :--- | :--- |
-| `modelMlpReg` | regresión lineal *elastic net* entrenada (predice la edad) |
-| `pMlpR` | predicciones de esa regresión lineal sobre `testReg` |
-| `mlpRmse`, `mlpMae`, `mlpR2` | métricas de la regresión lineal |
-| `pMlpC` | predicciones del MLP clasificador (este sí es un MLP) sobre `testClf` |
-| `mlpAcc`, `mlpF1`, `mlpPrec`, `mlpRec` | métricas del MLP clasificador |
-| `tMlp` | tiempo de los dos modelos juntos |
-| `[MLP] Epoca` en el log y `MLP` en el CSV | iteraciones y pérdida de la regresión lineal |
+| Nombre en el repo | Nombre en este md | Qué es en realidad |
+| :--- | :--- | :--- |
+| `modelMlpReg` | `modelLinealEN` | regresión lineal *elastic net* entrenada (predice la edad) |
+| `pMlpR` | `predLinealEN` | predicciones de esa regresión lineal sobre `testReg` |
+| `mlpRmse`, `mlpMae`, `mlpR2` | `linealEnRmse`, `linealEnMae`, `linealEnR2` | métricas de la regresión lineal |
+| `t0Mlp`, `tMlp` | `t0Bloque4`, `tBloque4` | inicio y duración del bloque, con los dos modelos juntos |
+| `pMlpC` | `pMlpC` (sin cambio) | predicciones del MLP clasificador, que sí es un MLP, sobre `testClf` |
+| `mlpAcc`, `mlpF1`, `mlpPrec`, `mlpRec` | sin cambio | métricas del MLP clasificador |
 
-El código se muestra tal como está en el repo, con sus nombres originales.
+Los textos entre comillas (`MLP,` del CSV y `[MLP] Epoca` del log) se dejan como están, porque son lo que aparece en `training_losses.csv` y en los logs: ahí «MLP» es la pérdida de la regresión lineal y «Epoca» son sus iteraciones. **Ojo:** en el repo las variables conservan los nombres originales; si el docente abre el `.scala`, verá `modelMlpReg`.
 
 ```scala
-// Step3_ML_Covid.scala, líneas 50–63
+// Step3_ML_Covid.scala, líneas 50–63, con las variables de la regresión renombradas (ver la tabla de arriba)
 // 1. MLP
 println("\n>>> ENTRENANDO MODELO 1: MULTILAYER PERCEPTRON (MLP) <<<")
-val t0Mlp = System.nanoTime()
-val modelMlpReg = new LinearRegression().setMaxIter(20).setRegParam(0.05).setElasticNetParam(0.2).fit(trainReg)
-modelMlpReg.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
+val t0Bloque4 = System.nanoTime()
+val modelLinealEN = new LinearRegression().setMaxIter(20).setRegParam(0.05).setElasticNetParam(0.2).fit(trainReg)
+modelLinealEN.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
   lossWriter.println(s"MLP,${idx + 1},$loss")
   if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [MLP] Epoca ${idx + 1}%2d/20 - Loss MSE: $loss%.6f")
 }
-val pMlpR = modelMlpReg.transform(testReg)
-val (mlpRmse, mlpMae, mlpR2) = (evalRMSE.evaluate(pMlpR), evalMAE.evaluate(pMlpR), evalR2.evaluate(pMlpR))
+val predLinealEN = modelLinealEN.transform(testReg)
+val (linealEnRmse, linealEnMae, linealEnR2) = (evalRMSE.evaluate(predLinealEN), evalMAE.evaluate(predLinealEN), evalR2.evaluate(predLinealEN))
 val nFeatClf = trainClf.first().getAs[Vector]("features").size
 val pMlpC = new MultilayerPerceptronClassifier().setLayers(Array(nFeatClf, 16, 8, 2)).setBlockSize(128).setSeed(42).setMaxIter(20).fit(trainClf).transform(testClf)
 val (mlpAcc, mlpF1, mlpPrec, mlpRec) = (evalAcc.evaluate(pMlpC), evalF1.evaluate(pMlpC), evalPrec.evaluate(pMlpC), evalRec.evaluate(pMlpC))
-val tMlp = (System.nanoTime() - t0Mlp) / 1e9
+val tBloque4 = (System.nanoTime() - t0Bloque4) / 1e9
 ```
 
 - **Regresión:** **no hay red neuronal.** Es una **regresión lineal con regularización *elastic net***: penaliza el tamaño de los coeficientes mezclando L1 (suma de valores absolutos, 20 %) y L2 (suma de cuadrados, 80 %), con fuerza 0.05.
