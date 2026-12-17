@@ -491,25 +491,43 @@ println(s"=== REGISTROS CARGADOS DESDE BD LOGICA covid_pnda_2026: ${df.count()} 
 
 Un *Pipeline* de MLlib encadena etapas de transformación que se ajustan (`fit`) y se aplican (`transform`) juntas.
 
+**Nombres de variables.** En este md, las variables de Step3 están renombradas para que se entiendan; en el repo tienen nombres abreviados. En el repo, `Reg` significa **regresión** (predecir la edad) y `Clf` (de *classifier*) significa **clasificación** (predecir si fue virológico):
+
+| En el repo | En este md | Qué es |
+| :--- | :--- | :--- |
+| `idxSexo`, `idxCrit`, `idxDept` | `indexadorSexo`, `indexadorCriterio`, `indexadorDepartamento` | los `StringIndexer` (texto → número) |
+| `oheReg` / `oheClf` | `oneHotRegresion` / `oneHotClasificacion` | los `OneHotEncoder` (*ohe* = *one-hot encoder*) |
+| `asmReg` / `asmClf` | `ensambladorRegresion` / `ensambladorClasificacion` | los `VectorAssembler` (*asm* = *assembler*) |
+| `sclReg` / `sclClf` | `escaladorRegresion` / `escaladorClasificacion` | los `StandardScaler` (*scl* = *scaler*) |
+| `dfReg` / `dfClf` | `datosRegresion` / `datosClasificacion` | la tabla ya preparada: columnas `features` y `label` |
+| `trainReg` / `trainClf` | `entrenamientoRegresion` / `entrenamientoClasificacion` | el 80 % para entrenar |
+| `testReg` / `testClf` | `pruebaRegresion` / `pruebaClasificacion` | el 20 % para probar |
+| `nFeatClf` | `nEntradasClasificacion` | largo del vector `features` de clasificación (≈ 34) |
+| `pMlpC`, `pRfC`, `pKnnC` | `predMlpClasificador`, `predRandomForestClasificador`, `predKnnClasificador` | predicciones de cada clasificador |
+| `bcTrR` / `bcTrC` | `broadcastEntrenamientoRegresion` / `broadcastEntrenamientoClasificacion` | las 2,500 filas de entrenamiento que KNN envía a los workers |
+| `evTsR` | `pruebaKnnRegresion` | las 1,500 filas de prueba de KNN en regresión |
+
+Los textos entre comillas, como los nombres de columnas (`"sexo_idx"`, `"raw_f"`, `"features"`), se dejan como están. **Ojo:** si el docente abre el `.scala`, verá los nombres originales.
+
 ```scala
 // Step3_ML_Covid.scala, líneas 22–38
-val idxSexo = new StringIndexer().setInputCol("sexo").setOutputCol("sexo_idx").setHandleInvalid("keep")
-val idxCrit = new StringIndexer().setInputCol("criterio_def").setOutputCol("crit_idx").setHandleInvalid("keep")
-val idxDept = new StringIndexer().setInputCol("departamento").setOutputCol("dept_idx").setHandleInvalid("keep")
+val indexadorSexo = new StringIndexer().setInputCol("sexo").setOutputCol("sexo_idx").setHandleInvalid("keep")
+val indexadorCriterio = new StringIndexer().setInputCol("criterio_def").setOutputCol("crit_idx").setHandleInvalid("keep")
+val indexadorDepartamento = new StringIndexer().setInputCol("departamento").setOutputCol("dept_idx").setHandleInvalid("keep")
 
-val oheReg = new OneHotEncoder().setInputCols(Array("sexo_idx", "crit_idx", "dept_idx")).setOutputCols(Array("sexo_vec", "crit_vec", "dept_vec"))
-val asmReg = new VectorAssembler().setInputCols(Array("anio_fall", "mes_fall", "ola_pandemica", "cod_departamento", "sexo_vec", "crit_vec", "dept_vec")).setOutputCol("raw_f")
-val sclReg = new StandardScaler().setInputCol("raw_f").setOutputCol("features").setWithStd(true).setWithMean(false)
-val dfReg = new Pipeline().setStages(Array(idxSexo, idxCrit, idxDept, oheReg, asmReg, sclReg)).fit(df).transform(df).select($"features", $"edad".cast("double").as("label")).cache()
-val Array(trainReg, testReg) = dfReg.randomSplit(Array(0.8, 0.2), seed = 42)
-trainReg.cache(); testReg.cache()
+val oneHotRegresion = new OneHotEncoder().setInputCols(Array("sexo_idx", "crit_idx", "dept_idx")).setOutputCols(Array("sexo_vec", "crit_vec", "dept_vec"))
+val ensambladorRegresion = new VectorAssembler().setInputCols(Array("anio_fall", "mes_fall", "ola_pandemica", "cod_departamento", "sexo_vec", "crit_vec", "dept_vec")).setOutputCol("raw_f")
+val escaladorRegresion = new StandardScaler().setInputCol("raw_f").setOutputCol("features").setWithStd(true).setWithMean(false)
+val datosRegresion = new Pipeline().setStages(Array(indexadorSexo, indexadorCriterio, indexadorDepartamento, oneHotRegresion, ensambladorRegresion, escaladorRegresion)).fit(df).transform(df).select($"features", $"edad".cast("double").as("label")).cache()
+val Array(entrenamientoRegresion, pruebaRegresion) = datosRegresion.randomSplit(Array(0.8, 0.2), seed = 42)
+entrenamientoRegresion.cache(); pruebaRegresion.cache()
 
-val oheClf = new OneHotEncoder().setInputCols(Array("sexo_idx", "dept_idx")).setOutputCols(Array("sexo_vec", "dept_vec"))
-val asmClf = new VectorAssembler().setInputCols(Array("edad", "anio_fall", "mes_fall", "ola_pandemica", "cod_departamento", "sexo_vec", "dept_vec")).setOutputCol("raw_f")
-val sclClf = new StandardScaler().setInputCol("raw_f").setOutputCol("features").setWithStd(true).setWithMean(false)
-val dfClf = new Pipeline().setStages(Array(idxSexo, idxDept, oheClf, asmClf, sclClf)).fit(df).transform(df).select($"features", $"label_criterio_virologico".as("label")).cache()
-val Array(trainClf, testClf) = dfClf.randomSplit(Array(0.8, 0.2), seed = 42)
-trainClf.cache(); testClf.cache()
+val oneHotClasificacion = new OneHotEncoder().setInputCols(Array("sexo_idx", "dept_idx")).setOutputCols(Array("sexo_vec", "dept_vec"))
+val ensambladorClasificacion = new VectorAssembler().setInputCols(Array("edad", "anio_fall", "mes_fall", "ola_pandemica", "cod_departamento", "sexo_vec", "dept_vec")).setOutputCol("raw_f")
+val escaladorClasificacion = new StandardScaler().setInputCol("raw_f").setOutputCol("features").setWithStd(true).setWithMean(false)
+val datosClasificacion = new Pipeline().setStages(Array(indexadorSexo, indexadorDepartamento, oneHotClasificacion, ensambladorClasificacion, escaladorClasificacion)).fit(df).transform(df).select($"features", $"label_criterio_virologico".as("label")).cache()
+val Array(entrenamientoClasificacion, pruebaClasificacion) = datosClasificacion.randomSplit(Array(0.8, 0.2), seed = 42)
+entrenamientoClasificacion.cache(); pruebaClasificacion.cache()
 ```
 
 | Etapa | Qué hace | Por qué así |
@@ -581,12 +599,12 @@ Dos observaciones de método:
 
 ```scala
 // Step3_ML_Covid.scala, líneas 30–31
-val Array(trainReg, testReg) = dfReg.randomSplit(Array(0.8, 0.2), seed = 42)
-trainReg.cache(); testReg.cache()
+val Array(entrenamientoRegresion, pruebaRegresion) = datosRegresion.randomSplit(Array(0.8, 0.2), seed = 42)
+entrenamientoRegresion.cache(); pruebaRegresion.cache()
 
 // Step3_ML_Covid.scala, líneas 37–38
-val Array(trainClf, testClf) = dfClf.randomSplit(Array(0.8, 0.2), seed = 42)
-trainClf.cache(); testClf.cache()
+val Array(entrenamientoClasificacion, pruebaClasificacion) = datosClasificacion.randomSplit(Array(0.8, 0.2), seed = 42)
+entrenamientoClasificacion.cache(); pruebaClasificacion.cache()
 
 // Step3_ML_Covid.scala, líneas 40–46
 val evalRMSE = new RegressionEvaluator().setLabelCol("label").setPredictionCol("prediction").setMetricName("rmse")
@@ -619,10 +637,10 @@ El código llama «MLP» a todo este bloque, pero contiene dos modelos. Los nomb
 | Nombre en el repo | Nombre en este md | Qué es en realidad |
 | :--- | :--- | :--- |
 | `modelMlpReg` | `modelLinealEN` | regresión lineal *elastic net* entrenada (predice la edad) |
-| `pMlpR` | `predLinealEN` | predicciones de esa regresión lineal sobre `testReg` |
-| `mlpRmse`, `mlpMae`, `mlpR2` | `linealEnRmse`, `linealEnMae`, `linealEnR2` | métricas de la regresión lineal, comparando la edad predicha con la real en `testReg`: **RMSE** (raíz del error cuadrático medio) = cuántos años se equivoca en promedio, castigando más los errores grandes; 15.7424 en el clúster · **MAE** (error absoluto medio) = el promedio simple de cuántos años se equivoca; 12.3878 · **R²** (coeficiente de determinación) = qué fracción de la variación de la edad explica el modelo (1 es perfecto; 0, igual que predecir siempre la edad media); 0.0141, o sea, cerca del 1.4 % |
+| `pMlpR` | `predLinealEN` | predicciones de esa regresión lineal sobre `pruebaRegresion` |
+| `mlpRmse`, `mlpMae`, `mlpR2` | `linealEnRmse`, `linealEnMae`, `linealEnR2` | métricas de la regresión lineal, comparando la edad predicha con la real en `pruebaRegresion`: **RMSE** (raíz del error cuadrático medio) = cuántos años se equivoca en promedio, castigando más los errores grandes; 15.7424 en el clúster · **MAE** (error absoluto medio) = el promedio simple de cuántos años se equivoca; 12.3878 · **R²** (coeficiente de determinación) = qué fracción de la variación de la edad explica el modelo (1 es perfecto; 0, igual que predecir siempre la edad media); 0.0141, o sea, cerca del 1.4 % |
 | `t0Mlp`, `tMlp` | `t0Bloque4`, `tBloque4` | inicio y duración del bloque, con los dos modelos juntos |
-| `pMlpC` | `pMlpC` (sin cambio) | predicciones del MLP clasificador, que sí es un MLP, sobre `testClf` |
+| `pMlpC` | `predMlpClasificador` | predicciones del MLP clasificador, que sí es un MLP, sobre `pruebaClasificacion` |
 | `mlpAcc`, `mlpF1`, `mlpPrec`, `mlpRec` | sin cambio | métricas del MLP clasificador |
 
 También se corrigieron los textos que imprime y escribe el bloque:
@@ -640,16 +658,16 @@ También se corrigieron los textos que imprime y escribe el bloque:
 // 1. Regresión lineal elastic net + MLP clasificador
 println("\n>>> ENTRENANDO BLOQUE 4: REGRESION LINEAL ELASTIC NET + MLP CLASIFICADOR <<<")
 val t0Bloque4 = System.nanoTime()
-val modelLinealEN = new LinearRegression().setMaxIter(20).setRegParam(0.05).setElasticNetParam(0.2).fit(trainReg)
+val modelLinealEN = new LinearRegression().setMaxIter(20).setRegParam(0.05).setElasticNetParam(0.2).fit(entrenamientoRegresion)
 modelLinealEN.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
   lossWriter.println(s"LinealElasticNet,${idx + 1},$loss")
   if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [Lineal EN] Iteracion ${idx + 1}%2d/20 - Funcion objetivo: $loss%.6f")
 }
-val predLinealEN = modelLinealEN.transform(testReg)
+val predLinealEN = modelLinealEN.transform(pruebaRegresion)
 val (linealEnRmse, linealEnMae, linealEnR2) = (evalRMSE.evaluate(predLinealEN), evalMAE.evaluate(predLinealEN), evalR2.evaluate(predLinealEN))
-val nFeatClf = trainClf.first().getAs[Vector]("features").size
-val pMlpC = new MultilayerPerceptronClassifier().setLayers(Array(nFeatClf, 16, 8, 2)).setBlockSize(128).setSeed(42).setMaxIter(20).fit(trainClf).transform(testClf)
-val (mlpAcc, mlpF1, mlpPrec, mlpRec) = (evalAcc.evaluate(pMlpC), evalF1.evaluate(pMlpC), evalPrec.evaluate(pMlpC), evalRec.evaluate(pMlpC))
+val nEntradasClasificacion = entrenamientoClasificacion.first().getAs[Vector]("features").size
+val predMlpClasificador = new MultilayerPerceptronClassifier().setLayers(Array(nEntradasClasificacion, 16, 8, 2)).setBlockSize(128).setSeed(42).setMaxIter(20).fit(entrenamientoClasificacion).transform(pruebaClasificacion)
+val (mlpAcc, mlpF1, mlpPrec, mlpRec) = (evalAcc.evaluate(predMlpClasificador), evalF1.evaluate(predMlpClasificador), evalPrec.evaluate(predMlpClasificador), evalRec.evaluate(predMlpClasificador))
 val tBloque4 = (System.nanoTime() - t0Bloque4) / 1e9
 ```
 
@@ -682,33 +700,32 @@ val tBloque4 = (System.nanoTime() - t0Bloque4) / 1e9
 
 El código llama «SVR / SVM» a todo este bloque, pero contiene dos modelos:
 
-| Nombre en el código | Qué es en realidad |
-| :--- | :--- |
-| `modelSvrReg` | regresión lineal con pérdida Huber entrenada (predice la edad) |
-| `pSvrR` | predicciones de esa regresión lineal sobre `testReg` |
-| `svrRmse`, `svrMae`, `svrR2` | métricas de la regresión lineal Huber |
-| `pSvrC` | predicciones de `LinearSVC` (este sí es una SVM lineal) sobre `testClf` |
-| `svrAcc`, `svrF1`, `svrPrec`, `svrRec` | métricas de `LinearSVC` |
-| `tSvr` | tiempo de los dos modelos juntos |
-| `[SVR] Iteracion` en el log y `SVR` en el CSV | iteraciones y pérdida de la regresión lineal Huber |
+| Nombre en el repo | Nombre en este md | Qué es en realidad |
+| :--- | :--- | :--- |
+| `modelSvrReg` | `modelLinealHuber` | regresión lineal con pérdida Huber entrenada (predice la edad) |
+| `pSvrR` | `predLinealHuber` | predicciones de esa regresión sobre `pruebaRegresion` |
+| `svrRmse`, `svrMae`, `svrR2` | `linealHuberRmse`, `linealHuberMae`, `linealHuberR2` | métricas de la regresión lineal Huber: RMSE, MAE y R², igual que en el bloque 4 (15.8296 · 12.3857 · 0.0032 en el clúster) |
+| `pSvrC` | `predLinearSVC` | predicciones de `LinearSVC` (este sí es una SVM lineal) sobre `pruebaClasificacion` |
+| `svrAcc`, `svrF1`, `svrPrec`, `svrRec` | `linearSvcAcc`, `linearSvcF1`, `linearSvcPrec`, `linearSvcRec` | métricas de `LinearSVC` |
+| `t0Svr`, `tSvr` | `t0Bloque5`, `tBloque5` | inicio y duración del bloque, con los dos modelos juntos |
 
-El código se muestra tal como está en el repo, con sus nombres originales.
+Textos corregidos: `>>> ENTRENANDO MODELO 2: SUPPORT VECTOR REGRESSION / SVM (SVR) <<<` pasa a `>>> ENTRENANDO BLOQUE 5: REGRESION LINEAL HUBER + LINEARSVC <<<`; la etiqueta `SVR,` del CSV pasa a `LinealHuber,`; y `[SVR] Iteracion ... Loss Huber` pasa a `[Lineal Huber] Iteracion ... Funcion objetivo`. **Ojo:** el repo, los logs y `training_losses.csv` siguen con los originales.
 
 ```scala
-// Step3_ML_Covid.scala, líneas 65–77
-// 2. SVR / SVM
-println("\n>>> ENTRENANDO MODELO 2: SUPPORT VECTOR REGRESSION / SVM (SVR) <<<")
-val t0Svr = System.nanoTime()
-val modelSvrReg = new LinearRegression().setMaxIter(20).setRegParam(0.1).setLoss("huber").fit(trainReg)
-modelSvrReg.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
-  lossWriter.println(s"SVR,${idx + 1},$loss")
-  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [SVR] Iteracion ${idx + 1}%2d/20 - Loss Huber: $loss%.6f")
+// Step3_ML_Covid.scala, líneas 65–77, con nombres y textos corregidos (ver la tabla de arriba)
+// 2. Regresión lineal Huber + LinearSVC
+println("\n>>> ENTRENANDO BLOQUE 5: REGRESION LINEAL HUBER + LINEARSVC <<<")
+val t0Bloque5 = System.nanoTime()
+val modelLinealHuber = new LinearRegression().setMaxIter(20).setRegParam(0.1).setLoss("huber").fit(entrenamientoRegresion)
+modelLinealHuber.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
+  lossWriter.println(s"LinealHuber,${idx + 1},$loss")
+  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [Lineal Huber] Iteracion ${idx + 1}%2d/20 - Funcion objetivo: $loss%.6f")
 }
-val pSvrR = modelSvrReg.transform(testReg)
-val (svrRmse, svrMae, svrR2) = (evalRMSE.evaluate(pSvrR), evalMAE.evaluate(pSvrR), evalR2.evaluate(pSvrR))
-val pSvrC = new LinearSVC().setMaxIter(20).setRegParam(0.1).fit(trainClf).transform(testClf)
-val (svrAcc, svrF1, svrPrec, svrRec) = (evalAcc.evaluate(pSvrC), evalF1.evaluate(pSvrC), evalPrec.evaluate(pSvrC), evalRec.evaluate(pSvrC))
-val tSvr = (System.nanoTime() - t0Svr) / 1e9
+val predLinealHuber = modelLinealHuber.transform(pruebaRegresion)
+val (linealHuberRmse, linealHuberMae, linealHuberR2) = (evalRMSE.evaluate(predLinealHuber), evalMAE.evaluate(predLinealHuber), evalR2.evaluate(predLinealHuber))
+val predLinearSVC = new LinearSVC().setMaxIter(20).setRegParam(0.1).fit(entrenamientoClasificacion).transform(pruebaClasificacion)
+val (linearSvcAcc, linearSvcF1, linearSvcPrec, linearSvcRec) = (evalAcc.evaluate(predLinearSVC), evalF1.evaluate(predLinearSVC), evalPrec.evaluate(predLinearSVC), evalRec.evaluate(predLinearSVC))
+val tBloque5 = (System.nanoTime() - t0Bloque5) / 1e9
 ```
 
 - **Regresión:** **no es una SVR** (*Support Vector Regression*, regresión de vectores de soporte, que usa una pérdida insensible a errores menores que ε). Es una **regresión lineal robusta con pérdida Huber**: cuadrática para residuos pequeños y lineal para los grandes, así los valores atípicos pesan menos. Spark estima además un parámetro de escala σ.
@@ -726,14 +743,14 @@ println("\n>>> ENTRENANDO MODELO 3: RANDOM FOREST (RF) <<<")
 val t0Rf = System.nanoTime()
 var (rfRmse, rfMae, rfR2) = (0.0, 0.0, 0.0)
 Seq(5, 10, 15, 20, 25).foreach { nTrees =>
-  val pred = new RandomForestRegressor().setNumTrees(nTrees).setMaxDepth(6).setSeed(42).fit(trainReg).transform(testReg)
+  val pred = new RandomForestRegressor().setNumTrees(nTrees).setMaxDepth(6).setSeed(42).fit(entrenamientoRegresion).transform(pruebaRegresion)
   val rmse = evalRMSE.evaluate(pred)
   lossWriter.println(s"RandomForest,$nTrees,$rmse")
   println(f"  [RF] Arboles: $nTrees%2d - RMSE Test: $rmse%.6f")
   if (nTrees == 25) { rfRmse = rmse; rfMae = evalMAE.evaluate(pred); rfR2 = evalR2.evaluate(pred) }
 }
-val pRfC = new RandomForestClassifier().setNumTrees(25).setMaxDepth(6).setSeed(42).fit(trainClf).transform(testClf)
-val (rfAcc, rfF1, rfPrec, rfRec) = (evalAcc.evaluate(pRfC), evalF1.evaluate(pRfC), evalPrec.evaluate(pRfC), evalRec.evaluate(pRfC))
+val predRandomForestClasificador = new RandomForestClassifier().setNumTrees(25).setMaxDepth(6).setSeed(42).fit(entrenamientoClasificacion).transform(pruebaClasificacion)
+val (rfAcc, rfF1, rfPrec, rfRec) = (evalAcc.evaluate(predRandomForestClasificador), evalF1.evaluate(predRandomForestClasificador), evalPrec.evaluate(predRandomForestClasificador), evalRec.evaluate(predRandomForestClasificador))
 val tRf = (System.nanoTime() - t0Rf) / 1e9
 ```
 
@@ -750,13 +767,13 @@ Random Forest (bosque aleatorio) entrena muchos árboles de decisión, cada uno 
 // 4. KNN Distribuido
 println("\n>>> ENTRENANDO MODELO 4: K-NEAREST NEIGHBORS DISTRIBUIDO (KNN) <<<")
 val t0Knn = System.nanoTime()
-val bcTrR = spark.sparkContext.broadcast(trainReg.sample(false, 0.03, 42).limit(2500).collect())
-val evTsR = testReg.limit(1500).cache()
+val broadcastEntrenamientoRegresion = spark.sparkContext.broadcast(entrenamientoRegresion.sample(false, 0.03, 42).limit(2500).collect())
+val pruebaKnnRegresion = pruebaRegresion.limit(1500).cache()
 var (knnRmse, knnMae, knnR2) = (0.0, 0.0, 0.0)
 Seq(3, 5, 7, 9, 11).foreach { k =>
-  val preds = evTsR.map { row =>
+  val preds = pruebaKnnRegresion.map { row =>
     val f1 = row.getAs[Vector]("features").toArray
-    val nb = bcTrR.value.map { tr =>
+    val nb = broadcastEntrenamientoRegresion.value.map { tr =>
       val f2 = tr.getAs[Vector]("features").toArray
       var d = 0.0; var i = 0; while (i < f1.length) { val x = f1(i) - f2(i); d += x * x; i += 1 }
       (d, tr.getDouble(1))
@@ -768,17 +785,17 @@ Seq(3, 5, 7, 9, 11).foreach { k =>
   println(f"  [KNN] Vecinos K=$k%2d - RMSE Validacion: $rmse%.6f")
   if (k == 7) { knnRmse = rmse; knnMae = evalMAE.evaluate(preds); knnR2 = evalR2.evaluate(preds) }
 }
-val bcTrC = spark.sparkContext.broadcast(trainClf.sample(false, 0.03, 42).limit(2500).collect())
-val pKnnC = testClf.limit(1500).map { row =>
+val broadcastEntrenamientoClasificacion = spark.sparkContext.broadcast(entrenamientoClasificacion.sample(false, 0.03, 42).limit(2500).collect())
+val predKnnClasificador = pruebaClasificacion.limit(1500).map { row =>
   val f1 = row.getAs[Vector]("features").toArray
-  val nb = bcTrC.value.map { tr =>
+  val nb = broadcastEntrenamientoClasificacion.value.map { tr =>
     val f2 = tr.getAs[Vector]("features").toArray
     var d = 0.0; var i = 0; while (i < f1.length) { val x = f1(i) - f2(i); d += x * x; i += 1 }
     (d, tr.getDouble(1))
   }.sortBy(_._1).take(7)
   (if (nb.map(_._2).sum >= 3.5) 1.0 else 0.0, row.getDouble(1))
 }.toDF("prediction", "label")
-val (knnAcc, knnF1, knnPrec, knnRec) = (evalAcc.evaluate(pKnnC), evalF1.evaluate(pKnnC), evalPrec.evaluate(pKnnC), evalRec.evaluate(pKnnC))
+val (knnAcc, knnF1, knnPrec, knnRec) = (evalAcc.evaluate(predKnnClasificador), evalF1.evaluate(predKnnClasificador), evalPrec.evaluate(predKnnClasificador), evalRec.evaluate(predKnnClasificador))
 val tKnn = (System.nanoTime() - t0Knn) / 1e9
 lossWriter.close()
 ```
@@ -812,7 +829,7 @@ val tMlp = (System.nanoTime() - t0Mlp) / 1e9
 
 | Tiempo reportado como | Qué incluye en realidad |
 | :--- | :--- |
-| Bloque 4 (el código lo llama «MLP») | regresión lineal *elastic net* + 3 evaluaciones + MLP clasificador + 4 evaluaciones. Además paga la materialización de las cachés de `trainReg` y `trainClf`, porque es el primer bloque que las usa |
+| Bloque 4 (el código lo llama «MLP») | regresión lineal *elastic net* + 3 evaluaciones + MLP clasificador + 4 evaluaciones. Además paga la materialización de las cachés de `entrenamientoRegresion` y `entrenamientoClasificacion`, porque es el primer bloque que las usa |
 | Bloque 5 (el código lo llama «SVR») | regresión Huber + 3 evaluaciones + LinearSVC + 4 evaluaciones |
 | «Random Forest» | **5** bosques de regresión + 7 evaluaciones + 1 bosque de clasificación + 4 evaluaciones |
 | «KNN» | dos muestras, dos `collect` y dos broadcasts; 5 valores de k (con 2 evaluaciones extra en k = 7) y 4 evaluaciones de clasificación, sobre 1,500 filas |
