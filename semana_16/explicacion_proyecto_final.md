@@ -682,33 +682,40 @@ val tBloque4 = (System.nanoTime() - t0Bloque4) / 1e9
 
 El código llama «SVR / SVM» a todo este bloque, pero contiene dos modelos:
 
-| Nombre en el código | Qué es en realidad |
-| :--- | :--- |
-| `modelSvrReg` | regresión lineal con pérdida Huber entrenada (predice la edad) |
-| `pSvrR` | predicciones de esa regresión lineal sobre `testReg` |
-| `svrRmse`, `svrMae`, `svrR2` | métricas de la regresión lineal Huber |
-| `pSvrC` | predicciones de `LinearSVC` (este sí es una SVM lineal) sobre `testClf` |
-| `svrAcc`, `svrF1`, `svrPrec`, `svrRec` | métricas de `LinearSVC` |
-| `tSvr` | tiempo de los dos modelos juntos |
-| `[SVR] Iteracion` en el log y `SVR` en el CSV | iteraciones y pérdida de la regresión lineal Huber |
+| Nombre en el repo | Nombre en este md | Qué es en realidad |
+| :--- | :--- | :--- |
+| `modelSvrReg` | `modelLinealHuber` | regresión lineal con pérdida Huber entrenada (predice la edad) |
+| `pSvrR` | `predLinealHuber` | predicciones de esa regresión lineal sobre `testReg` |
+| `svrRmse`, `svrMae`, `svrR2` | `linealHuberRmse`, `linealHuberMae`, `linealHuberR2` | métricas de la regresión lineal Huber, comparando la edad predicha con la real en `testReg`: RMSE 15.8296 · MAE 12.3857 · R² 0.0032 en el clúster (qué mide cada una: ver la tabla del bloque 4) |
+| `t0Svr`, `tSvr` | `t0Bloque5`, `tBloque5` | inicio y duración del bloque, con los dos modelos juntos |
+| `pSvrC` | sin cambio | predicciones de `LinearSVC` (este sí es una SVM lineal) sobre `testClf` |
+| `svrAcc`, `svrF1`, `svrPrec`, `svrRec` | sin cambio | métricas de `LinearSVC` |
 
-El código se muestra tal como está en el repo, con sus nombres originales.
+También se corrigieron los textos que imprime y escribe la regresión:
+
+| En el repo (y en los logs y el CSV) | En este md |
+| :--- | :--- |
+| `>>> ENTRENANDO MODELO 2: SUPPORT VECTOR REGRESSION / SVM (SVR) <<<` | `>>> ENTRENANDO BLOQUE 5: REGRESION LINEAL HUBER + LINEARSVC <<<` |
+| `SVR,<iteración>,<pérdida>` en `training_losses.csv` | `LinealHuber,<iteración>,<pérdida>` |
+| `[SVR] Iteracion 1/20 - Loss Huber: ...` | `[Lineal Huber] Iteracion 1/20 - Funcion objetivo: ...` |
+
+**Ojo:** el repo, los logs y `training_losses.csv` siguen con los nombres y textos originales («SVR»).
 
 ```scala
-// Step3_ML_Covid.scala, líneas 65–77
-// 2. SVR / SVM
-println("\n>>> ENTRENANDO MODELO 2: SUPPORT VECTOR REGRESSION / SVM (SVR) <<<")
-val t0Svr = System.nanoTime()
-val modelSvrReg = new LinearRegression().setMaxIter(20).setRegParam(0.1).setLoss("huber").fit(trainReg)
-modelSvrReg.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
-  lossWriter.println(s"SVR,${idx + 1},$loss")
-  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [SVR] Iteracion ${idx + 1}%2d/20 - Loss Huber: $loss%.6f")
+// Step3_ML_Covid.scala, líneas 65–77, con nombres y textos de la regresión corregidos (ver la tabla de arriba)
+// 2. Regresión lineal Huber + LinearSVC
+println("\n>>> ENTRENANDO BLOQUE 5: REGRESION LINEAL HUBER + LINEARSVC <<<")
+val t0Bloque5 = System.nanoTime()
+val modelLinealHuber = new LinearRegression().setMaxIter(20).setRegParam(0.1).setLoss("huber").fit(trainReg)
+modelLinealHuber.summary.objectiveHistory.zipWithIndex.foreach { case (loss, idx) =>
+  lossWriter.println(s"LinealHuber,${idx + 1},$loss")
+  if ((idx + 1) % 5 == 0 || idx == 0) println(f"  [Lineal Huber] Iteracion ${idx + 1}%2d/20 - Funcion objetivo: $loss%.6f")
 }
-val pSvrR = modelSvrReg.transform(testReg)
-val (svrRmse, svrMae, svrR2) = (evalRMSE.evaluate(pSvrR), evalMAE.evaluate(pSvrR), evalR2.evaluate(pSvrR))
+val predLinealHuber = modelLinealHuber.transform(testReg)
+val (linealHuberRmse, linealHuberMae, linealHuberR2) = (evalRMSE.evaluate(predLinealHuber), evalMAE.evaluate(predLinealHuber), evalR2.evaluate(predLinealHuber))
 val pSvrC = new LinearSVC().setMaxIter(20).setRegParam(0.1).fit(trainClf).transform(testClf)
 val (svrAcc, svrF1, svrPrec, svrRec) = (evalAcc.evaluate(pSvrC), evalF1.evaluate(pSvrC), evalPrec.evaluate(pSvrC), evalRec.evaluate(pSvrC))
-val tSvr = (System.nanoTime() - t0Svr) / 1e9
+val tBloque5 = (System.nanoTime() - t0Bloque5) / 1e9
 ```
 
 - **Regresión:** **no es una SVR** (*Support Vector Regression*, regresión de vectores de soporte, que usa una pérdida insensible a errores menores que ε). Es una **regresión lineal robusta con pérdida Huber**: cuadrática para residuos pequeños y lineal para los grandes, así los valores atípicos pesan menos. Spark estima además un parámetro de escala σ.
